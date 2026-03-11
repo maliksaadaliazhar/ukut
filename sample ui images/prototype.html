@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playlists UI Prototype</title>
+    <link rel="stylesheet" href="prototype.css">
+    <!-- Using Google Fonts for Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Using Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="layout-container">
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header Section -->
+            <header class="page-header">
+                <div class="header-text">
+                    <h1>Your Playlists</h1>
+                    <p>Create and manage curated collections of videos.</p>
+                </div>
+                <button class="btn btn-primary">
+                    <i class="fa-solid fa-plus"></i> New Playlist
+                </button>
+            </header>
+
+            <!-- Search and Filter Section -->
+            <div class="search-filter-section">
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" placeholder="Search playlists..." />
+                </div>
+                <button class="btn btn-filter">
+                    <i class="fa-solid fa-sliders"></i>
+                </button>
+            </div>
+
+            <!-- Playlists Grid -->
+            <div class="playlists-grid">
+                
+                <!-- Playlist Card 1 -->
+                <div class="playlist-card">
+                    <!-- 16:9 Thumbnail Area -->
+                    <div class="thumbnail-area">
+                        <img src="https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=1000&auto=format&fit=crop" alt="Playlist Thumbnail" class="thumbnail-img">
+                        <!-- Play Overlay on Hover -->
+                        <div class="play-overlay">
+                            <i class="fa-solid fa-play"></i>
+                        </div>
+                        <!-- Video Count Badge -->
+                        <div class="video-count-badge">
+                            <i class="fa-brands fa-youtube"></i> 12
+                        </div>
+                    </div>
+                    
+                    <!-- Content Area -->
+                    <div class="card-content">
+                        <h3 class="playlist-title">Website Design Course</h3>
+                        <p class="playlist-desc">A complete guide to learning web design from scratch.</p>
+                        
+                        <div class="card-footer">
+                            <span class="date">Oct 24, 2023</span>
+                            <div class="actions">
+                                <button class="btn-icon btn-delete" title="Delete">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                                <button class="btn-manage">Manage</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Playlist Card 2 -->
+                <div class="playlist-card">
+                    <!-- 16:9 Thumbnail Area -->
+                    <div class="thumbnail-area">
+                        <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1000&auto=format&fit=crop" alt="Playlist Thumbnail" class="thumbnail-img">
+                        <!-- Play Overlay on Hover -->
+                        <div class="play-overlay">
+                            <i class="fa-solid fa-play"></i>
+                        </div>
+                        <!-- Video Count Badge -->
+                        <div class="video-count-badge">
+                            <i class="fa-brands fa-youtube"></i> 8
+                        </div>
+                    </div>
+                    
+                    <!-- Content Area -->
+                    <div class="card-content">
+                        <h3 class="playlist-title">React Tutorials</h3>
+                        <p class="playlist-desc">Advanced React concepts and hooks explained.</p>
+                        
+                        <div class="card-footer">
+                            <span class="date">Nov 02, 2023</span>
+                            <div class="actions">
+                                <button class="btn-icon btn-delete" title="Delete">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                                <button class="btn-manage">Manage</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Playlist Card 3 -->
+                <div class="playlist-card">
+                    <!-- 16:9 Thumbnail Area -->
+                    <div class="thumbnail-area empty-thumbnail">
+                        <i class="fa-regular fa-circle-play empty-icon"></i>
+                         <!-- Play Overlay on Hover -->
+                         <div class="play-overlay">
+                            <i class="fa-solid fa-play"></i>
+                        </div>
+                        <!-- Video Count Badge -->
+                        <div class="video-count-badge">
+                            <i class="fa-brands fa-youtube"></i> 0
+                        </div>
+                    </div>
+                    
+                    <!-- Content Area -->
+                    <div class="card-content">
+                        <h3 class="playlist-title">My New Vlog</h3>
+                        <p class="playlist-desc">No description provided.</p>
+                        
+                        <div class="card-footer">
+                            <span class="date">Just now</span>
+                            <div class="actions">
+                                <button class="btn-icon btn-delete" title="Delete">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                                <button class="btn-manage">Manage</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+</body>
+</html>
