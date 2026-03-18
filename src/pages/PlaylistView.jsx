@@ -11,10 +11,12 @@ import {
     Plus,
     GripVertical,
     Loader2,
-    Video
+    Video,
+    Edit3
 } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
+import EditModal from '../components/EditModal';
 import toast from 'react-hot-toast';
 import {
     DndContext,
@@ -44,6 +46,7 @@ export default function PlaylistView() {
     const [showAddModal, setShowAddModal] = useState(false);
     const [addingVideoId, setAddingVideoId] = useState(null);
     const [copied, setCopied] = useState(false);
+    const [editEntity, setEditEntity] = useState(null);
 
     // New video inline form state
     const [showNewVideoForm, setShowNewVideoForm] = useState(false);
@@ -328,10 +331,15 @@ export default function PlaylistView() {
                 <div className="bg-[#1a1d24] border border-[#2a2d35] rounded-3xl p-8 relative overflow-hidden group">
                     <div className="absolute top-0 right-0 w-64 h-64 bg-blue-600/10 blur-[100px] rounded-full pointer-events-none group-hover:bg-blue-600/20 transition-colors duration-500"></div>
 
-                    <div className="relative z-10 flex flex-col md:flex-row gap-8 justify-between items-start md:items-end">
-                        <div className="max-w-2xl">
-                            <h1 className="text-4xl font-bold text-white mb-3 tracking-tight">{playlist.title}</h1>
-                            <p className="text-[#8c96ac] text-lg mb-6 leading-relaxed">
+                    <div className="relative z-10 flex flex-col md:flex-row gap-6 md:gap-8 justify-between items-start md:items-end flex-wrap">
+                        <div className="max-w-2xl flex-1 min-w-0 w-full">
+                            <div className="flex justify-between items-start gap-4">
+                                <h1 className="text-4xl font-bold text-white mb-3 tracking-tight">{playlist.title}</h1>
+                                <Button variant="secondary" size="icon" onClick={() => setEditEntity(playlist)} className="shrink-0 bg-[#2a2d35] hover:bg-[#3a3d45] border-none" title="Edit Playlist">
+                                    <Edit3 className="w-5 h-5 text-[#8c96ac] hover:text-white" />
+                                </Button>
+                            </div>
+                            <p className="text-[#8c96ac] text-lg mb-6 leading-relaxed whitespace-pre-wrap">
                                 {playlist.description || 'No description provided for this playlist.'}
                             </p>
 
@@ -541,6 +549,16 @@ export default function PlaylistView() {
                     </div>
                 </div>
             )}
+
+            <EditModal 
+                isOpen={!!editEntity}
+                onClose={() => setEditEntity(null)}
+                entity={editEntity}
+                type="playlist"
+                onSave={(updated) => {
+                    setPlaylist({ ...playlist, ...updated });
+                }}
+            />
         </Layout>
     );
 }

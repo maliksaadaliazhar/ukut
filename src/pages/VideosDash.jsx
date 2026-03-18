@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import Layout from '../components/Layout';
-import { Plus, Video, Trash2, Link as LinkIcon, Loader2, Play, Search, SlidersHorizontal, X } from 'lucide-react';
+import { Plus, Video, Trash2, Link as LinkIcon, Loader2, Play, Search, SlidersHorizontal, X, Edit3 } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
+import AddVideoModal from '../components/AddVideoModal';
+import EditModal from '../components/EditModal';
 import toast from 'react-hot-toast';
 
 export default function VideosDash() {
@@ -14,12 +16,8 @@ export default function VideosDash() {
     const [videos, setVideos] = useState([]);
     const [loading, setLoading] = useState(true);
     const [isAdding, setIsAdding] = useState(false);
-
-    // New Video Form State
-    const [newVideoUrl, setNewVideoUrl] = useState('');
-    const [newVideoTitle, setNewVideoTitle] = useState('');
-    const [addLoading, setAddLoading] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
+    const [editEntity, setEditEntity] = useState(null);
 
     useEffect(() => {
         fetchVideos();
@@ -48,29 +46,18 @@ export default function VideosDash() {
         return (match && match[2].length === 11) ? match[2] : null;
     };
 
-    const handleAddVideo = async (e) => {
-        e.preventDefault();
-        if (!newVideoUrl || !newVideoTitle) return;
-
-        setAddLoading(true);
-
-        // Simple source detection
-        let source = 'direct';
-        if (newVideoUrl.includes('youtube.com') || newVideoUrl.includes('youtu.be')) {
-            source = 'youtube';
-        } else if (newVideoUrl.includes('vimeo.com')) {
-            source = 'vimeo';
-        }
-
+    const handleAddVideo = async (videoData) => {
         try {
             const { data, error } = await supabase
                 .from('videos')
                 .insert([
                     {
                         user_id: user.id,
-                        title: newVideoTitle,
-                        url: newVideoUrl,
-                        source: source,
+                        title: videoData.title,
+                        description: videoData.description || null,
+                        thumbnail: videoData.thumbnail || null,
+                        url: videoData.url,
+                        source: videoData.source,
                     }
                 ])
                 .select();
@@ -78,15 +65,11 @@ export default function VideosDash() {
             if (error) throw error;
 
             setVideos([data[0], ...videos]);
-            setNewVideoUrl('');
-            setNewVideoTitle('');
             setIsAdding(false);
             toast.success('Video added to your library!');
         } catch (error) {
             console.error('Error adding video:', error.message);
             toast.error(error.message || 'Failed to add video');
-        } finally {
-            setAddLoading(false);
         }
     };
 
@@ -163,53 +146,19 @@ export default function VideosDash() {
                         <p className="text-[#8c96ac]">Upload, browse, and play your personal collection of videos.</p>
                     </div>
                     <Button
-                        onClick={() => setIsAdding(!isAdding)}
-                        leftIcon={<Plus className={`w-5 h-5 transition-transform ${isAdding ? 'rotate-45' : ''}`} />}
+                        onClick={() => setIsAdding(true)}
+                        leftIcon={<Plus className="w-5 h-5"/>}
                     >
-                        {isAdding ? 'Cancel' : 'Add Video'}
+                        Add Video
                     </Button>
                 </div>
 
-                {/* Add Video Form */}
-                {isAdding && (
-                    <div className="bg-[#1a1d24] border border-[#2a2d35] rounded-2xl p-6 shadow-xl animate-in fade-in slide-in-from-top-4 duration-300">
-                        <h2 className="text-xl font-semibold text-white mb-4 flex items-center gap-2">
-                            <Video className="w-5 h-5 text-blue-500" />
-                            Add New Video
-                        </h2>
-                        <form onSubmit={handleAddVideo} className="flex flex-col lg:flex-row gap-4 lg:items-end">
-                            <div className="w-full lg:flex-1">
-                                <Input
-                                    label="Video Title"
-                                    type="text"
-                                    value={newVideoTitle}
-                                    onChange={(e) => setNewVideoTitle(e.target.value)}
-                                    placeholder="e.g., My Awesome Vlog"
-                                    required
-                                />
-                            </div>
-                            <div className="w-full lg:flex-1">
-                                <Input
-                                    label="Video URL"
-                                    type="url"
-                                    icon={LinkIcon}
-                                    value={newVideoUrl}
-                                    onChange={(e) => setNewVideoUrl(e.target.value)}
-                                    placeholder="https://youtube.com/watch?v=..."
-                                    required
-                                />
-                            </div>
-                            <Button
-                                type="submit"
-                                isLoading={addLoading}
-                                variant="secondary"
-                                className="w-full lg:w-auto min-w-[120px] pb-3 pt-3 text-white bg-white/5 hover:bg-white/10 border-white/10"
-                            >
-                                Save Video
-                            </Button>
-                        </form>
-                    </div>
-                )}
+                {/* Add Video Modal */}
+                <AddVideoModal 
+                    isOpen={isAdding} 
+                    onClose={() => setIsAdding(false)} 
+                    onAddVideo={handleAddVideo} 
+                />
 
                 {/* Search and Filter Section */}
                 {videos.length > 0 && (
@@ -265,14 +214,17 @@ export default function VideosDash() {
                                     className="group bg-[#1a1d24] border border-[#2a2d35] rounded-2xl overflow-hidden hover:border-[#3a3d45] transition-all hover:shadow-xl hover:shadow-blue-900/10 cursor-pointer"
                                 >
                                     <div className="aspect-video bg-[#0f1115] relative overflow-hidden flex items-center justify-center border-b border-[#2a2d35]">
-                                        {video.source === 'youtube' && youtubeId ? (
+                                        {video.thumbnail ? (
+                                             <img
+                                                 src={video.thumbnail}
+                                                 alt={video.title}
+                                                 className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-300 group-hover:scale-105"
+                                             />
+                                        ) : video.source === 'youtube' && youtubeId ? (
                                             <img
-                                                src={`https://img.youtube.com/vi/${youtubeId}/maxresdefault.jpg`}
+                                                src={`https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`}
                                                 alt={video.title}
                                                 className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-300 group-hover:scale-105"
-                                                onError={(e) => {
-                                                    e.target.src = `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`;
-                                                }}
                                             />
                                         ) : (
                                             <div className="w-full h-full bg-gradient-to-tr from-[#1a1d24] to-[#2a2d35] flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
@@ -300,15 +252,26 @@ export default function VideosDash() {
                                             <span className="text-xs text-[#4a5568]">
                                                 {new Date(video.created_at).toLocaleDateString()}
                                             </span>
-                                            <Button
-                                                variant="ghostDanger"
-                                                size="icon"
-                                                onClick={(e) => { e.stopPropagation(); handleDelete(video.id); }}
-                                                className="hover:bg-red-500/10 text-[#6c7693] hover:text-red-400"
-                                                title="Delete video"
-                                            >
-                                                <Trash2 className="w-4 h-4" />
-                                            </Button>
+                                            <div className="flex items-center gap-2 relative z-10">
+                                                <Button
+                                                    variant="ghostDanger"
+                                                    size="icon"
+                                                    onClick={(e) => { e.stopPropagation(); handleDelete(video.id); }}
+                                                    className="w-8 h-8 hover:bg-red-500/10 text-[#6c7693] hover:text-red-400"
+                                                    title="Delete video"
+                                                >
+                                                    <Trash2 className="w-4 h-4" />
+                                                </Button>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    onClick={(e) => { e.stopPropagation(); setEditEntity(video); }}
+                                                    className="w-8 h-8 hover:bg-blue-500/10 text-[#6c7693] hover:text-blue-400"
+                                                    title="Edit video"
+                                                >
+                                                    <Edit3 className="w-4 h-4" />
+                                                </Button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -317,6 +280,16 @@ export default function VideosDash() {
                     </div>
                 )}
             </div>
+
+            <EditModal 
+                isOpen={!!editEntity}
+                onClose={() => setEditEntity(null)}
+                entity={editEntity}
+                type="video"
+                onSave={(updated) => {
+                    setVideos(videos.map(v => v.id === updated.id ? { ...v, ...updated } : v));
+                }}
+            />
         </Layout>
     );
 }

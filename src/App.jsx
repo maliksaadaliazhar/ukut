@@ -13,7 +13,7 @@ import Player from './pages/Player';
 function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <BrowserRouter basename="/ukut">
         <Toaster 
           position="top-center"
           toastOptions={{

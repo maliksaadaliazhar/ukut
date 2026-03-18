@@ -2,9 +2,11 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import Layout from '../components/Layout';
-import { Plus, PlaySquare, Trash2, Loader2, FolderOpen, Search, SlidersHorizontal, Play, Youtube, X } from 'lucide-react';
+import { Plus, PlaySquare, Trash2, Loader2, FolderOpen, Search, SlidersHorizontal, Play, Youtube, X, Edit3 } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
+import AddPlaylistModal from '../components/AddPlaylistModal';
+import EditModal from '../components/EditModal';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
@@ -14,11 +16,9 @@ export default function PlaylistsDash() {
     const [playlists, setPlaylists] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    // New Playlist Form State
+    // New Playlist Modal State
     const [isAdding, setIsAdding] = useState(false);
-    const [newTitle, setNewTitle] = useState('');
-    const [newDescription, setNewDescription] = useState('');
-    const [addLoading, setAddLoading] = useState(false);
+    const [editEntity, setEditEntity] = useState(null);
 
     // Search
     const [searchQuery, setSearchQuery] = useState('');
@@ -63,35 +63,61 @@ export default function PlaylistsDash() {
         }
     };
 
-    const handleCreatePlaylist = async (e) => {
-        e.preventDefault();
-        if (!newTitle) return;
-
-        setAddLoading(true);
+    const handleAddPlaylist = async (playlistData) => {
         try {
-            const { data, error } = await supabase
+            // 1. Create the new playlist
+            const { data: newPlaylist, error: playlistError } = await supabase
                 .from('playlists')
                 .insert([
                     {
                         user_id: user.id,
-                        title: newTitle,
-                        description: newDescription,
+                        title: playlistData.title,
+                        description: playlistData.description || null,
                     }
                 ])
-                .select();
+                .select()
+                .single();
 
-            if (error) throw error;
+            if (playlistError) throw playlistError;
 
-            setPlaylists([data[0], ...playlists]);
-            setNewTitle('');
-            setNewDescription('');
-            setIsAdding(false);
+            // 2. Import videos if present
+            if (playlistData.videosToImport && playlistData.videosToImport.length > 0) {
+                 // 2a. Insert all videos into 'videos' table first
+                 const videosToInsert = playlistData.videosToImport.map(v => ({
+                      user_id: user.id,
+                      title: v.title,
+                      description: v.description || null,
+                      thumbnail: v.thumbnail || null,
+                      url: `https://youtube.com/watch?v=${v.videoId}`,
+                      source: 'youtube'
+                 }));
+
+                 const { data: insertedVideos, error: videosError } = await supabase
+                       .from('videos')
+                       .insert(videosToInsert)
+                       .select();
+
+                 if (videosError) throw videosError;
+
+                 // 2b. Link videos to the new playlist
+                 const linkingToInsert = insertedVideos.map((insertedVideo, index) => ({
+                      playlist_id: newPlaylist.id,
+                      video_id: insertedVideo.id,
+                      position: index
+                 }));
+
+                 const { error: linkingError } = await supabase
+                      .from('playlist_videos')
+                      .insert(linkingToInsert);
+
+                 if (linkingError) throw linkingError;
+            }
+
             toast.success('Playlist created successfully!');
+            fetchPlaylists(); // Refresh to get the relational data cleanly
         } catch (error) {
             console.error('Error adding playlist:', error.message);
             toast.error(error.message || 'Failed to create playlist');
-        } finally {
-            setAddLoading(false);
         }
     };
 
@@ -171,10 +197,10 @@ export default function PlaylistsDash() {
                         <p className="text-[#8c96ac]">Create and manage curated collections of videos.</p>
                     </div>
                     <Button
-                        onClick={() => setIsAdding(!isAdding)}
-                        leftIcon={<Plus className={`w-5 h-5 transition-transform ${isAdding ? 'rotate-45' : ''}`} />}
+                        onClick={() => setIsAdding(true)}
+                        leftIcon={<Plus className="w-5 h-5"/>}
                     >
-                        {isAdding ? 'Cancel' : 'New Playlist'}
+                         New Playlist
                     </Button>
                 </div>
 
@@ -194,43 +220,12 @@ export default function PlaylistsDash() {
                     </Button>
                 </div>
 
-                {/* Add Playlist Form */}
-                {isAdding && (
-                    <div className="bg-[#1a1d24] border border-[#2a2d35] rounded-2xl p-6 shadow-xl animate-in fade-in slide-in-from-top-4 duration-300">
-                        <h2 className="text-xl font-semibold text-white mb-4 flex items-center gap-2">
-                            <FolderOpen className="w-5 h-5 text-blue-500" />
-                            Create a Playlist
-                        </h2>
-                        <form onSubmit={handleCreatePlaylist} className="flex flex-col lg:flex-row gap-4 lg:items-end">
-                            <div className="w-full lg:flex-1">
-                                <Input
-                                    label="Playlist Title"
-                                    type="text"
-                                    value={newTitle}
-                                    onChange={(e) => setNewTitle(e.target.value)}
-                                    placeholder="e.g., Favorites, Workout Mix"
-                                    required
-                                />
-                            </div>
-                            <div className="w-full lg:flex-1">
-                                <Input
-                                    label="Description (Optional)"
-                                    type="text"
-                                    value={newDescription}
-                                    onChange={(e) => setNewDescription(e.target.value)}
-                                    placeholder="What is this playlist about?"
-                                />
-                            </div>
-                            <Button
-                                type="submit"
-                                isLoading={addLoading}
-                                className="w-full lg:w-auto min-w-[100px] !bg-white !text-black hover:!bg-gray-200 border-none shadow-none focus:ring-white h-[50px]"
-                            >
-                                Create
-                            </Button>
-                        </form>
-                    </div>
-                )}
+                {/* Add Playlist Modal */}
+                <AddPlaylistModal 
+                    isOpen={isAdding} 
+                    onClose={() => setIsAdding(false)} 
+                    onAddPlaylist={handleAddPlaylist} 
+                />
 
                 {/* Playlists Grid */}
                 {loading ? (
@@ -265,10 +260,9 @@ export default function PlaylistsDash() {
                                 <div className="w-full relative overflow-hidden flex items-center justify-center bg-[#0f172a] border-b border-[#334155]" style={{ aspectRatio: '16/9' }}>
                                     {playlist.firstVideo?.source === 'youtube' && extractYoutubeId(playlist.firstVideo?.url) ? (
                                         <img
-                                            src={`https://img.youtube.com/vi/${extractYoutubeId(playlist.firstVideo.url)}/maxresdefault.jpg`}
+                                            src={`https://img.youtube.com/vi/${extractYoutubeId(playlist.firstVideo.url)}/hqdefault.jpg`}
                                             alt={playlist.title}
                                             className="w-full h-full object-cover opacity-80 transition-all duration-300 group-hover:opacity-100 group-hover:scale-105"
-                                            onError={(e) => { e.target.src = `https://img.youtube.com/vi/${extractYoutubeId(playlist.firstVideo.url)}/hqdefault.jpg`; }}
                                         />
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center bg-gradient-to-tr from-[#1e293b] to-[#334155]">
@@ -308,6 +302,15 @@ export default function PlaylistsDash() {
                                                 <Trash2 className="w-4 h-4" />
                                             </Button>
                                             <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                onClick={(e) => { e.stopPropagation(); setEditEntity(playlist); }}
+                                                className="w-9 h-9 hover:border-blue-400/20 text-[#8c96ac] hover:text-blue-400 border-transparent border"
+                                                title="Edit playlist"
+                                            >
+                                                <Edit3 className="w-4 h-4" />
+                                            </Button>
+                                            <Button
                                                 variant="secondary"
                                                 size="sm"
                                                 onClick={(e) => { e.stopPropagation(); navigate(`/playlist/${playlist.id}`); }}
@@ -323,6 +326,16 @@ export default function PlaylistsDash() {
                     </div>
                 )}
             </div>
+
+            <EditModal 
+                isOpen={!!editEntity}
+                onClose={() => setEditEntity(null)}
+                entity={editEntity}
+                type="playlist"
+                onSave={(updated) => {
+                    setPlaylists(playlists.map(p => p.id === updated.id ? { ...p, ...updated } : p));
+                }}
+            />
         </Layout>
     );
 }

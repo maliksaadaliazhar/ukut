@@ -2,9 +2,11 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
-import { Play, Loader2, Video as VideoIcon, ArrowLeft } from 'lucide-react';
+import { Play, Loader2, Video as VideoIcon, ArrowLeft, Edit3 } from 'lucide-react';
 import ReactPlayer from 'react-player';
 import YouTube from 'react-youtube';
+import EditModal from '../components/EditModal';
+import Button from '../components/ui/Button';
 
 export default function VideoPlayer() {
     const { id } = useParams();
@@ -17,6 +19,9 @@ export default function VideoPlayer() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
+    const [editEntity, setEditEntity] = useState(null);
+    const [showFullDesc, setShowFullDesc] = useState(false);
+
     // Progress Tracking State
     const playerRef = useRef(null);
     const [playedSeconds, setPlayedSeconds] = useState(0);
@@ -24,9 +29,11 @@ export default function VideoPlayer() {
     const [isReady, setIsReady] = useState(false);
     const progressIntervalRef = useRef(null);
 
+    const userId = user?.id;
+
     useEffect(() => {
-        if (user) fetchData();
-    }, [id, user]);
+        if (userId) fetchData();
+    }, [id, userId]);
 
     const fetchData = async () => {
         setLoading(true);
@@ -36,8 +43,8 @@ export default function VideoPlayer() {
         try {
             // Fetch the current video and all user videos in parallel
             const [currentRes, allRes] = await Promise.all([
-                supabase.from('videos').select('*').eq('id', id).eq('user_id', user.id).single(),
-                supabase.from('videos').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
+                supabase.from('videos').select('*').eq('id', id).eq('user_id', userId).single(),
+                supabase.from('videos').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
             ]);
 
             if (currentRes.error) throw currentRes.error;
@@ -96,6 +103,40 @@ export default function VideoPlayer() {
              }
         };
     }, [id]);
+
+    // Save strictly every 20 seconds while playing
+    useEffect(() => {
+        let intervalId;
+        if (isPlaying) {
+            intervalId = setInterval(() => {
+                const currentSeconds = playedSecondsRef.current;
+                console.log('[DEBUG] 20s interval save trigger');
+                if (currentSeconds > 5) {
+                    saveProgress(currentSeconds);
+                }
+            }, 20000);
+        }
+        return () => {
+            if (intervalId) clearInterval(intervalId);
+        };
+    }, [isPlaying, id, user?.id]);
+
+    // Save on tab switch / visibility hide
+    useEffect(() => {
+        const handleVisibilityChange = () => {
+            if (document.hidden) {
+                console.log('[DEBUG] Tab hidden -> visibilitychange save trigger');
+                const currentSeconds = playedSecondsRef.current;
+                if (currentSeconds > 5) {
+                    saveProgress(currentSeconds);
+                }
+            }
+        };
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        return () => {
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+        };
+    }, [id, user?.id]);
 
     // Handle periodic local tracking
     const startProgressTracking = (player) => {
@@ -271,13 +312,34 @@ export default function VideoPlayer() {
 
                 {/* Video Info */}
                 <div className="p-6 md:p-8 shrink-0">
-                    <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">{video.title}</h1>
-                    <div className="flex items-center gap-3 text-[#8c96ac]">
-                        <span className="uppercase text-sm font-medium">{video.source}</span>
-                        <span className="text-[#2a2d35]">•</span>
-                        <span className="text-sm">{new Date(video.created_at).toLocaleDateString()}</span>
+                    <div className="flex justify-between items-start gap-4 flex-wrap">
+                        <div>
+                            <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">{video.title}</h1>
+                            <div className="flex items-center gap-3 text-[#8c96ac]">
+                                <span className="uppercase text-sm font-medium">{video.source}</span>
+                                <span className="text-[#2a2d35]">•</span>
+                                <span className="text-sm">{new Date(video.created_at).toLocaleDateString()}</span>
+                            </div>
+                            <p className="text-[#6c7693] text-sm mt-3 truncate">{video.url}</p>
+                        </div>
+                        <Button variant="secondary" size="icon" onClick={() => setEditEntity(video)} className="shrink-0 bg-[#2a2d35] hover:bg-[#3a3d45] border-none" title="Edit Video">
+                            <Edit3 className="w-5 h-5 text-[#8c96ac] hover:text-white" />
+                        </Button>
                     </div>
-                    <p className="text-[#6c7693] text-sm mt-3 truncate">{video.url}</p>
+
+                    {video.description && (
+                        <div className="mt-6 border-t border-[#2a2d35] pt-4">
+                            <p className={`text-[#8c96ac] text-sm whitespace-pre-wrap leading-relaxed ${!showFullDesc ? 'line-clamp-3' : ''}`}>
+                                {video.description}
+                            </p>
+                            <button 
+                                onClick={() => setShowFullDesc(!showFullDesc)}
+                                className="text-blue-400 hover:text-blue-300 text-sm font-medium mt-2"
+                            >
+                                {showFullDesc ? 'Show Less' : 'Read More'}
+                            </button>
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -341,6 +403,17 @@ export default function VideoPlayer() {
                     })}
                 </div>
             </div>
+
+            <EditModal 
+                isOpen={!!editEntity}
+                onClose={() => setEditEntity(null)}
+                entity={editEntity}
+                type="video"
+                onSave={(updated) => {
+                    setVideo({ ...video, ...updated });
+                    setAllVideos(allVideos.map(v => v.id === updated.id ? { ...v, ...updated } : v));
+                }}
+            />
         </div>
     );
 }

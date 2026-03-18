@@ -101,7 +101,7 @@ export default function Layout({ children }) {
             </div>
 
             {/* Main Content Area */}
-            <div className="flex-1 lg:ml-64 min-h-screen flex flex-col">
+            <div className="flex-1 lg:ml-64 min-h-screen flex flex-col min-w-0">
                 <main className="p-4 pt-20 lg:p-8 lg:pt-8 max-w-7xl mx-auto w-full flex-1">
                     {children}
                 </main>

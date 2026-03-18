@@ -2,9 +2,11 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
-import { Play, Loader2, Video as VideoIcon, ArrowLeft } from 'lucide-react';
+import { Play, Loader2, Video as VideoIcon, ArrowLeft, Edit3 } from 'lucide-react';
 import ReactPlayer from 'react-player';
 import YouTube from 'react-youtube';
+import EditModal from '../components/EditModal';
+import Button from '../components/ui/Button';
 
 export default function Player() {
     const { id } = useParams();
@@ -18,6 +20,9 @@ export default function Player() {
     const [isPlaying, setIsPlaying] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+
+    const [editEntity, setEditEntity] = useState(null);
+    const [showFullDesc, setShowFullDesc] = useState(false);
 
     // Progress Tracking State
     const playerRef = useRef(null);
@@ -52,6 +57,7 @@ export default function Player() {
           video:videos (
             id,
             title,
+            description,
             url,
             source,
             progress_seconds
@@ -109,6 +115,40 @@ export default function Player() {
             }
         };
     }, [currentVideo?.id]);
+
+    // Save strictly every 20 seconds while playing
+    useEffect(() => {
+        let intervalId;
+        if (isPlaying && currentVideo) {
+            intervalId = setInterval(() => {
+                const currentSeconds = playedSecondsRef.current;
+                console.log('[DEBUG] Playlist 20s interval save trigger');
+                if (currentSeconds > 5) {
+                    saveProgress(currentSeconds);
+                }
+            }, 20000);
+        }
+        return () => {
+            if (intervalId) clearInterval(intervalId);
+        };
+    }, [isPlaying, currentVideo?.id, user?.id]);
+
+    // Save on tab switch / visibility hide
+    useEffect(() => {
+        const handleVisibilityChange = () => {
+            if (document.hidden) {
+                console.log('[DEBUG] Playlist Tab hidden -> visibilitychange save trigger');
+                const currentSeconds = playedSecondsRef.current;
+                if (currentSeconds > 5) {
+                    saveProgress(currentSeconds);
+                }
+            }
+        };
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        return () => {
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+        };
+    }, [currentVideo?.id, user?.id]);
 
     const startProgressTracking = (player) => {
         if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
@@ -172,6 +212,7 @@ export default function Player() {
         playedSecondsRef.current = video.progress_seconds || 0;
         setCurrentVideo(video);
         setIsPlaying(true);
+        setShowFullDesc(false);
     };
     // --------------------------------
 
@@ -309,8 +350,29 @@ export default function Player() {
                 {/* Video Info */}
                 {currentVideo && (
                     <div className="p-6 md:p-8 shrink-0">
-                        <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">{currentVideo.title}</h1>
-                        <p className="text-[#8c96ac]">{currentVideo.source.toUpperCase()} • Playing from {playlist.title}</p>
+                        <div className="flex justify-between items-start gap-4">
+                            <div>
+                                <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">{currentVideo.title}</h1>
+                                <p className="text-[#8c96ac]">{currentVideo.source.toUpperCase()} • Playing from {playlist.title}</p>
+                            </div>
+                            <Button variant="secondary" size="icon" onClick={() => setEditEntity(currentVideo)} className="shrink-0 bg-[#2a2d35] hover:bg-[#3a3d45] border-none" title="Edit Video">
+                                <Edit3 className="w-5 h-5 text-[#8c96ac] hover:text-white" />
+                            </Button>
+                        </div>
+                        
+                        {currentVideo.description && (
+                            <div className="mt-6 border-t border-[#2a2d35] pt-4">
+                                <p className={`text-[#8c96ac] text-sm whitespace-pre-wrap leading-relaxed ${!showFullDesc ? 'line-clamp-3' : ''}`}>
+                                    {currentVideo.description}
+                                </p>
+                                <button 
+                                    onClick={() => setShowFullDesc(!showFullDesc)}
+                                    className="text-blue-400 hover:text-blue-300 text-sm font-medium mt-2"
+                                >
+                                    {showFullDesc ? 'Show Less' : 'Read More'}
+                                </button>
+                            </div>
+                        )}
                     </div>
                 )}
             </div>
@@ -377,6 +439,17 @@ export default function Player() {
                     })}
                 </div>
             </div>
+
+            <EditModal 
+                isOpen={!!editEntity}
+                onClose={() => setEditEntity(null)}
+                entity={editEntity}
+                type="video"
+                onSave={(updated) => {
+                    setCurrentVideo({ ...currentVideo, ...updated });
+                    setVideos(videos.map(v => v.id === updated.id ? { ...v, ...updated } : v));
+                }}
+            />
         </div>
     );
 }
