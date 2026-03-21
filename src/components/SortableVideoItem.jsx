@@ -4,6 +4,8 @@ import { CSS } from '@dnd-kit/utilities';
 import { Link } from 'react-router-dom';
 import { GripVertical, Play, Trash2 } from 'lucide-react';
 import Button from './ui/Button';
+import ProgressBar from './ui/ProgressBar';
+import ProgressBadge from './ui/ProgressBadge';
 
 export default function SortableVideoItem({
     pv,
@@ -69,6 +71,12 @@ export default function SortableVideoItem({
                     <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                         <Play className="w-10 h-10 text-white/80 fill-current" />
                     </div>
+                    {pv.video.duration_seconds > 0 && (
+                        <ProgressBar 
+                            progress={(pv.video.progress_seconds / pv.video.duration_seconds) * 100} 
+                            variant="thumbnail" 
+                        />
+                    )}
                 </div>
 
                 {/* Info */}
@@ -76,9 +84,24 @@ export default function SortableVideoItem({
                     <h4 className="text-white font-medium text-lg mb-1 truncate group-hover:text-blue-400 transition-colors">
                         {pv.video.title}
                     </h4>
-                    <p className="text-[#6c7693] text-sm truncate">
-                        {pv.video.source.toUpperCase()} • {pv.video.url}
+                    <p className="text-[#6c7693] text-sm truncate" title={pv.video.description || 'No description'}>
+                        {pv.video.source.toUpperCase()} • {pv.video.description || 'No description provided.'}
                     </p>
+                    {pv.video.duration_seconds > 0 && (
+                        <div className="mt-2 w-full max-w-xs flex items-center gap-3">
+                            <ProgressBadge 
+                                progress={(pv.video.progress_seconds / pv.video.duration_seconds) * 100} 
+                                progressSeconds={pv.video.progress_seconds}
+                                isCompleted={pv.video.is_completed} 
+                            />
+                            <div className="flex-1">
+                                <ProgressBar 
+                                    progress={(pv.video.progress_seconds / pv.video.duration_seconds) * 100} 
+                                    variant="detailed" 
+                                />
+                            </div>
+                        </div>
+                    )}
                 </div>
             </Link>
 

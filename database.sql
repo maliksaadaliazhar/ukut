@@ -19,6 +19,9 @@ create table public.videos (
   url text not null,
   source text not null,
   progress_seconds integer default 0,
+  duration_seconds integer default 0,
+  is_completed boolean default false,
+  last_watched_at timestamp with time zone,
   created_at timestamp with time zone not null default timezone('utc'::text, now())
 );
 
@@ -42,11 +45,22 @@ create table public.playlist_videos (
   constraint playlist_videos_unique_video unique (playlist_id, video_id)
 );
 
--- 5. Enable RLS and Apply Policies
+-- 5. User Playlist Progress Tracking Table
+create table public.user_playlist_progress (
+  id uuid not null primary key default uuid_generate_v4(),
+  user_id uuid not null references auth.users on delete cascade,
+  playlist_id uuid not null references public.playlists on delete cascade,
+  last_played_video_id uuid not null references public.videos on delete cascade,
+  updated_at timestamp with time zone not null default timezone('utc'::text, now()),
+  constraint user_playlist_progress_unique unique (user_id, playlist_id)
+);
+
+-- 6. Enable RLS and Apply Policies
 alter table public.profiles enable row level security;
 alter table public.videos enable row level security;
 alter table public.playlists enable row level security;
 alter table public.playlist_videos enable row level security;
+alter table public.user_playlist_progress enable row level security;
 
 -- Profiles Policy
 create policy "Users can manage own profile" on public.profiles 
@@ -76,3 +90,7 @@ with check (
     where id = playlist_id and user_id = auth.uid()
   )
 );
+
+-- User Playlist Progress Policy
+create policy "Users can manage own playlist progress" on public.user_playlist_progress 
+for all using (auth.uid() = user_id);

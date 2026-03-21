@@ -7,6 +7,8 @@ import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import AddPlaylistModal from '../components/AddPlaylistModal';
 import EditModal from '../components/EditModal';
+import ProgressBar from '../components/ui/ProgressBar';
+import ProgressBadge from '../components/ui/ProgressBadge';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
@@ -36,7 +38,10 @@ export default function PlaylistsDash() {
                     playlist_videos (
                         video:videos (
                             url,
-                            source
+                            source,
+                            progress_seconds,
+                            duration_seconds,
+                            is_completed
                         )
                     )
                 `)
@@ -46,11 +51,28 @@ export default function PlaylistsDash() {
             if (error) throw error;
 
             const processedPlaylists = (playlistsData || []).map(playlist => {
-                const videos = playlist.playlist_videos || [];
-                const firstVideo = videos.length > 0 ? videos[0].video : null;
+                const videos = (playlist.playlist_videos || []).map(pv => pv.video).filter(Boolean);
+                const firstVideo = videos.length > 0 ? videos[0] : null;
+
+                let completedCount = 0;
+                let sumProgress = 0;
+
+                videos.forEach(v => {
+                    if (v.is_completed) completedCount++;
+                    if (v.duration_seconds > 0 && v.progress_seconds > 0) {
+                        sumProgress += (v.progress_seconds / v.duration_seconds) * 100;
+                    }
+                });
+
+                const playlistProgress = videos.length > 0 ? sumProgress / videos.length : 0;
+                const isPlaylistCompleted = videos.length > 0 && completedCount === videos.length;
+
                 return {
                     ...playlist,
                     videoCount: videos.length,
+                    completedCount,
+                    playlistProgress,
+                    isPlaylistCompleted,
                     firstVideo
                 };
             });
@@ -272,9 +294,23 @@ export default function PlaylistsDash() {
 
                                     {/* Video Count Badge */}
                                     <div className="absolute bottom-2 right-2 flex items-center gap-1.5 bg-black/80 backdrop-blur-sm px-2 py-1 rounded-md text-xs font-medium text-white/90">
-                                        <Youtube className="w-3 h-3" />
-                                        {playlist.videoCount || 0}
+                                        {playlist.videoCount > 0 && playlist.isPlaylistCompleted ? (
+                                            <span className="text-emerald-400 font-bold">COMPLETED</span>
+                                        ) : (
+                                            <>
+                                                <Youtube className="w-3 h-3" />
+                                                {playlist.completedCount} / {playlist.videoCount || 0}
+                                            </>
+                                        )}
                                     </div>
+                                    
+                                    {/* Settings progress bar on thumbnail if not completed */}
+                                    {playlist.videoCount > 0 && (
+                                        <ProgressBar 
+                                            progress={playlist.playlistProgress} 
+                                            variant="thumbnail" 
+                                        />
+                                    )}
                                 </div>
 
                                 {/* Content Area */}

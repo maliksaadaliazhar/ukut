@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import Layout from '../components/Layout';
 import { Link } from 'react-router-dom';
 import { Video, PlaySquare, TrendingUp, Eye, Loader2, ArrowRight, BarChart3, Clock } from 'lucide-react';
+import ProgressBar from '../components/ui/ProgressBar';
 
 export default function Dashboard() {
     const { user } = useAuth();
@@ -164,6 +165,13 @@ export default function Dashboard() {
                                             <div className="w-full h-full bg-gradient-to-tr from-[#1a1d24] to-[#2a2d35] flex items-center justify-center">
                                                 <Video className="w-8 h-8 text-[#4a5568]" />
                                             </div>
+                                        )}
+                                        {/* Thumbnail Progress Bar */}
+                                        {video.duration_seconds > 0 && (
+                                            <ProgressBar 
+                                                progress={(video.progress_seconds / video.duration_seconds) * 100} 
+                                                variant="thumbnail" 
+                                            />
                                         )}
                                     </div>
                                     <div className="p-3">

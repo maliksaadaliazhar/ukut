@@ -8,6 +8,7 @@ import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import AddVideoModal from '../components/AddVideoModal';
 import EditModal from '../components/EditModal';
+import ProgressBar from '../components/ui/ProgressBar';
 import toast from 'react-hot-toast';
 
 export default function VideosDash() {
@@ -232,6 +233,13 @@ export default function VideosDash() {
                                             </div>
                                         )}
 
+                                        {/* Thumbnail Progress Bar */}
+                                        {video.duration_seconds > 0 && (
+                                            <ProgressBar 
+                                                progress={(video.progress_seconds / video.duration_seconds) * 100} 
+                                                variant="thumbnail" 
+                                            />
+                                        )}
 
                                         {/* Source badge */}
                                         <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md px-2 py-1 rounded-md text-xs font-medium text-white/90 uppercase tracking-wide">
@@ -244,8 +252,8 @@ export default function VideosDash() {
                                         <h3 className="text-white font-medium line-clamp-1 mb-1 group-hover:text-blue-400 transition-colors" title={video.title}>
                                             {video.title}
                                         </h3>
-                                        <p className="text-[#6c7693] text-xs truncate mb-4" title={video.url}>
-                                            {video.url}
+                                        <p className="text-[#6c7693] text-xs truncate mb-4" title={video.description || 'No description'}>
+                                            {video.description || 'No description provided.'}
                                         </p>
 
                                         <div className="flex justify-between items-center pt-3 border-t border-[#2a2d35]">

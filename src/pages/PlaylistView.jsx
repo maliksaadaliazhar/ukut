@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
+import ProgressBar from '../components/ui/ProgressBar';
 import EditModal from '../components/EditModal';
 import toast from 'react-hot-toast';
 import {
@@ -82,7 +83,10 @@ export default function PlaylistView() {
             id,
             title,
             url,
-            source
+            source,
+            progress_seconds,
+            duration_seconds,
+            is_completed
           )
         `)
                 .eq('playlist_id', id)
@@ -314,9 +318,23 @@ export default function PlaylistView() {
         );
     }
 
-    // Filter out videos that are already in the playlist
     const videosInPlaylistIds = playlistVideos.map(pv => pv.video.id);
     const unaddedVideos = availableVideos.filter(v => !videosInPlaylistIds.includes(v.id));
+
+    // Calculate playlist stats
+    const totalVideos = playlistVideos.length;
+    let completedCount = 0;
+    let sumProgress = 0;
+
+    playlistVideos.forEach(pv => {
+        if (pv.video.is_completed) completedCount++;
+        if (pv.video.duration_seconds > 0 && pv.video.progress_seconds > 0) {
+            sumProgress += (pv.video.progress_seconds / pv.video.duration_seconds) * 100;
+        }
+    });
+
+    const playlistProgress = totalVideos > 0 ? sumProgress / totalVideos : 0;
+    const isPlaylistCompleted = totalVideos > 0 && completedCount === totalVideos;
 
     return (
         <Layout>
@@ -343,14 +361,29 @@ export default function PlaylistView() {
                                 {playlist.description || 'No description provided for this playlist.'}
                             </p>
 
-                            <div className="flex items-center gap-4 text-sm font-medium">
+                            <div className="flex items-center gap-4 text-sm font-medium flex-wrap">
                                 <div className="bg-[#2a2d35] text-white px-3 py-1 rounded-lg">
-                                    {playlistVideos.length} {playlistVideos.length === 1 ? 'Video' : 'Videos'}
+                                    {totalVideos} {totalVideos === 1 ? 'Video' : 'Videos'}
                                 </div>
+                                {totalVideos > 0 && (
+                                    <div className="flex items-center gap-2 bg-[#2a2d35] text-white px-3 py-1 rounded-lg">
+                                        <span className={isPlaylistCompleted ? "text-emerald-400 font-bold" : "text-blue-400"}>
+                                            {completedCount} Completed
+                                        </span>
+                                        <span className="text-[#6c7693]">({Math.round(playlistProgress)}%)</span>
+                                    </div>
+                                )}
                                 <div className="text-[#6c7693]">
                                     Created {new Date(playlist.created_at).toLocaleDateString()}
                                 </div>
                             </div>
+
+                            {/* Playlist Hero Progress Bar */}
+                            {totalVideos > 0 && (
+                                <div className="mt-6 w-full max-w-md">
+                                    <ProgressBar progress={playlistProgress} variant="detailed" />
+                                </div>
+                            )}
                         </div>
 
                         <div className="flex flex-wrap gap-3 w-full md:w-auto">
@@ -369,7 +402,7 @@ export default function PlaylistView() {
                                     className="flex-1 md:flex-none bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-xl font-medium flex items-center justify-center gap-2 transition-all shadow-[0_0_15px_rgba(37,99,235,0.3)] hover:shadow-[0_0_20px_rgba(37,99,235,0.5)] active:scale-95"
                                 >
                                     <Play className="w-5 h-5 fill-current" />
-                                    Play All
+                                    {playlistProgress > 0 && !isPlaylistCompleted ? 'Resume' : 'Play All'}
                                 </Link>
                             )}
                         </div>
@@ -529,7 +562,9 @@ export default function PlaylistView() {
                                         <div key={video.id} className="flex items-center justify-between p-3 rounded-xl border border-[#2a2d35] hover:border-[#3a3d45] bg-[#0f1115] transition-colors">
                                             <div className="flex-1 min-w-0 mr-4">
                                                 <p className="text-white font-medium truncate">{video.title}</p>
-                                                <p className="text-[#6c7693] text-xs truncate">{video.url}</p>
+                                                <p className="text-[#6c7693] text-xs truncate" title={video.description || 'No description'}>
+                                                    {video.description || 'No description provided.'}
+                                                </p>
                                             </div>
                                             <Button
                                                 onClick={() => handleAddVideoToPlaylist(video.id)}

@@ -7,6 +7,8 @@ import ReactPlayer from 'react-player';
 import YouTube from 'react-youtube';
 import EditModal from '../components/EditModal';
 import Button from '../components/ui/Button';
+import ProgressBar from '../components/ui/ProgressBar';
+import ProgressBadge from '../components/ui/ProgressBadge';
 
 export default function VideoPlayer() {
     const { id } = useParams();
@@ -21,6 +23,9 @@ export default function VideoPlayer() {
 
     const [editEntity, setEditEntity] = useState(null);
     const [showFullDesc, setShowFullDesc] = useState(false);
+
+    const [durationSeconds, setDurationSeconds] = useState(0);
+    const [isCompleted, setIsCompleted] = useState(false);
 
     // Progress Tracking State
     const playerRef = useRef(null);
@@ -54,7 +59,12 @@ export default function VideoPlayer() {
             // Set initial progress from database
             if (currentRes.data.progress_seconds) {
                 setPlayedSeconds(currentRes.data.progress_seconds);
+                playedSecondsRef.current = currentRes.data.progress_seconds;
             }
+            if (currentRes.data.duration_seconds) {
+                setDurationSeconds(currentRes.data.duration_seconds);
+            }
+            setIsCompleted(currentRes.data.is_completed || false);
         } catch (err) {
             console.error('Error fetching video:', err.message);
             setError('Video not found.');
@@ -66,30 +76,65 @@ export default function VideoPlayer() {
     // --- Progress Tracking Logic ---
     
     // Save current progress to DB
-    const saveProgress = async (currentSeconds) => {
-        console.log('[DEBUG] saveProgress called with currentSeconds:', currentSeconds);
+    const saveProgress = async (currentSeconds, options = { reset: false }) => {
+        if (options.reset) {
+            try {
+                await supabase
+                    .from('videos')
+                    .update({ progress_seconds: 0, is_completed: false })
+                    .eq('id', id)
+                    .eq('user_id', user.id);
+                setPlayedSeconds(0);
+                playedSecondsRef.current = 0;
+                setIsCompleted(false);
+            } catch (err) {
+                console.error('Failed to reset video progress:', err);
+            }
+            return;
+        }
+
         // Only save if we have watched more than 5 seconds, to avoid unnecessary writes
         if (!currentSeconds || currentSeconds < 5) {
-            console.log('[DEBUG] Skipping save: less than 5 seconds or invalid');
             return;
         }
         
         try {
             const roundedSeconds = Math.floor(currentSeconds);
-            console.log('[DEBUG] Attempting update to Supabase for video id:', id, 'seconds:', roundedSeconds);
-            const { data, error } = await supabase
+            const updates = { 
+                progress_seconds: roundedSeconds,
+                last_watched_at: new Date().toISOString()
+            };
+
+            // Check completion rule (>= 90%)
+            if (durationSeconds > 0 && (currentSeconds / durationSeconds) >= 0.9) {
+                updates.is_completed = true;
+                if (!isCompleted) setIsCompleted(true);
+            }
+
+            const { error } = await supabase
                 .from('videos')
-                .update({ progress_seconds: roundedSeconds })
+                .update(updates)
                 .eq('id', id)
                 .eq('user_id', user.id);
                 
-            if (error) {
-                console.error('[DEBUG] Update error from Supabase:', error);
-            } else {
-                console.log('[DEBUG] Update success:', data);
-            }
+            if (error) console.error('[DEBUG] Update error from Supabase:', error);
         } catch (err) {
             console.error('Failed to save video progress:', err);
+        }
+    };
+
+    const handleDuration = async (duration) => {
+        const rounded = Math.floor(duration);
+        if (rounded !== durationSeconds) {
+            setDurationSeconds(rounded);
+        }
+        // Save to DB if it was 0 previously
+        if (video && !video.duration_seconds && rounded > 0) {
+            await supabase
+                .from('videos')
+                .update({ duration_seconds: rounded })
+                .eq('id', id)
+                .eq('user_id', user.id);
         }
     };
 
@@ -165,14 +210,19 @@ export default function VideoPlayer() {
         }
     };
 
-    const handleReady = (event) => {
+    const handleReady = async (event) => {
         const player = event.target;
         playerRef.current = player; // Save native YouTube player instance
         setIsReady(true);
-        console.log('[DEBUG] Player ready. DB progress was:', video?.progress_seconds);
         
-        if (video?.progress_seconds > 0) {
-            console.log('[DEBUG] Seeking to:', video.progress_seconds);
+        if (typeof player.getDuration === 'function') {
+            try {
+                const duration = await player.getDuration();
+                if (duration > 0) handleDuration(duration);
+            } catch (e) {}
+        }
+        
+        if (video?.progress_seconds > 0 && !isCompleted) {
             player.seekTo(video.progress_seconds, true);
         }
     };
@@ -297,6 +347,7 @@ export default function VideoPlayer() {
                             playing={isPlaying}
                             controls={true}
                             onReady={() => setIsReady(true)}
+                            onDuration={handleDuration}
                             onProgress={(state) => {
                                 setPlayedSeconds(state.playedSeconds);
                                 playedSecondsRef.current = state.playedSeconds;
@@ -315,16 +366,43 @@ export default function VideoPlayer() {
                     <div className="flex justify-between items-start gap-4 flex-wrap">
                         <div>
                             <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">{video.title}</h1>
-                            <div className="flex items-center gap-3 text-[#8c96ac]">
+                            <div className="flex items-center gap-3 text-[#8c96ac] mb-3">
                                 <span className="uppercase text-sm font-medium">{video.source}</span>
                                 <span className="text-[#2a2d35]">•</span>
                                 <span className="text-sm">{new Date(video.created_at).toLocaleDateString()}</span>
                             </div>
-                            <p className="text-[#6c7693] text-sm mt-3 truncate">{video.url}</p>
+                            
+                            <div className="flex items-center gap-4 flex-wrap mt-2">
+                                <ProgressBadge 
+                                    progress={durationSeconds > 0 ? (playedSeconds / durationSeconds) * 100 : 0} 
+                                    progressSeconds={playedSeconds}
+                                    isCompleted={isCompleted} 
+                                />
+                                {durationSeconds > 0 && (
+                                    <div className="w-48">
+                                        <ProgressBar 
+                                            progress={(playedSeconds / durationSeconds) * 100} 
+                                            variant="detailed" 
+                                        />
+                                    </div>
+                                )}
+                            </div>
                         </div>
-                        <Button variant="secondary" size="icon" onClick={() => setEditEntity(video)} className="shrink-0 bg-[#2a2d35] hover:bg-[#3a3d45] border-none" title="Edit Video">
-                            <Edit3 className="w-5 h-5 text-[#8c96ac] hover:text-white" />
-                        </Button>
+                        <div className="flex items-center gap-2">
+                            {isCompleted && (
+                                <Button 
+                                    variant="secondary" 
+                                    size="sm" 
+                                    onClick={() => saveProgress(0, { reset: true })} 
+                                    className="bg-[#2a2d35] hover:bg-[#3a3d45] border-none text-[#8c96ac] hover:text-white"
+                                >
+                                    Mark as Incomplete
+                                </Button>
+                            )}
+                            <Button variant="secondary" size="icon" onClick={() => setEditEntity(video)} className="shrink-0 bg-[#2a2d35] hover:bg-[#3a3d45] border-none" title="Edit Video">
+                                <Edit3 className="w-5 h-5 text-[#8c96ac] hover:text-white" />
+                            </Button>
+                        </div>
                     </div>
 
                     {video.description && (
@@ -379,6 +457,14 @@ export default function VideoPlayer() {
                                         <div className="w-full h-full flex items-center justify-center">
                                             <Play className="w-6 h-6 text-[#4a5568]" />
                                         </div>
+                                    )}
+                                    
+                                    {/* Thumbnail Progress Bar */}
+                                    {v.duration_seconds > 0 && (
+                                        <ProgressBar 
+                                            progress={(v.progress_seconds / v.duration_seconds) * 100} 
+                                            variant="thumbnail" 
+                                        />
                                     )}
 
                                     {isCurrent && (
