@@ -2,13 +2,15 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
-import { Play, Loader2, Video as VideoIcon, ArrowLeft, Edit3 } from 'lucide-react';
+import { Play, Loader2, Video as VideoIcon, ArrowLeft, Edit3, ListVideo, FileText, Bookmark, Brain, MessageSquare, Plus, Minus } from 'lucide-react';
+import Layout from '../components/Layout';
 import ReactPlayer from 'react-player';
 import YouTube from 'react-youtube';
 import EditModal from '../components/EditModal';
 import Button from '../components/ui/Button';
 import ProgressBar from '../components/ui/ProgressBar';
 import ProgressBadge from '../components/ui/ProgressBadge';
+import Input from '../components/ui/Input';
 
 export default function VideoPlayer() {
     const { id } = useParams();
@@ -24,13 +26,63 @@ export default function VideoPlayer() {
     const [editEntity, setEditEntity] = useState(null);
     const [showFullDesc, setShowFullDesc] = useState(false);
 
+    const [activeSidebarTab, setActiveSidebarTab] = useState('queue');
+    const [notes, setNotes] = useState('');
+    const [bookmarks, setBookmarks] = useState([]);
+    const [newBookmarkLabel, setNewBookmarkLabel] = useState('');
+    const [savingNotes, setSavingNotes] = useState(false);
+    const notesTimeoutRef = useRef(null);
+
+    useEffect(() => {
+        if (video) {
+            setNotes(video.notes || '');
+            setBookmarks(video.bookmarks || []);
+        }
+    }, [video?.id]);
+
+    const handleNotesChange = (e) => {
+        const val = e.target.value;
+        setNotes(val);
+        setSavingNotes(true);
+        if (notesTimeoutRef.current) clearTimeout(notesTimeoutRef.current);
+        notesTimeoutRef.current = setTimeout(async () => {
+            try { await supabase.from('videos').update({ notes: val }).eq('id', video.id); } catch(e) {}
+            setSavingNotes(false);
+        }, 1000);
+    };
+
+    const handleAddBookmark = async () => {
+        const time = playedSecondsRef.current;
+        const newBookmark = { id: Date.now(), time, label: newBookmarkLabel };
+        const updatedBookmarks = [...bookmarks, newBookmark].sort((a,b) => a.time - b.time);
+        setBookmarks(updatedBookmarks);
+        setNewBookmarkLabel('');
+        try { await supabase.from('videos').update({ bookmarks: updatedBookmarks }).eq('id', video.id); } catch(e) {}
+    };
+
+    const handleDeleteBookmark = async (e, idToDelete) => {
+        e.stopPropagation();
+        const updatedBookmarks = bookmarks.filter(b => b.id !== idToDelete);
+        setBookmarks(updatedBookmarks);
+        try { await supabase.from('videos').update({ bookmarks: updatedBookmarks }).eq('id', video.id); } catch(err) {}
+    };
+
+    const formatTime = (seconds) => {
+        if (!seconds) return '0:00';
+        const hrs = Math.floor(seconds / 3600);
+        const mins = Math.floor((seconds % 3600) / 60);
+        const secs = Math.floor(seconds % 60);
+        if (hrs > 0) return `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        return `${mins}:${secs.toString().padStart(2, '0')}`;
+    };
+
     const [durationSeconds, setDurationSeconds] = useState(0);
     const [isCompleted, setIsCompleted] = useState(false);
 
     // Progress Tracking State
     const playerRef = useRef(null);
     const [playedSeconds, setPlayedSeconds] = useState(0);
-    const playedSecondsRef = useRef(0); // For reliable access in cleanup
+    const playedSecondsRef = useRef(0);
     const [isReady, setIsReady] = useState(false);
     const progressIntervalRef = useRef(null);
 
@@ -43,10 +95,9 @@ export default function VideoPlayer() {
     const fetchData = async () => {
         setLoading(true);
         setError(null);
-        setIsReady(false); // Reset ready state for new video
+        setIsReady(false);
         setPlayedSeconds(0); 
         try {
-            // Fetch the current video and all user videos in parallel
             const [currentRes, allRes] = await Promise.all([
                 supabase.from('videos').select('*').eq('id', id).eq('user_id', userId).single(),
                 supabase.from('videos').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
@@ -56,7 +107,6 @@ export default function VideoPlayer() {
             setVideo(currentRes.data);
             setAllVideos(allRes.data || []);
             
-            // Set initial progress from database
             if (currentRes.data.progress_seconds) {
                 setPlayedSeconds(currentRes.data.progress_seconds);
                 playedSecondsRef.current = currentRes.data.progress_seconds;
@@ -75,7 +125,6 @@ export default function VideoPlayer() {
 
     // --- Progress Tracking Logic ---
     
-    // Save current progress to DB
     const saveProgress = async (currentSeconds, options = { reset: false }) => {
         if (options.reset) {
             try {
@@ -93,7 +142,6 @@ export default function VideoPlayer() {
             return;
         }
 
-        // Only save if we have watched more than 5 seconds, to avoid unnecessary writes
         if (!currentSeconds || currentSeconds < 5) {
             return;
         }
@@ -105,7 +153,6 @@ export default function VideoPlayer() {
                 last_watched_at: new Date().toISOString()
             };
 
-            // Check completion rule (>= 90%)
             if (durationSeconds > 0 && (currentSeconds / durationSeconds) >= 0.9) {
                 updates.is_completed = true;
                 if (!isCompleted) setIsCompleted(true);
@@ -128,7 +175,6 @@ export default function VideoPlayer() {
         if (rounded !== durationSeconds) {
             setDurationSeconds(rounded);
         }
-        // Save to DB if it was 0 previously
         if (video && !video.duration_seconds && rounded > 0) {
             await supabase
                 .from('videos')
@@ -138,7 +184,6 @@ export default function VideoPlayer() {
         }
     };
 
-    // Save on Unmount or when video changes
     useEffect(() => {
         return () => {
              const finalSeconds = playedSecondsRef.current;
@@ -149,7 +194,6 @@ export default function VideoPlayer() {
         };
     }, [id]);
 
-    // Save strictly every 20 seconds while playing
     useEffect(() => {
         let intervalId;
         if (isPlaying) {
@@ -166,7 +210,6 @@ export default function VideoPlayer() {
         };
     }, [isPlaying, id, user?.id]);
 
-    // Save on tab switch / visibility hide
     useEffect(() => {
         const handleVisibilityChange = () => {
             if (document.hidden) {
@@ -183,7 +226,6 @@ export default function VideoPlayer() {
         };
     }, [id, user?.id]);
 
-    // Handle periodic local tracking
     const startProgressTracking = (player) => {
         if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
         
@@ -212,7 +254,7 @@ export default function VideoPlayer() {
 
     const handleReady = async (event) => {
         const player = event.target;
-        playerRef.current = player; // Save native YouTube player instance
+        playerRef.current = player;
         setIsReady(true);
         
         if (typeof player.getDuration === 'function') {
@@ -236,10 +278,9 @@ export default function VideoPlayer() {
         setIsPlaying(false);
         stopProgressTracking();
         console.log('[DEBUG] handlePause triggered');
-        saveProgress(playedSeconds); // Save to DB on explicit pause
+        saveProgress(playedSeconds);
     };
     
-    // Clear interval on unmount
     useEffect(() => {
         return () => stopProgressTracking();
     }, []);
@@ -256,7 +297,6 @@ export default function VideoPlayer() {
     };
 
     const handleVideoEnded = () => {
-        // Auto-play next video in the list
         const currentIndex = allVideos.findIndex(v => v.id === id);
         if (currentIndex < allVideos.length - 1) {
             navigate(`/video/${allVideos[currentIndex + 1].id}`);
@@ -265,50 +305,50 @@ export default function VideoPlayer() {
         }
     };
 
-    // Filter out the current video from the sidebar
     const otherVideos = allVideos.filter(v => v.id !== id);
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-[#0f1115] flex items-center justify-center">
-                <Loader2 className="w-12 h-12 text-blue-500 animate-spin" />
-            </div>
+            <Layout>
+                <div className="flex items-center justify-center h-64">
+                    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#F4845F]"></div>
+                </div>
+            </Layout>
         );
     }
 
     if (error || !video) {
         return (
-            <div className="min-h-screen bg-[#0f1115] flex flex-col items-center justify-center text-center p-4">
-                <VideoIcon className="w-16 h-16 text-[#2a2d35] mb-4" />
-                <h1 className="text-2xl font-bold text-white mb-2">Oops!</h1>
-                <p className="text-[#8c96ac] mb-8">{error || 'Could not load this video.'}</p>
-                <Link
-                    to="/dashboard/videos"
-                    className="bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-xl font-medium transition-all"
-                >
-                    Back to Videos
-                </Link>
-            </div>
+            <Layout>
+                <div className="flex flex-col items-center justify-center text-center p-4 h-64">
+                    <VideoIcon className="w-16 h-16 text-[#1c1e2a] mb-4" />
+                    <h1 className="text-2xl font-bold text-[#F0F0F0] mb-2">Oops!</h1>
+                    <p className="text-[#8B8FA3] mb-8">{error || 'Could not load this video.'}</p>
+                    <Link
+                        to="/dashboard/videos"
+                        className="bg-[#F4845F] hover:bg-[#e6734e] text-white px-6 py-3 rounded-xl font-medium transition-all"
+                    >
+                        Back to Videos
+                    </Link>
+                </div>
+            </Layout>
         );
     }
 
     return (
-        <div className="min-h-screen bg-[#0f1115] flex flex-col lg:flex-row">
+        <Layout>
+            <div className="flex flex-col lg:flex-row gap-6">
             {/* Main Player Area */}
-            <div className="flex-1 flex flex-col h-screen overflow-y-auto">
-                {/* Top Navbar */}
-                <div className="h-16 border-b border-[#2a2d35] flex items-center px-6 justify-between bg-[#0f1115] shrink-0 sticky top-0 z-10">
-                    <div className="flex items-center gap-4">
-                        <Link to="/dashboard/videos" className="text-[#8c96ac] hover:text-white transition-colors">
-                            <ArrowLeft className="w-5 h-5" />
-                        </Link>
-                        <div className="flex items-center gap-2">
-                            <div className="w-6 h-6 bg-blue-600 rounded flex items-center justify-center transform rotate-3">
-                                <span className="text-white font-bold text-xs -rotate-3">UK</span>
-                            </div>
-                            <span className="text-white font-semibold">UKut Player</span>
-                        </div>
-                    </div>
+            <div className="flex-1 flex flex-col min-w-0">
+                {/* Breadcrumb Navigation */}
+                <div className="flex items-center gap-2 mb-4 text-[#8B8FA3] h-6 overflow-hidden whitespace-nowrap text-[15px]">
+                    <Link to="/dashboard/videos" className="hover:text-[#F0F0F0] transition-colors shrink-0">
+                        Videos
+                    </Link>
+                    <span className="text-[#4E5263] shrink-0 font-medium">&gt;</span>
+                    <span className="text-[#F0F0F0] font-semibold truncate">
+                        {video.title}
+                    </span>
                 </div>
 
                 {/* Video Player */}
@@ -365,10 +405,10 @@ export default function VideoPlayer() {
                 <div className="p-6 md:p-8 shrink-0">
                     <div className="flex justify-between items-start gap-4 flex-wrap">
                         <div>
-                            <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">{video.title}</h1>
-                            <div className="flex items-center gap-3 text-[#8c96ac] mb-3">
-                                <span className="uppercase text-sm font-medium">{video.source}</span>
-                                <span className="text-[#2a2d35]">•</span>
+                            <h1 className="text-2xl md:text-3xl font-bold text-[#F0F0F0] mb-2">{video.title}</h1>
+                            <div className="flex items-center gap-3 text-[#8B8FA3] mb-3">
+                                <span className="uppercase text-sm font-semibold tracking-wider">{video.source}</span>
+                                <span className="text-[#1c1e2a]">•</span>
                                 <span className="text-sm">{new Date(video.created_at).toLocaleDateString()}</span>
                             </div>
                             
@@ -394,25 +434,25 @@ export default function VideoPlayer() {
                                     variant="secondary" 
                                     size="sm" 
                                     onClick={() => saveProgress(0, { reset: true })} 
-                                    className="bg-[#2a2d35] hover:bg-[#3a3d45] border-none text-[#8c96ac] hover:text-white"
+                                    className="bg-[#1c1e2a] hover:bg-[#22253a] border-[rgba(255,255,255,0.06)] text-[#8B8FA3] hover:text-[#F0F0F0]"
                                 >
                                     Mark as Incomplete
                                 </Button>
                             )}
-                            <Button variant="secondary" size="icon" onClick={() => setEditEntity(video)} className="shrink-0 bg-[#2a2d35] hover:bg-[#3a3d45] border-none" title="Edit Video">
-                                <Edit3 className="w-5 h-5 text-[#8c96ac] hover:text-white" />
+                            <Button variant="secondary" size="icon" onClick={() => setEditEntity(video)} className="shrink-0 bg-[#1c1e2a] hover:bg-[#22253a] border-[rgba(255,255,255,0.06)]" title="Edit Video">
+                                <Edit3 className="w-5 h-5 text-[#8B8FA3]" />
                             </Button>
                         </div>
                     </div>
 
                     {video.description && (
-                        <div className="mt-6 border-t border-[#2a2d35] pt-4">
-                            <p className={`text-[#8c96ac] text-sm whitespace-pre-wrap leading-relaxed ${!showFullDesc ? 'line-clamp-3' : ''}`}>
+                        <div className="mt-6 border-t border-[rgba(255,255,255,0.06)] pt-4">
+                            <p className={`text-[#8B8FA3] text-sm whitespace-pre-wrap leading-relaxed ${!showFullDesc ? 'line-clamp-3' : ''}`}>
                                 {video.description}
                             </p>
                             <button 
                                 onClick={() => setShowFullDesc(!showFullDesc)}
-                                className="text-blue-400 hover:text-blue-300 text-sm font-medium mt-2"
+                                className="text-[#F4845F] hover:text-[#e6734e] text-sm font-medium mt-2 cursor-pointer"
                             >
                                 {showFullDesc ? 'Show Less' : 'Read More'}
                             </button>
@@ -421,73 +461,169 @@ export default function VideoPlayer() {
                 </div>
             </div>
 
-            {/* Sidebar — Other Videos */}
-            <div className="w-full lg:w-96 bg-[#1a1d24] border-l border-[#2a2d35] flex flex-col h-screen shrink-0">
-                {/* Sidebar Header */}
-                <div className="p-6 border-b border-[#2a2d35] bg-[#1a1d24] shrink-0">
-                    <h2 className="text-xl font-bold text-white mb-2">Your Videos</h2>
-                    <p className="text-[#8c96ac] text-sm mb-3">Browse and play from your library</p>
-                    <div className="text-sm font-medium text-blue-500 bg-blue-500/10 inline-block px-3 py-1 rounded-lg">
-                        {allVideos.length} Videos
+            {/* Sidebar — Tools & Queue */}
+            <div className="w-full lg:w-80 bg-[#161821] border border-[rgba(255,255,255,0.06)] rounded-2xl flex flex-col lg:max-h-[calc(100vh-6rem)] shrink-0 overflow-hidden">
+                {/* Tabs Header */}
+                <div className="flex border-b border-[rgba(255,255,255,0.06)] bg-[#161821] shrink-0 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                    <button onClick={() => setActiveSidebarTab('queue')} className={`px-4 py-3.5 text-sm font-medium flex items-center gap-2 whitespace-nowrap transition-colors relative ${activeSidebarTab === 'queue' ? 'text-[#F4845F]' : 'text-[#8B8FA3] hover:text-[#F0F0F0]'}`}>
+                        <ListVideo className="w-4 h-4" /> Queue
+                        {activeSidebarTab === 'queue' && <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#F4845F] rounded-t-full"></div>}
+                    </button>
+                    <button onClick={() => setActiveSidebarTab('notes')} className={`px-4 py-3.5 text-sm font-medium flex items-center gap-2 whitespace-nowrap transition-colors relative ${activeSidebarTab === 'notes' ? 'text-[#F4845F]' : 'text-[#8B8FA3] hover:text-[#F0F0F0]'}`}>
+                        <FileText className="w-4 h-4" /> Notes
+                        {activeSidebarTab === 'notes' && <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#F4845F] rounded-t-full"></div>}
+                    </button>
+                    <button onClick={() => setActiveSidebarTab('bookmarks')} className={`px-4 py-3.5 text-sm font-medium flex items-center gap-2 whitespace-nowrap transition-colors relative ${activeSidebarTab === 'bookmarks' ? 'text-[#F4845F]' : 'text-[#8B8FA3] hover:text-[#F0F0F0]'}`}>
+                        <Bookmark className="w-4 h-4" /> Bookmarks
+                        {activeSidebarTab === 'bookmarks' && <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#F4845F] rounded-t-full"></div>}
+                    </button>
+                    <button disabled className="px-4 py-3.5 text-sm font-medium flex items-center gap-2 whitespace-nowrap text-[#4E5263] cursor-not-allowed opacity-50" title="Coming Soon">
+                        <Brain className="w-4 h-4" /> AI Tools
+                    </button>
+                    <button disabled className="px-4 py-3.5 text-sm font-medium flex items-center gap-2 whitespace-nowrap text-[#4E5263] cursor-not-allowed opacity-50" title="Coming Soon">
+                        <MessageSquare className="w-4 h-4" /> Chat
+                    </button>
+                </div>
+
+                {/* Tab Content */}
+                {activeSidebarTab === 'queue' && (
+                    <div className="flex-1 flex flex-col min-h-0 bg-[#161821]">
+                        <div className="p-4 border-b border-[rgba(255,255,255,0.06)] shrink-0">
+                            <h2 className="text-[#F0F0F0] font-semibold mb-1">Your Videos</h2>
+                            <p className="text-[#8B8FA3] text-xs">Browse and play from your library ({allVideos.length})</p>
+                        </div>
+                        <div className="flex-1 overflow-y-auto p-4 space-y-2">
+                            {allVideos.map((v, index) => {
+                                const isCurrent = v.id === id;
+
+                                return (
+                                    <button
+                                        key={v.id}
+                                        onClick={() => handleVideoSelect(v)}
+                                        className={`w-full text-left flex gap-3 p-3 rounded-xl transition-all cursor-pointer ${isCurrent
+                                            ? 'bg-[rgba(244,132,95,0.12)] border border-[rgba(244,132,95,0.3)]'
+                                            : 'hover:bg-[rgba(255,255,255,0.04)] border border-transparent'
+                                            }`}
+                                    >
+                                        <div className="w-32 aspect-video bg-[#0c0d10] rounded-lg shrink-0 overflow-hidden relative border border-[rgba(255,255,255,0.06)]">
+                                            {v.source === 'youtube' && extractYoutubeId(v.url) ? (
+                                                <img
+                                                    src={`https://img.youtube.com/vi/${extractYoutubeId(v.url)}/mqdefault.jpg`}
+                                                    alt={v.title}
+                                                    className="w-full h-full object-cover"
+                                                />
+                                            ) : (
+                                                <div className="w-full h-full flex items-center justify-center">
+                                                    <Play className="w-6 h-6 text-[#4E5263]" />
+                                                </div>
+                                            )}
+                                            
+                                            {/* Thumbnail Progress Bar */}
+                                            {v.duration_seconds > 0 && (
+                                                <ProgressBar 
+                                                    progress={(v.progress_seconds / v.duration_seconds) * 100} 
+                                                    variant="thumbnail" 
+                                                />
+                                            )}
+
+                                            {isCurrent && (
+                                                <div className="absolute inset-0 bg-[rgba(244,132,95,0.2)] backdrop-blur-sm flex items-center justify-center">
+                                                    <div className="flex gap-1 items-center justify-center h-4">
+                                                        <span className="w-1 h-3 bg-white rounded-full animate-[bounce_1s_infinite]"></span>
+                                                        <span className="w-1 h-4 bg-white rounded-full animate-[bounce_1s_infinite_100ms]"></span>
+                                                        <span className="w-1 h-2 bg-white rounded-full animate-[bounce_1s_infinite_200ms]"></span>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <div className="flex-1 min-w-0 py-1 flex flex-col justify-center">
+                                            <h4 className={`font-medium line-clamp-2 text-sm ${isCurrent ? 'text-[#F4845F]' : 'text-[#F0F0F0]'}`}>
+                                                {v.title}
+                                            </h4>
+                                            <p className="text-xs text-[#4E5263] mt-1">{index + 1} / {allVideos.length}</p>
+                                        </div>
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
-                </div>
+                )}
+                
+                {activeSidebarTab === 'notes' && (
+                    <div className="flex-1 flex flex-col p-4 bg-[#161821] overflow-hidden">
+                        <div className="flex items-center justify-between mb-4">
+                            <h3 className="text-[#F0F0F0] font-semibold">Your Notes</h3>
+                            {savingNotes ? <span className="text-xs text-[#8B8FA3] flex items-center gap-1"><Loader2 className="w-3 h-3 animate-spin"/> Saving...</span> : <span className="text-xs text-[#8B8FA3]">Saved</span>}
+                        </div>
+                        <textarea 
+                            value={notes} 
+                            onChange={handleNotesChange} 
+                            placeholder="Take notes while watching..."
+                            className="flex-1 w-full bg-[#0c0d10] border border-[rgba(255,255,255,0.06)] rounded-xl p-4 text-[#F0F0F0] placeholder-[#4E5263] focus:outline-none focus:border-[rgba(244,132,95,0.3)] resize-none"
+                        />
+                        <p className="text-[#4E5263] text-xs mt-3">Notes auto-save when you stop typing</p>
+                    </div>
+                )}
 
-                {/* Video Queue */}
-                <div className="flex-1 overflow-y-auto p-4 space-y-2">
-                    {allVideos.map((v, index) => {
-                        const isCurrent = v.id === id;
-
-                        return (
-                            <button
-                                key={v.id}
-                                onClick={() => handleVideoSelect(v)}
-                                className={`w-full text-left flex gap-3 p-3 rounded-xl transition-all ${isCurrent
-                                    ? 'bg-blue-600/10 border border-blue-500/30'
-                                    : 'hover:bg-[#2a2d35] border border-transparent'
-                                    }`}
-                            >
-                                <div className="w-32 aspect-video bg-[#0f1115] rounded-lg shrink-0 overflow-hidden relative border border-[#2a2d35]">
-                                    {v.source === 'youtube' && extractYoutubeId(v.url) ? (
-                                        <img
-                                            src={`https://img.youtube.com/vi/${extractYoutubeId(v.url)}/mqdefault.jpg`}
-                                            alt={v.title}
-                                            className="w-full h-full object-cover"
-                                        />
-                                    ) : (
-                                        <div className="w-full h-full flex items-center justify-center">
-                                            <Play className="w-6 h-6 text-[#4a5568]" />
-                                        </div>
-                                    )}
-                                    
-                                    {/* Thumbnail Progress Bar */}
-                                    {v.duration_seconds > 0 && (
-                                        <ProgressBar 
-                                            progress={(v.progress_seconds / v.duration_seconds) * 100} 
-                                            variant="thumbnail" 
-                                        />
-                                    )}
-
-                                    {isCurrent && (
-                                        <div className="absolute inset-0 bg-blue-600/20 backdrop-blur-sm flex items-center justify-center">
-                                            <div className="flex gap-1 items-center justify-center h-4">
-                                                <span className="w-1 h-3 bg-white rounded-full animate-[bounce_1s_infinite]"></span>
-                                                <span className="w-1 h-4 bg-white rounded-full animate-[bounce_1s_infinite_100ms]"></span>
-                                                <span className="w-1 h-2 bg-white rounded-full animate-[bounce_1s_infinite_200ms]"></span>
+                {activeSidebarTab === 'bookmarks' && (
+                    <div className="flex-1 overflow-y-auto p-4 bg-[#161821]">
+                        <h3 className="text-[#F0F0F0] font-semibold mb-4">Bookmarks</h3>
+                        <div className="flex gap-2 mb-6">
+                            <Input 
+                                value={newBookmarkLabel} 
+                                onChange={e => setNewBookmarkLabel(e.target.value)} 
+                                placeholder="Label (optional)" 
+                                className="flex-1 text-sm bg-[#0c0d10]"
+                                onKeyDown={e => e.key === 'Enter' && handleAddBookmark()}
+                            />
+                            <Button variant="secondary" onClick={handleAddBookmark} className="shrink-0 px-3 bg-[#0c0d10]">
+                                <Plus className="w-5 h-5 text-[#F0F0F0]" />
+                            </Button>
+                        </div>
+                        
+                        {bookmarks.length === 0 ? (
+                            <p className="text-center text-[#4E5263] text-sm mt-8">No bookmarks yet. Press + to add one.</p>
+                        ) : (
+                            <div className="space-y-2">
+                                {bookmarks.map(bm => (
+                                    <div 
+                                        key={bm.id} 
+                                        className="w-full flex items-center p-1.5 rounded-lg bg-[#0c0d10] hover:bg-[#1c1e2a] border border-[rgba(255,255,255,0.02)] transition-colors group text-left"
+                                    >
+                                        <button 
+                                            onClick={() => {
+                                               try {
+                                                   if (video.source === 'youtube') playerRef.current.seekTo(bm.time, true);
+                                                   else playerRef.current.seekTo(bm.time, 'seconds');
+                                               } catch(e){}
+                                            }}
+                                            className="flex-1 flex items-center justify-between min-w-0 px-2 cursor-pointer outline-none"
+                                        >
+                                            <div className="flex-1 min-w-0 pr-3 text-left">
+                                                <p className="text-[#F0F0F0] text-sm truncate inline-block w-full">{bm.label || 'Bookmark'}</p>
                                             </div>
-                                        </div>
-                                    )}
-                                </div>
+                                            <span className="text-[#F4845F] text-xs font-mono bg-[rgba(244,132,95,0.1)] px-2 py-1 rounded shrink-0">
+                                                {formatTime(bm.time)}
+                                            </span>
+                                        </button>
 
-                                <div className="flex-1 min-w-0 py-1 flex flex-col justify-center">
-                                    <h4 className={`font-medium line-clamp-2 text-sm ${isCurrent ? 'text-blue-400' : 'text-white'}`}>
-                                        {v.title}
-                                    </h4>
-                                    <p className="text-xs text-[#6c7693] mt-1">{index + 1} / {allVideos.length}</p>
-                                </div>
-                            </button>
-                        );
-                    })}
-                </div>
+                                        <Button
+                                            variant="ghostDanger"
+                                            size="icon"
+                                            onClick={(e) => handleDeleteBookmark(e, bm.id)}
+                                            className="shrink-0 w-8 h-8 opacity-0 group-hover:opacity-100 transition-opacity ml-1"
+                                            title="Delete Bookmark"
+                                        >
+                                            <Minus className="w-4 h-4" />
+                                        </Button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                )}
+            </div>
             </div>
 
             <EditModal 
@@ -500,6 +636,6 @@ export default function VideoPlayer() {
                     setAllVideos(allVideos.map(v => v.id === updated.id ? { ...v, ...updated } : v));
                 }}
             />
-        </div>
+        </Layout>
     );
 }

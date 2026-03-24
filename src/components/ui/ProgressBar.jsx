@@ -6,13 +6,13 @@ export default function ProgressBar({ progress = 0, variant = 'thumbnail', class
     if (variant === 'detailed') {
         return (
             <div className={`flex items-center gap-3 ${className}`}>
-                <div className="flex-1 bg-[#1e293b] h-2 rounded-full overflow-hidden border border-[#2a2d35]">
+                <div className="flex-1 bg-[#1c1e2a] h-2 rounded-full overflow-hidden border border-[rgba(255,255,255,0.06)]">
                     <div 
-                        className="h-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-300 ease-out shadow-[0_0_10px_rgba(99,102,241,0.5)]"
+                        className="h-full bg-gradient-to-r from-[#4ADE80] to-[#22c55e] transition-all duration-500 ease-out rounded-full"
                         style={{ width: `${safeProgress}%` }}
                     />
                 </div>
-                <span className="text-xs font-medium text-[#8c96ac] w-8 text-right shrink-0">
+                <span className="text-xs font-semibold text-[#4ADE80] w-8 text-right shrink-0">
                     {Math.round(safeProgress)}%
                 </span>
             </div>
@@ -21,9 +21,9 @@ export default function ProgressBar({ progress = 0, variant = 'thumbnail', class
 
     // Thumbnail variant (thin line at the bottom)
     return (
-        <div className={`absolute bottom-0 left-0 right-0 h-1.5 bg-black/50 z-10 ${className}`}>
+        <div className={`absolute bottom-0 left-0 right-0 h-1 bg-black/50 z-10 ${className}`}>
             <div 
-                className="h-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-300 ease-out shadow-[0_0_8px_rgba(99,102,241,0.8)]"
+                className="h-full bg-gradient-to-r from-[#4ADE80] to-[#22c55e] transition-all duration-500 ease-out"
                 style={{ width: `${safeProgress}%` }}
             />
         </div>

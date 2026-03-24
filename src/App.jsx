@@ -9,6 +9,7 @@ import PlaylistView from './pages/PlaylistView';
 import VideosDash from './pages/VideosDash';
 import VideoPlayer from './pages/VideoPlayer';
 import Player from './pages/Player';
+import FriendsDash from './pages/FriendsDash';
 
 function App() {
   return (
@@ -18,21 +19,22 @@ function App() {
           position="top-center"
           toastOptions={{
             style: {
-              background: '#0c0d10',
-              color: '#fff',
-              border: '1px solid #2a2d35',
-              borderRadius: '12px'
+              background: '#161821',
+              color: '#F0F0F0',
+              border: '1px solid rgba(255,255,255,0.06)',
+              borderRadius: '12px',
+              boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
             },
             success: {
               iconTheme: {
-                primary: '#3b82f6',
-                secondary: '#fff',
+                primary: '#4ADE80',
+                secondary: '#161821',
               },
             },
             error: {
               iconTheme: {
-                primary: '#ef4444',
-                secondary: '#fff',
+                primary: '#EF4444',
+                secondary: '#161821',
               },
             },
           }}
@@ -77,6 +79,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <VideoPlayer />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/friends"
+            element={
+              <ProtectedRoute>
+                <FriendsDash />
               </ProtectedRoute>
             }
           />

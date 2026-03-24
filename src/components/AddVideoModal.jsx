@@ -98,29 +98,29 @@ export default function AddVideoModal({ isOpen, onClose, onAddVideo }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-[#1a1d24] border border-[#2a2d35] rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-5">
+      <div className="bg-[#161821] border border-[rgba(255,255,255,0.06)] rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-[0_16px_64px_rgba(0,0,0,0.5)] overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-5">
         
         {/* Header */}
-        <div className="flex justify-between items-center p-5 border-b border-[#2a2d35]">
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Video className="w-5 h-5 text-blue-500" />
+        <div className="flex justify-between items-center p-5 border-b border-[rgba(255,255,255,0.06)]">
+          <h2 className="text-xl font-bold text-[#F0F0F0] flex items-center gap-2">
+            <Video className="w-5 h-5 text-[#F4845F]" />
             Add YouTube Video
           </h2>
-          <button onClick={() => { onClose(); resetState(); }} className="text-[#6c7693] hover:text-white transition-colors p-1 rounded-md hover:bg-white/5">
+          <button onClick={() => { onClose(); resetState(); }} className="text-[#4E5263] hover:text-[#F0F0F0] transition-colors p-1 rounded-md hover:bg-white/5 cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-[#2a2d35]">
+        <div className="flex border-b border-[rgba(255,255,255,0.06)]">
           <button
-            className={`flex-1 py-3 text-sm font-medium transition-colors ${activeTab === 'link' ? 'text-blue-400 border-b-2 border-blue-500 bg-blue-500/5' : 'text-[#8c96ac] hover:text-white hover:bg-white/5'}`}
+            className={`flex-1 py-3 text-sm font-medium transition-colors cursor-pointer ${activeTab === 'link' ? 'text-[#F4845F] border-b-2 border-[#F4845F] bg-[rgba(244,132,95,0.05)]' : 'text-[#8B8FA3] hover:text-[#F0F0F0] hover:bg-white/5'}`}
             onClick={() => setActiveTab('link')}
           >
             Paste Link
           </button>
           <button
-            className={`flex-1 py-3 text-sm font-medium transition-colors ${activeTab === 'search' ? 'text-blue-400 border-b-2 border-blue-500 bg-blue-500/5' : 'text-[#8c96ac] hover:text-white hover:bg-white/5'}`}
+            className={`flex-1 py-3 text-sm font-medium transition-colors cursor-pointer ${activeTab === 'search' ? 'text-[#F4845F] border-b-2 border-[#F4845F] bg-[rgba(244,132,95,0.05)]' : 'text-[#8B8FA3] hover:text-[#F0F0F0] hover:bg-white/5'}`}
             onClick={() => setActiveTab('search')}
           >
             Search YouTube
@@ -128,7 +128,7 @@ export default function AddVideoModal({ isOpen, onClose, onAddVideo }) {
         </div>
 
         {/* Body */}
-        <div className="p-6 overflow-y-auto flex-1 custom-scrollbar">
+        <div className="p-6 overflow-y-auto flex-1">
           {activeTab === 'link' ? (
             <div className="space-y-6">
               <Input
@@ -142,16 +142,16 @@ export default function AddVideoModal({ isOpen, onClose, onAddVideo }) {
               
               {loading && !previewData && (
                 <div className="flex justify-center py-8">
-                  <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
+                  <Loader2 className="w-8 h-8 text-[#F4845F] animate-spin" />
                 </div>
               )}
 
               {previewData && (
-                <div className="bg-[#0f1115] border border-[#2a2d35] rounded-xl overflow-hidden animate-in fade-in slide-in-from-bottom-4">
-                  <img src={previewData.thumbnail} alt={previewData.title} className="w-full aspect-video object-cover border-b border-[#2a2d35]" />
+                <div className="bg-[#0c0d10] border border-[rgba(255,255,255,0.06)] rounded-xl overflow-hidden animate-in fade-in slide-in-from-bottom-4">
+                  <img src={previewData.thumbnail} alt={previewData.title} className="w-full aspect-video object-cover border-b border-[rgba(255,255,255,0.06)]" />
                   <div className="p-4">
-                    <h3 className="text-white font-semibold line-clamp-2">{previewData.title}</h3>
-                    <p className="text-[#6c7693] text-sm mt-1 line-clamp-3">{previewData.description}</p>
+                    <h3 className="text-[#F0F0F0] font-semibold line-clamp-2">{previewData.title}</h3>
+                    <p className="text-[#4E5263] text-sm mt-1 line-clamp-3">{previewData.description}</p>
                   </div>
                 </div>
               )}
@@ -170,26 +170,26 @@ export default function AddVideoModal({ isOpen, onClose, onAddVideo }) {
               <div className="space-y-3 mt-4">
                 {loading ? (
                   <div className="flex justify-center py-8">
-                      <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
+                      <Loader2 className="w-8 h-8 text-[#F4845F] animate-spin" />
                   </div>
                 ) : results.length > 0 ? (
                   results.map((video) => (
                     <div 
                       key={video.id} 
                       onClick={() => handleSelectSearchResult(video)}
-                      className="flex gap-4 p-3 bg-[#0f1115] border border-[#2a2d35] rounded-xl cursor-pointer hover:border-blue-500/50 hover:bg-[#1a1d24] transition-all group"
+                      className="flex gap-4 p-3 bg-[#0c0d10] border border-[rgba(255,255,255,0.06)] rounded-xl cursor-pointer hover:border-[rgba(244,132,95,0.3)] hover:bg-[#161821] transition-all group"
                     >
                       <img src={video.thumbnail} alt={video.title} className="w-32 h-20 object-cover rounded-lg bg-black shrink-0" />
                       <div className="flex-1 min-w-0">
-                        <h4 className="text-white font-medium text-sm line-clamp-2 group-hover:text-blue-400 transition-colors">{video.title}</h4>
-                        <p className="text-[#6c7693] text-xs mt-1 line-clamp-2">{video.description}</p>
+                        <h4 className="text-[#F0F0F0] font-medium text-sm line-clamp-2 group-hover:text-[#F4845F] transition-colors">{video.title}</h4>
+                        <p className="text-[#4E5263] text-xs mt-1 line-clamp-2">{video.description}</p>
                       </div>
                     </div>
                   ))
                 ) : searchQuery ? (
-                  <p className="text-center text-[#6c7693] py-8">No results found.</p>
+                  <p className="text-center text-[#4E5263] py-8">No results found.</p>
                 ) : (
-                   <p className="text-center text-[#6c7693] py-8">Start typing to search YouTube</p>
+                   <p className="text-center text-[#4E5263] py-8">Start typing to search YouTube</p>
                 )}
               </div>
             </div>
@@ -197,8 +197,8 @@ export default function AddVideoModal({ isOpen, onClose, onAddVideo }) {
         </div>
 
         {/* Footer */}
-        <div className="p-5 border-t border-[#2a2d35] flex justify-end gap-3 bg-[#16181d]">
-          <Button variant="ghost" onClick={() => { onClose(); resetState(); }} className="text-[#8c96ac] hover:text-white">
+        <div className="p-5 border-t border-[rgba(255,255,255,0.06)] flex justify-end gap-3 bg-[#12141b]">
+          <Button variant="ghost" onClick={() => { onClose(); resetState(); }} className="text-[#8B8FA3] hover:text-[#F0F0F0]">
             Cancel
           </Button>
           <Button 

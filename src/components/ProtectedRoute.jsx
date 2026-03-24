@@ -1,19 +1,28 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function ProtectedRoute({ children }) {
-    const { user, loading } = useAuth();
+    const { user, profile, loading, profileChecked } = useAuth();
 
     if (loading) {
         return (
             <div className="min-h-screen bg-[#0f1115] flex items-center justify-center text-white">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#F4845F]"></div>
             </div>
         );
     }
 
     if (!user) {
         return <Navigate to="/" />;
+    }
+
+    // Wait for profile to actually load before rendering children
+    if (!profileChecked) {
+        return (
+            <div className="min-h-screen bg-[#0f1115] flex items-center justify-center text-white">
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#F4845F]"></div>
+            </div>
+        );
     }
 
     return children;

@@ -12,14 +12,14 @@ export default function Button({
     rightIcon,
     ...props
 }) {
-    const baseStyles = "inline-flex items-center justify-center font-medium transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#0f1115] disabled:opacity-50 disabled:cursor-not-allowed";
+    const baseStyles = "inline-flex items-center justify-center font-medium transition-all duration-200 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer";
     
     const variants = {
-        primary: "bg-blue-600 hover:bg-blue-500 text-white shadow-[0_0_15px_rgba(37,99,235,0.3)] hover:shadow-[0_0_20px_rgba(37,99,235,0.5)] focus:ring-blue-500 active:scale-95",
-        secondary: "bg-[#1e293b] border border-[#334155] text-white hover:bg-[#334155] hover:border-[#475569] focus:ring-[#64748b]",
-        danger: "bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-transparent hover:border-red-500/30 focus:ring-red-500",
-        ghost: "bg-transparent text-[#8c96ac] hover:text-white hover:bg-white/5 focus:ring-white/20",
-        ghostDanger: "bg-transparent text-[#6c7693] hover:text-red-400 hover:bg-red-400/10 focus:ring-red-400/50"
+        primary: "bg-[#F4845F] hover:bg-[#e6734e] text-white shadow-[0_2px_8px_rgba(244,132,95,0.15)] hover:shadow-[0_4px_16px_rgba(244,132,95,0.25)] active:scale-[0.97]",
+        secondary: "bg-[#1c1e2a] border border-[rgba(255,255,255,0.06)] text-[#F0F0F0] hover:bg-[#22253a] hover:border-[rgba(255,255,255,0.12)]",
+        danger: "bg-[rgba(239,68,68,0.12)] text-red-400 hover:bg-[rgba(239,68,68,0.2)] border border-transparent hover:border-red-500/30",
+        ghost: "bg-transparent text-[#8B8FA3] hover:text-[#F0F0F0] hover:bg-[rgba(255,255,255,0.05)]",
+        ghostDanger: "bg-transparent text-[#4E5263] hover:text-red-400 hover:bg-[rgba(239,68,68,0.1)]"
     };
 
     const sizes = {

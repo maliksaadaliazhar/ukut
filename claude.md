@@ -4,7 +4,7 @@
 UKut is a student-focused, distraction-free YouTube client built with React 19.x, Vite, and React Router DOM. It heavily utilizes React Player and React YouTube for robust embedded playback functionality. The backend and database are powered entirely by Supabase.
 
 ## WHY
-The primary purpose is to provide a modern, high-performance, and visually appealing learning environment for students. Features include distraction-free viewing, progress tracking for motivation, group creation, and collaborative playlist sharing.
+The primary purpose is to provide a modern, high-performance, and visually appealing learning environment for students. Features include distraction-free viewing, progress tracking for motivation, group creation, collaborative playlist sharing, personal notes, and video bookmarks.
 
 ## HOW
 - **Commands**: 

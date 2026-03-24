@@ -35,20 +35,20 @@ export default function SortableVideoItem({
         <div
             ref={setNodeRef}
             style={style}
-            className={`flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 transition-colors group bg-[#1a1d24] ${!isLast ? 'border-b border-[#2a2d35]/50' : ''
-                } ${isDragging ? 'shadow-2xl ring-2 ring-blue-500/50 opacity-90' : 'hover:bg-[#2a2d35]/30'}`}
+            className={`flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 transition-colors group bg-[#161821] ${!isLast ? 'border-b border-[rgba(255,255,255,0.04)]' : ''
+                } ${isDragging ? 'shadow-2xl ring-2 ring-[rgba(244,132,95,0.5)] opacity-90 bg-[#1c1e2a]' : 'hover:bg-[rgba(255,255,255,0.02)]'}`}
         >
             {/* Drag Handle & Number */}
-            <div className="flex items-center gap-3 w-full sm:w-auto text-[#6c7693]">
+            <div className="flex items-center gap-3 w-full sm:w-auto text-[#4E5263]">
                 <div
                     {...attributes}
                     {...listeners}
-                    className="cursor-grab hover:text-white p-1 -ml-1 touch-none"
+                    className="cursor-grab hover:text-[#F4845F] p-1 -ml-1 touch-none"
                     title="Drag to reorder"
                 >
-                    <GripVertical className={`w-5 h-5 transition-opacity ${isDragging ? 'opacity-100 text-blue-500' : 'opacity-0 group-hover:opacity-100 hidden sm:block'}`} />
+                    <GripVertical className={`w-5 h-5 transition-opacity ${isDragging ? 'opacity-100 text-[#F4845F]' : 'opacity-0 group-hover:opacity-100 hidden sm:block'}`} />
                 </div>
-                <span className="font-mono text-sm w-4 text-center">{index + 1}</span>
+                <span className="font-mono text-sm w-4 text-center text-[#4E5263]">{index + 1}</span>
             </div>
 
             {/* Thumbnail and Details encapsulated in a Link */}
@@ -56,7 +56,7 @@ export default function SortableVideoItem({
                 to={`/player/${playlistId}?v=${pv.video.id}`}
                 className="flex-1 flex flex-col sm:flex-row items-start sm:items-center gap-4 min-w-0"
             >
-                <div className="w-full sm:w-40 aspect-video bg-[#0f1115] rounded-lg overflow-hidden relative shrink-0">
+                <div className="w-full sm:w-40 aspect-video bg-[#0c0d10] rounded-lg overflow-hidden relative shrink-0 border border-[rgba(255,255,255,0.06)]">
                     {pv.video.source === 'youtube' && extractYoutubeId(pv.video.url) ? (
                         <img
                             src={`https://img.youtube.com/vi/${extractYoutubeId(pv.video.url)}/mqdefault.jpg`}
@@ -64,8 +64,8 @@ export default function SortableVideoItem({
                             className="w-full h-full object-cover"
                         />
                     ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-[#2a2d35]/50">
-                            <Play className="w-8 h-8 text-[#4a5568]" />
+                        <div className="w-full h-full flex items-center justify-center bg-[#1c1e2a]">
+                            <Play className="w-8 h-8 text-[#4E5263]" />
                         </div>
                     )}
                     <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
@@ -81,10 +81,10 @@ export default function SortableVideoItem({
 
                 {/* Info */}
                 <div className="flex-1 min-w-0">
-                    <h4 className="text-white font-medium text-lg mb-1 truncate group-hover:text-blue-400 transition-colors">
+                    <h4 className="text-[#F0F0F0] font-medium text-lg mb-1 truncate group-hover:text-[#F4845F] transition-colors">
                         {pv.video.title}
                     </h4>
-                    <p className="text-[#6c7693] text-sm truncate" title={pv.video.description || 'No description'}>
+                    <p className="text-[#4E5263] text-sm truncate" title={pv.video.description || 'No description'}>
                         {pv.video.source.toUpperCase()} • {pv.video.description || 'No description provided.'}
                     </p>
                     {pv.video.duration_seconds > 0 && (

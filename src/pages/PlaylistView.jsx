@@ -12,7 +12,8 @@ import {
     GripVertical,
     Loader2,
     Video,
-    Edit3
+    Edit3,
+    MoreVertical
 } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
@@ -48,6 +49,7 @@ export default function PlaylistView() {
     const [addingVideoId, setAddingVideoId] = useState(null);
     const [copied, setCopied] = useState(false);
     const [editEntity, setEditEntity] = useState(null);
+    const [showOptionsMenu, setShowOptionsMenu] = useState(false);
 
     // New video inline form state
     const [showNewVideoForm, setShowNewVideoForm] = useState(false);
@@ -63,7 +65,6 @@ export default function PlaylistView() {
     const fetchPlaylistData = async () => {
         setLoading(true);
         try {
-            // 1. Fetch playlist details
             const { data: playlistData, error: playlistError } = await supabase
                 .from('playlists')
                 .select('*')
@@ -73,7 +74,6 @@ export default function PlaylistView() {
             if (playlistError) throw playlistError;
             setPlaylist(playlistData);
 
-            // 2. Fetch videos in this playlist
             const { data: pvData, error: pvError } = await supabase
                 .from('playlist_videos')
                 .select(`
@@ -95,7 +95,6 @@ export default function PlaylistView() {
             if (pvError) throw pvError;
             setPlaylistVideos(pvData || []);
 
-            // 3. Fetch all user videos to add
             const { data: vData, error: vError } = await supabase
                 .from('videos')
                 .select('*')
@@ -115,7 +114,6 @@ export default function PlaylistView() {
     const handleAddVideoToPlaylist = async (videoId) => {
         setAddingVideoId(videoId);
         try {
-            // Calculate next position
             const nextPosition = playlistVideos.length > 0
                 ? Math.max(...playlistVideos.map(v => v.position)) + 1
                 : 0;
@@ -161,7 +159,6 @@ export default function PlaylistView() {
         setAddingNewVideo(true);
         setNewVideoError('');
         try {
-            // 1. Create video in library
             const { data: videoData, error: videoError } = await supabase
                 .from('videos')
                 .insert([{
@@ -175,7 +172,6 @@ export default function PlaylistView() {
 
             if (videoError) throw videoError;
 
-            // 2. Add to playlist
             const nextPosition = playlistVideos.length > 0
                 ? Math.max(...playlistVideos.map(v => v.position)) + 1
                 : 0;
@@ -201,11 +197,9 @@ export default function PlaylistView() {
 
             if (pvError) throw pvError;
 
-            // 3. Update local state
             setPlaylistVideos([...playlistVideos, pvData]);
             setAvailableVideos([videoData, ...availableVideos]);
 
-            // 4. Reset form
             setNewVideoTitle('');
             setNewVideoUrl('');
             setShowNewVideoForm(false);
@@ -271,13 +265,11 @@ export default function PlaylistView() {
 
                 const newItems = arrayMove(items, oldIndex, newIndex);
 
-                // Immediately update positions in the new local array to reflect new order
                 const updatedItems = newItems.map((item, index) => ({
                     ...item,
                     position: index
                 }));
 
-                // Prepare updates for supabase
                 const updates = updatedItems.map(item => ({
                     id: item.id,
                     playlist_id: id,
@@ -285,7 +277,6 @@ export default function PlaylistView() {
                     position: item.position
                 }));
 
-                // Fire and forget update
                 supabase.from('playlist_videos').upsert(updates).then(({ error }) => {
                     if (error) console.error('Error saving new video order:', error);
                 });
@@ -299,7 +290,7 @@ export default function PlaylistView() {
         return (
             <Layout>
                 <div className="flex items-center justify-center h-[60vh]">
-                    <Loader2 className="w-10 h-10 text-blue-500 animate-spin" />
+                    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#F4845F]"></div>
                 </div>
             </Layout>
         );
@@ -309,8 +300,8 @@ export default function PlaylistView() {
         return (
             <Layout>
                 <div className="text-center py-20">
-                    <h2 className="text-2xl font-bold text-white mb-4">Playlist not found</h2>
-                    <Link to="/dashboard/playlists" className="text-blue-500 hover:underline">
+                    <h2 className="text-2xl font-bold text-[#F0F0F0] mb-4">Playlist not found</h2>
+                    <Link to="/dashboard/playlists" className="text-[#F4845F] hover:underline">
                         Go back to playlists
                     </Link>
                 </div>
@@ -340,40 +331,67 @@ export default function PlaylistView() {
         <Layout>
             <div className="flex flex-col gap-8">
                 {/* Header Navigation */}
-                <Link to="/dashboard/playlists" className="flex items-center gap-2 text-[#8c96ac] hover:text-white transition-colors w-fit">
+                <Link to="/dashboard/playlists" className="flex items-center gap-2 text-[#8B8FA3] hover:text-[#F0F0F0] transition-colors w-fit">
                     <ArrowLeft className="w-4 h-4" />
                     Back to Playlists
                 </Link>
 
                 {/* Playlist Hero */}
-                <div className="bg-[#1a1d24] border border-[#2a2d35] rounded-3xl p-8 relative overflow-hidden group">
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-blue-600/10 blur-[100px] rounded-full pointer-events-none group-hover:bg-blue-600/20 transition-colors duration-500"></div>
+                <div className="bg-[#161821] border border-[rgba(255,255,255,0.06)] rounded-2xl p-6 sm:p-8 relative overflow-hidden group">
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-[#F4845F]/5 blur-[100px] rounded-full pointer-events-none group-hover:bg-[#F4845F]/10 transition-colors duration-500"></div>
 
-                    <div className="relative z-10 flex flex-col md:flex-row gap-6 md:gap-8 justify-between items-start md:items-end flex-wrap">
+                    {/* Options Menu - Absolute Top Right */}
+                    <div className="absolute top-6 right-6 sm:top-8 sm:right-8 z-20">
+                        <div className="relative">
+                            <Button
+                                variant="secondary"
+                                size="icon"
+                                className="bg-[#1c1e2a]/80 hover:bg-[#22253a] border-[rgba(255,255,255,0.06)] shrink-0 backdrop-blur-md"
+                                onClick={() => setShowOptionsMenu(!showOptionsMenu)}
+                                onBlur={() => setTimeout(() => setShowOptionsMenu(false), 150)}
+                            >
+                                <MoreVertical className="w-5 h-5 text-[#8B8FA3]" />
+                            </Button>
+
+                            {showOptionsMenu && (
+                                <div className="absolute right-0 top-full mt-2 w-44 bg-[#1c1e2a] border border-[rgba(255,255,255,0.06)] rounded-xl overflow-hidden shadow-2xl z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                                    <button
+                                        onMouseDown={(e) => {
+                                            e.preventDefault();
+                                            setEditEntity(playlist);
+                                            setShowOptionsMenu(false);
+                                        }}
+                                        className="w-full text-left px-4 py-3 text-sm text-[#F0F0F0] hover:bg-[rgba(255,255,255,0.04)] flex items-center gap-3 transition-colors cursor-pointer"
+                                    >
+                                        <Edit3 className="w-4 h-4 text-[#8B8FA3]" />
+                                        Edit Playlist
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="relative z-10 flex flex-col md:flex-row gap-6 md:gap-8 justify-between items-start md:items-end flex-wrap pr-12 md:pr-0">
                         <div className="max-w-2xl flex-1 min-w-0 w-full">
-                            <div className="flex justify-between items-start gap-4">
-                                <h1 className="text-4xl font-bold text-white mb-3 tracking-tight">{playlist.title}</h1>
-                                <Button variant="secondary" size="icon" onClick={() => setEditEntity(playlist)} className="shrink-0 bg-[#2a2d35] hover:bg-[#3a3d45] border-none" title="Edit Playlist">
-                                    <Edit3 className="w-5 h-5 text-[#8c96ac] hover:text-white" />
-                                </Button>
-                            </div>
-                            <p className="text-[#8c96ac] text-lg mb-6 leading-relaxed whitespace-pre-wrap">
+                            <h1 className="text-4xl font-bold text-[#F0F0F0] mb-3 tracking-tight">{playlist.title}</h1>
+                                
+                            <p className="text-[#8B8FA3] text-lg mb-6 leading-relaxed whitespace-pre-wrap">
                                 {playlist.description || 'No description provided for this playlist.'}
                             </p>
 
                             <div className="flex items-center gap-4 text-sm font-medium flex-wrap">
-                                <div className="bg-[#2a2d35] text-white px-3 py-1 rounded-lg">
+                                <div className="bg-[#1c1e2a] text-[#F0F0F0] px-3 py-1.5 rounded-lg border border-[rgba(255,255,255,0.06)]">
                                     {totalVideos} {totalVideos === 1 ? 'Video' : 'Videos'}
                                 </div>
                                 {totalVideos > 0 && (
-                                    <div className="flex items-center gap-2 bg-[#2a2d35] text-white px-3 py-1 rounded-lg">
-                                        <span className={isPlaylistCompleted ? "text-emerald-400 font-bold" : "text-blue-400"}>
+                                    <div className="flex items-center gap-2 bg-[#1c1e2a] text-[#F0F0F0] px-3 py-1.5 rounded-lg border border-[rgba(255,255,255,0.06)]">
+                                        <span className={isPlaylistCompleted ? "text-[#4ADE80] font-bold" : "text-[#F4845F]"}>
                                             {completedCount} Completed
                                         </span>
-                                        <span className="text-[#6c7693]">({Math.round(playlistProgress)}%)</span>
+                                        <span className="text-[#4E5263]">({Math.round(playlistProgress)}%)</span>
                                     </div>
                                 )}
-                                <div className="text-[#6c7693]">
+                                <div className="text-[#4E5263]">
                                     Created {new Date(playlist.created_at).toLocaleDateString()}
                                 </div>
                             </div>
@@ -390,7 +408,7 @@ export default function PlaylistView() {
                             <Button
                                 onClick={handleCopyLink}
                                 variant="secondary"
-                                className="flex-1 md:flex-none py-3 px-5 border-none bg-[#2a2d35] hover:bg-[#3a3d45]"
+                                className="flex-1 md:flex-none py-3 px-5 border-[rgba(255,255,255,0.06)] bg-[#1c1e2a] hover:bg-[#22253a]"
                                 leftIcon={<Share2 className="w-5 h-5" />}
                             >
                                 {copied ? 'Copied!' : 'Share Link'}
@@ -399,23 +417,24 @@ export default function PlaylistView() {
                             {playlistVideos.length > 0 && (
                                 <Link
                                     to={`/player/${id}`}
-                                    className="flex-1 md:flex-none bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-xl font-medium flex items-center justify-center gap-2 transition-all shadow-[0_0_15px_rgba(37,99,235,0.3)] hover:shadow-[0_0_20px_rgba(37,99,235,0.5)] active:scale-95"
+                                    className="flex-1 md:flex-none bg-[#F4845F] hover:bg-[#e6734e] text-white px-6 py-3 rounded-xl font-medium flex items-center justify-center gap-2 transition-all shadow-[0_2px_8px_rgba(244,132,95,0.15)] hover:shadow-[0_4px_16px_rgba(244,132,95,0.25)] active:scale-95"
                                 >
                                     <Play className="w-5 h-5 fill-current" />
                                     {playlistProgress > 0 && !isPlaylistCompleted ? 'Resume' : 'Play All'}
                                 </Link>
                             )}
+
                         </div>
                     </div>
                 </div>
 
                 {/* Content Section */}
                 <div className="flex justify-between items-center mt-4">
-                    <h2 className="text-2xl font-bold text-white">Videos in Playlist</h2>
+                    <h2 className="text-2xl font-bold text-[#F0F0F0]">Videos in Playlist</h2>
                     <Button
                         onClick={() => setShowAddModal(true)}
                         variant="secondary"
-                        className="bg-white/5 hover:bg-white/10 border-white/10 px-4 py-2"
+                        className="bg-white/5 hover:bg-white/10 border-[rgba(255,255,255,0.06)] px-4 py-2"
                         leftIcon={<Plus className="w-4 h-4" />}
                     >
                         Add Videos
@@ -424,22 +443,22 @@ export default function PlaylistView() {
 
                 {/* Video List */}
                 {playlistVideos.length === 0 ? (
-                    <div className="border border-dashed border-[#2a2d35] rounded-2xl p-12 flex flex-col items-center justify-center text-center bg-[#1a1d24]/30">
-                        <div className="w-16 h-16 bg-[#2a2d35] rounded-full flex items-center justify-center mb-4">
-                            <Video className="w-8 h-8 text-[#6c7693]" />
+                    <div className="border border-dashed border-[rgba(255,255,255,0.06)] rounded-2xl p-12 flex flex-col items-center justify-center text-center bg-[#161821]/30">
+                        <div className="w-16 h-16 bg-[#1c1e2a] rounded-full flex items-center justify-center mb-4">
+                            <Video className="w-8 h-8 text-[#4E5263]" />
                         </div>
-                        <h3 className="text-xl font-semibold text-white mb-2">This playlist is empty</h3>
-                        <p className="text-[#8c96ac] max-w-sm mb-6">Add some videos from your library to start building this playlist.</p>
+                        <h3 className="text-xl font-semibold text-[#F0F0F0] mb-2">This playlist is empty</h3>
+                        <p className="text-[#8B8FA3] max-w-sm mb-6">Add some videos from your library to start building this playlist.</p>
                         <Button
                             onClick={() => setShowAddModal(true)}
-                            variant="primary"
-                            className="bg-blue-600/10 text-blue-500 hover:bg-blue-600/20 shadow-none hover:shadow-none font-medium px-6"
+                            variant="ghost"
+                            className="text-[#F4845F] hover:bg-[rgba(244,132,95,0.1)] font-medium px-6"
                         >
                             Add Videos
                         </Button>
                     </div>
                 ) : (
-                    <div className="bg-[#1a1d24] border border-[#2a2d35] rounded-2xl overflow-hidden shadow-xl">
+                    <div className="bg-[#161821] border border-[rgba(255,255,255,0.06)] rounded-2xl overflow-hidden shadow-xl">
                         <DndContext
                             sensors={sensors}
                             collisionDetection={closestCenter}
@@ -469,11 +488,11 @@ export default function PlaylistView() {
             {/* Add Video Modal Overlay */}
             {showAddModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-                    <div className="bg-[#1a1d24] border border-[#2a2d35] rounded-2xl w-full max-w-2xl max-h-[80vh] flex flex-col shadow-2xl scale-in-95 duration-200">
-                        <div className="p-6 border-b border-[#2a2d35] flex justify-between items-center">
+                    <div className="bg-[#161821] border border-[rgba(255,255,255,0.06)] rounded-2xl w-full max-w-2xl max-h-[80vh] flex flex-col shadow-[0_16px_64px_rgba(0,0,0,0.5)] scale-in-95 duration-200">
+                        <div className="p-6 border-b border-[rgba(255,255,255,0.06)] flex justify-between items-center">
                             <div>
-                                <h3 className="text-xl font-semibold text-white">Add Videos</h3>
-                                <p className="text-[#8c96ac] text-sm mt-1">Select videos from your library to add to this playlist.</p>
+                                <h3 className="text-xl font-semibold text-[#F0F0F0]">Add Videos</h3>
+                                <p className="text-[#8B8FA3] text-sm mt-1">Select videos from your library to add to this playlist.</p>
                             </div>
                             <Button
                                 onClick={() => setShowAddModal(false)}
@@ -491,14 +510,14 @@ export default function PlaylistView() {
                                     <Button
                                         onClick={() => setShowNewVideoForm(true)}
                                         variant="ghost"
-                                        className="w-full border-2 border-dashed border-[#2a2d35] hover:border-blue-500/50 text-[#8c96ac] hover:text-blue-400 p-3"
+                                        className="w-full border-2 border-dashed border-[rgba(255,255,255,0.06)] hover:border-[rgba(244,132,95,0.3)] text-[#8B8FA3] hover:text-[#F4845F] p-3"
                                         leftIcon={<Plus className="w-5 h-5" />}
                                     >
                                         Add New Video
                                     </Button>
                                 ) : (
-                                    <div className="p-4 rounded-xl border border-blue-500/30 bg-blue-600/5">
-                                        <h4 className="text-white font-medium mb-3">New Video</h4>
+                                    <div className="p-4 rounded-xl border border-[rgba(244,132,95,0.3)] bg-[rgba(244,132,95,0.04)]">
+                                        <h4 className="text-[#F0F0F0] font-medium mb-3">New Video</h4>
                                         <div className="space-y-3">
                                             <Input
                                                 type="text"
@@ -545,33 +564,33 @@ export default function PlaylistView() {
                             {/* Divider */}
                             {unaddedVideos.length > 0 && (
                                 <div className="flex items-center gap-3 mb-5">
-                                    <div className="flex-1 h-px bg-[#2a2d35]"></div>
-                                    <span className="text-[#6c7693] text-xs uppercase tracking-wider">From Library</span>
-                                    <div className="flex-1 h-px bg-[#2a2d35]"></div>
+                                    <div className="flex-1 h-px bg-[rgba(255,255,255,0.06)]"></div>
+                                    <span className="text-[#4E5263] text-xs uppercase tracking-wider font-semibold">From Library</span>
+                                    <div className="flex-1 h-px bg-[rgba(255,255,255,0.06)]"></div>
                                 </div>
                             )}
 
                             {/* Library Videos */}
                             {unaddedVideos.length === 0 && !showNewVideoForm ? (
                                 <div className="text-center py-8">
-                                    <p className="text-[#8c96ac] mb-4">No more videos in your library to add.</p>
+                                    <p className="text-[#8B8FA3] mb-4">No more videos in your library to add.</p>
                                 </div>
                             ) : unaddedVideos.length > 0 ? (
                                 <div className="grid grid-cols-1 gap-3">
                                     {unaddedVideos.map(video => (
-                                        <div key={video.id} className="flex items-center justify-between p-3 rounded-xl border border-[#2a2d35] hover:border-[#3a3d45] bg-[#0f1115] transition-colors">
+                                        <div key={video.id} className="flex items-center justify-between p-3 rounded-xl border border-[rgba(255,255,255,0.06)] hover:border-[rgba(255,255,255,0.12)] bg-[#0c0d10] transition-colors">
                                             <div className="flex-1 min-w-0 mr-4">
-                                                <p className="text-white font-medium truncate">{video.title}</p>
-                                                <p className="text-[#6c7693] text-xs truncate" title={video.description || 'No description'}>
+                                                <p className="text-[#F0F0F0] font-medium truncate">{video.title}</p>
+                                                <p className="text-[#4E5263] text-xs truncate" title={video.description || 'No description'}>
                                                     {video.description || 'No description provided.'}
                                                 </p>
                                             </div>
                                             <Button
                                                 onClick={() => handleAddVideoToPlaylist(video.id)}
                                                 isLoading={addingVideoId === video.id}
-                                                variant="primary"
+                                                variant="ghost"
                                                 size="sm"
-                                                className="shrink-0 bg-blue-600/10 text-blue-500 hover:bg-blue-600/20 shadow-none hover:shadow-none"
+                                                className="shrink-0 text-[#F4845F] hover:bg-[rgba(244,132,95,0.1)]"
                                                 leftIcon={addingVideoId !== video.id && <Plus className="w-4 h-4" />}
                                             >
                                                 Add
