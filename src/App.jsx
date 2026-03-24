@@ -14,7 +14,7 @@ import FriendsDash from './pages/FriendsDash';
 function App() {
   return (
     <AuthProvider>
-      <BrowserRouter basename="/ukut">
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Toaster 
           position="top-center"
           toastOptions={{
