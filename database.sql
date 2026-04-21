@@ -10,6 +10,7 @@ create table public.profiles (
   first_name text,
   last_name text,
   avatar_url text,
+  total_watch_seconds integer not null default 0,
   created_at timestamp with time zone not null default timezone('utc'::text, now())
 );
 
@@ -28,8 +29,22 @@ create table public.videos (
   is_shared boolean default false,
   notes text,
   bookmarks jsonb default '[]'::jsonb,
+  updated_at timestamp with time zone not null default timezone('utc'::text, now()),
   created_at timestamp with time zone not null default timezone('utc'::text, now())
 );
+
+-- Trigger: auto-update updated_at on every row update
+create or replace function public.handle_updated_at()
+returns trigger language plpgsql as $$
+begin
+  new.updated_at = timezone('utc'::text, now());
+  return new;
+end;
+$$;
+
+create trigger videos_updated_at
+  before update on public.videos
+  for each row execute procedure public.handle_updated_at();
 
 -- 3. Playlists Table
 create table public.playlists (
@@ -92,6 +107,7 @@ alter table public.playlist_videos enable row level security;
 alter table public.user_playlist_progress enable row level security;
 alter table public.friend_requests enable row level security;
 alter table public.friends enable row level security;
+alter table public.activity_logs enable row level security;
 
 -- Profiles Policy
 create policy "Users can manage own profile" on public.profiles 
@@ -268,3 +284,35 @@ with check (
     where p.id = playlist_id and p.shared_by = auth.uid() and p.is_shared = true
   )
 );
+
+-- 11. Activity Logs Table
+create table public.activity_logs (
+  id          uuid not null primary key default uuid_generate_v4(),
+  user_id     uuid not null references auth.users on delete cascade,
+  video_id    uuid references public.videos on delete set null,
+  playlist_id uuid references public.playlists on delete set null,
+  seconds_watched integer not null default 0,
+  session_date date not null default (current_date at time zone 'utc'),
+  logged_at   timestamp with time zone not null default timezone('utc'::text, now())
+);
+
+create index activity_logs_user_date_idx
+  on public.activity_logs (user_id, session_date desc);
+
+create policy "Users can manage own activity logs" on public.activity_logs
+  for all using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+-- 12. RPC Functions
+create or replace function public.increment_watch_seconds(
+  p_user_id uuid,
+  p_delta   integer
+)
+returns void
+language sql
+security definer
+as $$
+  update public.profiles
+  set total_watch_seconds = total_watch_seconds + p_delta
+  where id = p_user_id;
+$$;

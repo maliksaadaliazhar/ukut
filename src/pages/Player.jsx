@@ -257,6 +257,9 @@ export default function Player() {
 
         try {
             const roundedSeconds = Math.floor(currentSeconds);
+            const prevSeconds = currentVideo.progress_seconds || 0;
+            const deltaSeconds = Math.max(0, roundedSeconds - prevSeconds);
+
             const updates = { 
                 progress_seconds: roundedSeconds,
                 last_watched_at: new Date().toISOString()
@@ -281,6 +284,26 @@ export default function Player() {
                 setPlaylistVideos(prev => prev.map(pv => 
                     pv.video.id === currentVideo.id ? { ...pv, video: updatedVideo } : pv
                 ));
+            }
+
+            // ── Activity log + watch time tracking ──
+            if (deltaSeconds > 0) {
+                supabase.from('activity_logs').insert({
+                    user_id: user.id,
+                    video_id: currentVideo.id,
+                    playlist_id: id, // playlist route param
+                    seconds_watched: deltaSeconds,
+                    session_date: new Date().toISOString().slice(0, 10),
+                }).then(({ error: logErr }) => {
+                    if (logErr) console.error('[activity_log] insert error:', logErr.message);
+                });
+
+                supabase.rpc('increment_watch_seconds', {
+                    p_user_id: user.id,
+                    p_delta: deltaSeconds,
+                }).then(({ error: rpcErr }) => {
+                    if (rpcErr) console.error('[watch_seconds] rpc error:', rpcErr.message);
+                });
             }
         } catch (err) {
             console.error('Failed to save video progress in playlist context:', err);
