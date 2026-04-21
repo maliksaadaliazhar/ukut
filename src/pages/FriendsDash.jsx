@@ -24,8 +24,8 @@ export default function FriendsDash() {
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        fetchSocialData();
-    }, [user]);
+        if (user?.id) fetchSocialData();
+    }, [user?.id]);
 
     const fetchSocialData = async () => {
         setIsLoading(true);

@@ -6,7 +6,7 @@ import Button from './ui/Button';
 import Input from './ui/Input';
 import toast from 'react-hot-toast';
 
-export default function ShareModal({ isOpen, onClose, entity, type }) {
+export default function ShareModal({ isOpen, onClose, entity, entities, type }) {
     const { user } = useAuth();
     const [friends, setFriends] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
@@ -20,7 +20,7 @@ export default function ShareModal({ isOpen, onClose, entity, type }) {
             setSharedWith(new Set());
             setSearchQuery('');
         }
-    }, [isOpen, user, entity]);
+    }, [isOpen, user, entity, entities]);
 
     const fetchFriends = async () => {
         setIsLoading(true);
@@ -44,127 +44,129 @@ export default function ShareModal({ isOpen, onClose, entity, type }) {
     };
 
     const handleShare = async (friendId, friendName) => {
-        if (!entity || !user) return;
+        const itemsToShare = entities && entities.length > 0 ? entities : (entity ? [entity] : []);
+        if (itemsToShare.length === 0 || !user) return;
         setIsSharing(true);
+        let successCount = 0;
 
         try {
-            if (type === 'video') {
-                // Check duplicate share
-                const { data: existing } = await supabase
-                    .from('videos')
-                    .select('id')
-                    .eq('user_id', friendId)
-                    .eq('shared_by', user.id)
-                    .eq('url', entity.url)
-                    .limit(1);
-
-                if (existing && existing.length > 0) {
-                    toast(`${type === 'video' ? 'Video' : 'Playlist'} already shared with @${friendName}`);
-                    setSharedWith(prev => new Set(prev).add(friendId));
-                    setIsSharing(false);
-                    return;
-                }
-
-                // Clone video
-                const { error } = await supabase
-                    .from('videos')
-                    .insert([{
-                        user_id: friendId,
-                        title: entity.title,
-                        description: entity.description,
-                        thumbnail: entity.thumbnail,
-                        url: entity.url,
-                        source: entity.source,
-                        shared_by: user.id,
-                        is_shared: true
-                    }]);
-
-                if (error) throw error;
-                
-            } else if (type === 'playlist') {
-                // Check duplicate share
-                const { data: existing } = await supabase
-                    .from('playlists')
-                    .select('id')
-                    .eq('user_id', friendId)
-                    .eq('shared_by', user.id)
-                    .eq('title', entity.title)
-                    .limit(1);
-
-                if (existing && existing.length > 0) {
-                    toast(`Playlist already shared with @${friendName}`);
-                    setSharedWith(prev => new Set(prev).add(friendId));
-                    setIsSharing(false);
-                    return;
-                }
-
-                // 1. Clone Playlist
-                const { data: newPlaylist, error: plError } = await supabase
-                    .from('playlists')
-                    .insert([{
-                        user_id: friendId,
-                        title: entity.title,
-                        description: entity.description,
-                        shared_by: user.id,
-                        is_shared: true
-                    }])
-                    .select('id')
-                    .single();
-
-                if (plError) throw plError;
-
-                // 2. Clone Videos inside the playlist
-                const { data: pVideos, error: pvError } = await supabase
-                    .from('playlist_videos')
-                    .select('position, video:videos(*)')
-                    .eq('playlist_id', entity.id)
-                    .order('position', { ascending: true });
-
-                if (pvError) throw pvError;
-
-                if (pVideos && pVideos.length > 0) {
-                    // Insert video clones
-                    const videosToInsert = pVideos.map(pv => ({
-                        user_id: friendId,
-                        title: pv.video.title,
-                        description: pv.video.description,
-                        thumbnail: pv.video.thumbnail,
-                        url: pv.video.url,
-                        source: pv.video.source,
-                        shared_by: user.id,
-                        is_shared: true
-                    }));
-
-                    const { data: insertedVideos, error: viError } = await supabase
+            for (const item of itemsToShare) {
+                if (type === 'video') {
+                    // Check duplicate share
+                    const { data: existing } = await supabase
                         .from('videos')
-                        .insert(videosToInsert)
-                        .select('id');
+                        .select('id')
+                        .eq('user_id', friendId)
+                        .eq('shared_by', user.id)
+                        .eq('url', item.url)
+                        .limit(1);
 
-                    if (viError) throw viError;
+                    if (existing && existing.length > 0) continue;
 
-                    // Insert playlist_videos associations
-                    const linksToInsert = insertedVideos.map((iv, idx) => ({
-                        playlist_id: newPlaylist.id,
-                        video_id: iv.id,
-                        position: pVideos[idx].position
-                    }));
+                    // Clone video
+                    const { error } = await supabase
+                        .from('videos')
+                        .insert([{
+                            user_id: friendId,
+                            title: item.title,
+                            description: item.description,
+                            thumbnail: item.thumbnail,
+                            url: item.url,
+                            source: item.source,
+                            shared_by: user.id,
+                            is_shared: true
+                        }]);
 
-                    const { error: linkError } = await supabase
+                    if (error) throw error;
+                    successCount++;
+                } else if (type === 'playlist') {
+                    // Check duplicate share
+                    const { data: existing } = await supabase
+                        .from('playlists')
+                        .select('id')
+                        .eq('user_id', friendId)
+                        .eq('shared_by', user.id)
+                        .eq('title', item.title)
+                        .limit(1);
+
+                    if (existing && existing.length > 0) continue;
+
+                    // 1. Clone Playlist
+                    const { data: newPlaylist, error: plError } = await supabase
+                        .from('playlists')
+                        .insert([{
+                            user_id: friendId,
+                            title: item.title,
+                            description: item.description,
+                            shared_by: user.id,
+                            is_shared: true
+                        }])
+                        .select('id')
+                        .single();
+
+                    if (plError) throw plError;
+
+                    // 2. Clone Videos inside the playlist
+                    const { data: pVideos, error: pvError } = await supabase
                         .from('playlist_videos')
-                        .insert(linksToInsert);
+                        .select('position, video:videos(*)')
+                        .eq('playlist_id', item.id)
+                        .order('position', { ascending: true });
 
-                    if (linkError) throw linkError;
+                    if (pvError) throw pvError;
+
+                    if (pVideos && pVideos.length > 0) {
+                        // Insert video clones
+                        const videosToInsert = pVideos.map(pv => ({
+                            user_id: friendId,
+                            title: pv.video.title,
+                            description: pv.video.description,
+                            thumbnail: pv.video.thumbnail,
+                            url: pv.video.url,
+                            source: pv.video.source,
+                            shared_by: user.id,
+                            is_shared: true
+                        }));
+
+                        const { data: insertedVideos, error: viError } = await supabase
+                            .from('videos')
+                            .insert(videosToInsert)
+                            .select('id');
+
+                        if (viError) throw viError;
+
+                        // Insert playlist_videos associations
+                        const linksToInsert = insertedVideos.map((iv, idx) => ({
+                            playlist_id: newPlaylist.id,
+                            video_id: iv.id,
+                            position: pVideos[idx].position
+                        }));
+
+                        const { error: linkError } = await supabase
+                            .from('playlist_videos')
+                            .insert(linksToInsert);
+
+                        if (linkError) throw linkError;
+                    }
+                    successCount++;
                 }
             }
 
-            toast.success(`Shared with @${friendName}`);
-            setSharedWith(prev => new Set(prev).add(friendId));
+            if (successCount > 0) {
+                toast.success(itemsToShare.length > 1 ? `Shared ${successCount} ${type}s with @${friendName}` : `Shared with @${friendName}`);
+                setSharedWith(prev => new Set(prev).add(friendId));
+            } else if (itemsToShare.length === 1) {
+                toast(`${type === 'video' ? 'Video' : 'Playlist'} already shared with @${friendName}`);
+                setSharedWith(prev => new Set(prev).add(friendId));
+            } else {
+                toast(`All selected ${type}s already shared with @${friendName}`);
+                setSharedWith(prev => new Set(prev).add(friendId));
+            }
         } catch (error) {
             console.error('Error sharing:', error.message);
             toast.error('Failed to share. Something went wrong.');
         } finally {
             setIsSharing(false);
-            // Instead of closing, let the user stay on the modal to share with more friends!
         }
     };
 
@@ -193,7 +195,7 @@ export default function ShareModal({ isOpen, onClose, entity, type }) {
                 <div className="flex items-center justify-between p-5 border-b border-[rgba(255,255,255,0.06)] shrink-0">
                     <div>
                         <h2 className="text-xl font-bold text-[#F0F0F0]">Share with Friends</h2>
-                        <p className="text-sm text-[#8B8FA3] mt-1 line-clamp-1">Sharing {type === 'video' ? 'video' : 'playlist'}: {entity?.title}</p>
+                        <p className="text-sm text-[#8B8FA3] mt-1 line-clamp-1">Sharing {entities && entities.length > 0 ? `${entities.length} ${type}s` : `${type === 'video' ? 'video' : 'playlist'}: ${entity?.title}`}</p>
                     </div>
                     <button 
                         onClick={onClose}

@@ -13,8 +13,8 @@ export default function Dashboard() {
     const [recentVideos, setRecentVideos] = useState([]);
 
     useEffect(() => {
-        fetchStats();
-    }, [user]);
+        if (user?.id) fetchStats();
+    }, [user?.id]);
 
     const fetchStats = async () => {
         try {

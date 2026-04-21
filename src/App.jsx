@@ -2,9 +2,11 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import { Toaster } from 'react-hot-toast';
+import LandingPage from './pages/LandingPage';
 import Dashboard from './pages/Dashboard';
 import PlaylistsDash from './pages/PlaylistsDash';
 import AuthPage from './pages/AuthPage';
+import Onboarding from './pages/Onboarding';
 import PlaylistView from './pages/PlaylistView';
 import VideosDash from './pages/VideosDash';
 import VideoPlayer from './pages/VideoPlayer';
@@ -40,7 +42,9 @@ function App() {
           }}
         />
         <Routes>
-          <Route path="/" element={<AuthPage />} />
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/signup" element={<AuthPage />} />
+          <Route path="/onboarding" element={<Onboarding />} />
           <Route
             path="/dashboard"
             element={

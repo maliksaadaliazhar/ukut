@@ -225,3 +225,46 @@ using ( bucket_id = 'avatars' and owner = auth.uid() );
 create policy "Users can delete their own avatar" 
 on storage.objects for delete 
 using ( bucket_id = 'avatars' and owner = auth.uid() );
+
+-- 10. Playlist Cells Table (Reading Material / Mixed Content)
+create table public.playlist_cells (
+    id uuid not null primary key default uuid_generate_v4(),
+    playlist_id uuid not null references public.playlists on delete cascade,
+    type text not null check (type in ('markdown', 'text')),
+    content text,
+    position integer not null default 0,
+    created_at timestamp with time zone not null default timezone('utc'::text, now()),
+    constraint max_content_length check (char_length(content) <= 30000)
+);
+
+alter table public.playlist_cells enable row level security;
+
+create policy "Users can manage cells in their own playlists" on public.playlist_cells
+for all
+using (
+  exists (
+    select 1 from public.playlists 
+    where id = playlist_id and user_id = auth.uid()
+  )
+)
+with check (
+  exists (
+    select 1 from public.playlists 
+    where id = playlist_id and user_id = auth.uid()
+  )
+);
+
+create policy "Users can manage shared playlist cells" on public.playlist_cells
+for all
+using (
+  exists (
+    select 1 from public.playlists p 
+    where p.id = playlist_id and p.shared_by = auth.uid() and p.is_shared = true
+  )
+)
+with check (
+  exists (
+    select 1 from public.playlists p 
+    where p.id = playlist_id and p.shared_by = auth.uid() and p.is_shared = true
+  )
+);

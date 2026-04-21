@@ -6,6 +6,7 @@ See `database.sql` for the full, complete setup script of the database tables:
 - `videos`
 - `playlists`
 - `playlist_videos`
+- `playlist_cells` — Reading material cells (Markdown/Text) embedded within playlists
 - `user_playlist_progress`
 - `friend_requests`
 - `friends`
@@ -29,7 +30,14 @@ The mutual friendship insertion within `friends` allows bidirectional insertions
 ### Regular Policies
 Always consult `database.sql` for the correct implementation of these RLS policies when dealing with database migrations.
 - `public.playlist_videos` inherently trusts the user_id map from the related `public.playlists` table.
+- `public.playlist_cells` follows the same RLS pattern as `playlist_videos` — access is granted based on ownership of the parent playlist or shared access.
 - `storage.objects` explicitly restricts the `avatars` bucket to allow authenticated users to only insert/update/delete their own avatar files via `owner = auth.uid()`.
+
+## Mixed Content Ordering
+Playlists use a unified `position` integer to interleave videos (`playlist_videos`) and reading cells (`playlist_cells`). Both tables share the same position index space for a single playlist.
+- When reordering, both tables must be updated simultaneously.
+- When inserting a new item, all subsequent positions must be recalculated.
+- Content limit: `playlist_cells.content` is capped at 30,000 characters via a database `CHECK` constraint.
 
 ## Data Integrity
 Video records (`progress_seconds`, `duration_seconds`, `is_completed`), personal playlists, profile associations, and resume checkpoints in `user_playlist_progress` must be strictly isolated on a per-user/collaborator basis.

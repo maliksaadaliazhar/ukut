@@ -3,13 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import Layout from '../components/Layout';
-import { Plus, Video, Trash2, Link as LinkIcon, Loader2, Play, Search, SlidersHorizontal, X, Edit3, Share2 } from 'lucide-react';
+import { Plus, Video, Trash2, Link as LinkIcon, Loader2, Play, Search, SlidersHorizontal, X, Edit3, Share2, CheckSquare, Square, FolderPlus } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import AddVideoModal from '../components/AddVideoModal';
 import EditModal from '../components/EditModal';
 import ShareModal from '../components/ShareModal';
 import ProgressBar from '../components/ui/ProgressBar';
+import BatchToolbar from '../components/BatchToolbar';
+import ConfirmModal from '../components/ConfirmModal';
+import CreateBatchPlaylistModal from '../components/CreateBatchPlaylistModal';
 import toast from 'react-hot-toast';
 
 export default function VideosDash() {
@@ -21,6 +24,13 @@ export default function VideosDash() {
     const [searchQuery, setSearchQuery] = useState('');
     const [editEntity, setEditEntity] = useState(null);
     const [shareEntity, setShareEntity] = useState(null);
+    const [shareEntities, setShareEntities] = useState(null);
+
+    // Batch Selection State
+    const [isSelectionMode, setIsSelectionMode] = useState(false);
+    const [selectedItems, setSelectedItems] = useState(new Set());
+    const [showBatchDelete, setShowBatchDelete] = useState(false);
+    const [showBatchCreatePlaylist, setShowBatchCreatePlaylist] = useState(false);
 
     // Filters
     const [filterType, setFilterType] = useState('all'); // all, mine, shared
@@ -28,8 +38,8 @@ export default function VideosDash() {
     const [sharedProfiles, setSharedProfiles] = useState([]);
 
     useEffect(() => {
-        fetchVideos();
-    }, [user]);
+        if (user?.id) fetchVideos();
+    }, [user?.id]);
 
     const fetchVideos = async () => {
         try {
@@ -153,6 +163,75 @@ export default function VideosDash() {
         ), { duration: Infinity, id: `delete-${id}` });
     };
 
+    const toggleSelectionMode = () => {
+        setIsSelectionMode(!isSelectionMode);
+        setSelectedItems(new Set());
+    };
+
+    const toggleItemSelection = (id) => {
+        const newSet = new Set(selectedItems);
+        if (newSet.has(id)) {
+            newSet.delete(id);
+        } else {
+            newSet.add(id);
+        }
+        setSelectedItems(newSet);
+    };
+
+    const handleBatchDeleteConfirm = async () => {
+        try {
+            const { error } = await supabase
+                .from('videos')
+                .delete()
+                .in('id', Array.from(selectedItems));
+            if (error) throw error;
+            
+            setVideos(prev => prev.filter(v => !selectedItems.has(v.id)));
+            toast.success(`Deleted ${selectedItems.size} videos.`);
+            toggleSelectionMode();
+        } catch (error) {
+            console.error('Error batch deleting videos:', error.message);
+            toast.error('Failed to delete videos.');
+        }
+    };
+
+    const handleCreateBatchPlaylist = async (title, description) => {
+        try {
+            const { data: newPlaylist, error: playlistError } = await supabase
+                .from('playlists')
+                .insert([{
+                    user_id: user.id,
+                    title,
+                    description: description || null,
+                    is_shared: false
+                }])
+                .select()
+                .single();
+
+            if (playlistError) throw playlistError;
+
+            const videosToLink = Array.from(selectedItems);
+            const linkingToInsert = videosToLink.map((videoId, index) => ({
+                playlist_id: newPlaylist.id,
+                video_id: videoId,
+                position: index
+            }));
+
+            const { error: linkingError } = await supabase
+                .from('playlist_videos')
+                .insert(linkingToInsert);
+
+            if (linkingError) throw linkingError;
+
+            toast.success('Playlist created out of selected videos!');
+            toggleSelectionMode();
+            navigate(`/playlist/${newPlaylist.id}`);
+        } catch (error) {
+            console.error('Error creating batch playlist:', error.message);
+            toast.error('Failed to create playlist.');
+        }
+    };
+
     const handlePlayVideo = (video) => {
         navigate(`/video/${video.id}`);
     };
@@ -182,12 +261,21 @@ export default function VideosDash() {
                         <h1 className="text-3xl font-bold text-[#F0F0F0] mb-2 tracking-tight">Your Video Library</h1>
                         <p className="text-[#8B8FA3]">Upload, browse, and play your personal collection of videos.</p>
                     </div>
-                    <Button
-                        onClick={() => setIsAdding(true)}
-                        leftIcon={<Plus className="w-5 h-5" />}
-                    >
-                        Add Video
-                    </Button>
+                    <div className="flex gap-3">
+                        <Button
+                            onClick={toggleSelectionMode}
+                            variant={isSelectionMode ? "secondary" : "ghost"}
+                            className={isSelectionMode ? "bg-[rgba(244,132,95,0.15)] text-[#F4845F]" : "text-[#8B8FA3] hover:text-[#F0F0F0] hover:bg-white/5"}
+                        >
+                            {isSelectionMode ? 'Cancel' : 'Select'}
+                        </Button>
+                        <Button
+                            onClick={() => setIsAdding(true)}
+                            leftIcon={<Plus className="w-5 h-5" />}
+                        >
+                            Add Video
+                        </Button>
+                    </div>
                 </div>
 
                 {/* Add Video Modal */}
@@ -279,10 +367,25 @@ export default function VideosDash() {
                             return (
                                 <div
                                     key={video.id}
-                                    onClick={() => handlePlayVideo(video)}
-                                    className="group bg-[#161821] border border-[rgba(255,255,255,0.06)] rounded-2xl overflow-hidden transition-all duration-200 ease-out hover:-translate-y-1 hover:scale-[1.02] hover:shadow-[0_12px_40px_rgba(0,0,0,0.4)] cursor-pointer"
+                                    onClick={() => {
+                                        if (isSelectionMode) {
+                                            toggleItemSelection(video.id);
+                                        } else {
+                                            handlePlayVideo(video);
+                                        }
+                                    }}
+                                    className={`group bg-[#161821] border ${isSelectionMode && selectedItems.has(video.id) ? 'border-[#F4845F]' : 'border-[rgba(255,255,255,0.06)]'} rounded-2xl overflow-hidden transition-all duration-200 ease-out hover:-translate-y-1 hover:scale-[1.02] hover:shadow-[0_12px_40px_rgba(0,0,0,0.4)] cursor-pointer`}
                                 >
                                     <div className="aspect-video bg-[#0c0d10] relative overflow-hidden flex items-center justify-center border-b border-[rgba(255,255,255,0.06)]">
+                                        {/* Selection Checkbox Overlay */}
+                                        {isSelectionMode && (
+                                            <div className="absolute top-3 left-3 z-20">
+                                                <div className={`p-1 rounded-md bg-black/40 backdrop-blur-sm border ${selectedItems.has(video.id) ? 'border-[#F4845F] text-[#F4845F]' : 'border-[rgba(255,255,255,0.2)] text-white/50 hover:text-white'}`}>
+                                                    {selectedItems.has(video.id) ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}
+                                                </div>
+                                            </div>
+                                        )}
+
                                         {video.thumbnail ? (
                                             <img
                                                 src={video.thumbnail}
@@ -310,7 +413,7 @@ export default function VideosDash() {
                                         )}
 
                                         {/* Badges container */}
-                                        <div className="absolute top-3 left-3 flex flex-col gap-2">
+                                        <div className={`absolute ${isSelectionMode ? 'top-12' : 'top-3'} left-3 flex flex-col gap-2 transition-all`}>
                                             {video.is_shared && (
                                                 <div className="bg-[#F4845F]/90 backdrop-blur-md px-2 py-1 rounded-lg text-[10px] font-bold text-white uppercase tracking-wider flex items-center gap-1 shadow-md">
                                                     <Share2 className="w-3 h-3" /> Shared
@@ -381,10 +484,39 @@ export default function VideosDash() {
             />
 
             <ShareModal
-                isOpen={!!shareEntity}
-                onClose={() => setShareEntity(null)}
+                isOpen={!!shareEntity || !!shareEntities}
+                onClose={() => { setShareEntity(null); setShareEntities(null); }}
                 entity={shareEntity}
+                entities={shareEntities}
                 type="video"
+            />
+
+            {isSelectionMode && (
+                <BatchToolbar 
+                    selectedCount={selectedItems.size}
+                    onClear={() => setSelectedItems(new Set())}
+                    actions={[
+                        { label: 'Delete', icon: Trash2, variant: 'danger', show: true, onClick: () => setShowBatchDelete(true) },
+                        { label: 'Share', icon: Share2, variant: 'ghost', show: true, onClick: () => setShareEntities(videos.filter(v => selectedItems.has(v.id))) },
+                        { label: 'Create Playlist', icon: FolderPlus, variant: 'ghost', show: true, onClick: () => setShowBatchCreatePlaylist(true) },
+                    ]}
+                />
+            )}
+
+            <ConfirmModal
+                isOpen={showBatchDelete}
+                onClose={() => setShowBatchDelete(false)}
+                onConfirm={handleBatchDeleteConfirm}
+                title="Delete selected videos?"
+                message="Are you sure you want to delete the selected videos? This action cannot be undone."
+                confirmText="Delete Videos"
+            />
+
+            <CreateBatchPlaylistModal
+                isOpen={showBatchCreatePlaylist}
+                onClose={() => setShowBatchCreatePlaylist(false)}
+                onSave={handleCreateBatchPlaylist}
+                title="Create playlist from selected videos"
             />
         </Layout>
     );

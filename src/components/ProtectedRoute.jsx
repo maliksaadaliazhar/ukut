@@ -13,7 +13,7 @@ export default function ProtectedRoute({ children }) {
     }
 
     if (!user) {
-        return <Navigate to="/" />;
+        return <Navigate to="/signup" />;
     }
 
     // Wait for profile to actually load before rendering children
@@ -23,6 +23,11 @@ export default function ProtectedRoute({ children }) {
                 <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#F4845F]"></div>
             </div>
         );
+    }
+
+    // If they are logged in but don't have a completed profile, force them to onboarding
+    if (!profile) {
+        return <Navigate to="/onboarding" />;
     }
 
     return children;

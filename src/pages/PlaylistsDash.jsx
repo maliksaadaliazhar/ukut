@@ -2,13 +2,16 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import Layout from '../components/Layout';
-import { Plus, PlaySquare, Trash2, Loader2, FolderOpen, Search, SlidersHorizontal, Play, Youtube, X, Edit3, Share2 } from 'lucide-react';
+import { Plus, PlaySquare, Trash2, Loader2, FolderOpen, Search, SlidersHorizontal, Play, Youtube, X, Edit3, Share2, CheckSquare, Square, GitMerge } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import AddPlaylistModal from '../components/AddPlaylistModal';
 import EditModal from '../components/EditModal';
 import ShareModal from '../components/ShareModal';
 import ProgressBar from '../components/ui/ProgressBar';
+import BatchToolbar from '../components/BatchToolbar';
+import ConfirmModal from '../components/ConfirmModal';
+import CreateBatchPlaylistModal from '../components/CreateBatchPlaylistModal';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
@@ -22,6 +25,13 @@ export default function PlaylistsDash() {
     const [isAdding, setIsAdding] = useState(false);
     const [editEntity, setEditEntity] = useState(null);
     const [shareEntity, setShareEntity] = useState(null);
+    const [shareEntities, setShareEntities] = useState(null);
+
+    // Batch Selection State
+    const [isSelectionMode, setIsSelectionMode] = useState(false);
+    const [selectedItems, setSelectedItems] = useState(new Set());
+    const [showBatchDelete, setShowBatchDelete] = useState(false);
+    const [showBatchMerge, setShowBatchMerge] = useState(false);
 
     // Search & Filters
     const [searchQuery, setSearchQuery] = useState('');
@@ -30,8 +40,8 @@ export default function PlaylistsDash() {
     const [sharedProfiles, setSharedProfiles] = useState([]);
 
     useEffect(() => {
-        fetchPlaylists();
-    }, [user]);
+        if (user?.id) fetchPlaylists();
+    }, [user?.id]);
 
     const fetchPlaylists = async () => {
         try {
@@ -217,6 +227,91 @@ export default function PlaylistsDash() {
         ), { duration: Infinity, id: `delete-playlist-${id}` });
     };
 
+    const toggleSelectionMode = () => {
+        setIsSelectionMode(!isSelectionMode);
+        setSelectedItems(new Set());
+    };
+
+    const toggleItemSelection = (id) => {
+        const newSet = new Set(selectedItems);
+        if (newSet.has(id)) {
+            newSet.delete(id);
+        } else {
+            newSet.add(id);
+        }
+        setSelectedItems(newSet);
+    };
+
+    const handleBatchDeleteConfirm = async () => {
+        try {
+            const { error } = await supabase
+                .from('playlists')
+                .delete()
+                .in('id', Array.from(selectedItems));
+            if (error) throw error;
+            
+            setPlaylists(prev => prev.filter(p => !selectedItems.has(p.id)));
+            toast.success(`Deleted ${selectedItems.size} playlists.`);
+            toggleSelectionMode();
+        } catch (error) {
+            console.error('Error batch deleting playlists:', error.message);
+            toast.error('Failed to delete playlists.');
+        }
+    };
+
+    const handleMergePlaylists = async (title, description) => {
+        try {
+            // Create new playlist
+            const { data: newPlaylist, error: playlistError } = await supabase
+                .from('playlists')
+                .insert([{
+                    user_id: user.id,
+                    title,
+                    description: description || null,
+                    is_shared: false
+                }])
+                .select()
+                .single();
+
+            if (playlistError) throw playlistError;
+
+            // Fetch video IDs from selected playlists
+            const selectedIds = Array.from(selectedItems);
+            const { data: pVideos, error: pvError } = await supabase
+                .from('playlist_videos')
+                .select('video_id')
+                .in('playlist_id', selectedIds)
+                .order('position', { ascending: true }); // approximate ordering
+
+            if (pvError) throw pvError;
+
+            // Get unique video IDs
+            const uniqueVideoIds = [...new Set(pVideos.map(pv => pv.video_id))];
+
+            if (uniqueVideoIds.length > 0) {
+                const linkingToInsert = uniqueVideoIds.map((videoId, index) => ({
+                    playlist_id: newPlaylist.id,
+                    video_id: videoId,
+                    position: index
+                }));
+
+                const { error: linkingError } = await supabase
+                    .from('playlist_videos')
+                    .insert(linkingToInsert);
+
+                if (linkingError) throw linkingError;
+            }
+
+            toast.success('Playlists merged successfully!');
+            fetchPlaylists(); // Refresh
+            toggleSelectionMode();
+            navigate(`/playlist/${newPlaylist.id}`);
+        } catch (error) {
+            console.error('Error merging playlists:', error.message);
+            toast.error('Failed to merge playlists.');
+        }
+    };
+
     const extractYoutubeId = (url) => {
         if (!url) return null;
         const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
@@ -249,12 +344,21 @@ export default function PlaylistsDash() {
                         <h1 className="text-3xl font-bold text-[#F0F0F0] mb-2 tracking-tight">Your Playlists</h1>
                         <p className="text-[#8B8FA3]">Create and manage curated collections of videos.</p>
                     </div>
-                    <Button
-                        onClick={() => setIsAdding(true)}
-                        leftIcon={<Plus className="w-5 h-5" />}
-                    >
-                        New Playlist
-                    </Button>
+                    <div className="flex gap-3">
+                        <Button
+                            onClick={toggleSelectionMode}
+                            variant={isSelectionMode ? "secondary" : "ghost"}
+                            className={isSelectionMode ? "bg-[rgba(232,168,124,0.15)] text-[#E8A87C]" : "text-[#8B8FA3] hover:text-[#F0F0F0] hover:bg-white/5"}
+                        >
+                            {isSelectionMode ? 'Cancel' : 'Select'}
+                        </Button>
+                        <Button
+                            onClick={() => setIsAdding(true)}
+                            leftIcon={<Plus className="w-5 h-5" />}
+                        >
+                            New Playlist
+                        </Button>
+                    </div>
                 </div>
 
                 {/* Add Playlist Modal */}
@@ -341,10 +445,28 @@ export default function PlaylistsDash() {
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                         {filteredPlaylists.map((playlist) => (
-                            <div key={playlist.id} className="group flex flex-col bg-[#161821] border border-[rgba(255,255,255,0.06)] rounded-2xl overflow-hidden cursor-pointer transition-all duration-200 ease-out hover:-translate-y-1 hover:scale-[1.02] hover:shadow-[0_12px_40px_rgba(0,0,0,0.4)]" onClick={() => navigate(`/playlist/${playlist.id}`)}>
-
+                            <div 
+                                key={playlist.id} 
+                                className={`group flex flex-col bg-[#161821] border ${isSelectionMode && selectedItems.has(playlist.id) ? 'border-[#E8A87C]' : 'border-[rgba(255,255,255,0.06)]'} rounded-2xl overflow-hidden cursor-pointer transition-all duration-200 ease-out hover:-translate-y-1 hover:scale-[1.02] hover:shadow-[0_12px_40px_rgba(0,0,0,0.4)]`} 
+                                onClick={() => {
+                                    if (isSelectionMode) {
+                                        toggleItemSelection(playlist.id);
+                                    } else {
+                                        navigate(`/playlist/${playlist.id}`);
+                                    }
+                                }}
+                            >
                                 {/* 16:9 Thumbnail Area */}
                                 <div className="w-full relative overflow-hidden flex items-center justify-center bg-[#0c0d10] border-b border-[rgba(255,255,255,0.06)]" style={{ aspectRatio: '16/9' }}>
+                                    {/* Selection Checkbox Overlay */}
+                                    {isSelectionMode && (
+                                        <div className="absolute top-3 left-3 z-20">
+                                            <div className={`p-1 rounded-md bg-black/40 backdrop-blur-sm border ${selectedItems.has(playlist.id) ? 'border-[#E8A87C] text-[#E8A87C]' : 'border-[rgba(255,255,255,0.2)] text-white/50 hover:text-white'}`}>
+                                                {selectedItems.has(playlist.id) ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}
+                                            </div>
+                                        </div>
+                                    )}
+
                                     {playlist.firstVideo?.source === 'youtube' && extractYoutubeId(playlist.firstVideo?.url) ? (
                                         <img
                                             src={`https://img.youtube.com/vi/${extractYoutubeId(playlist.firstVideo.url)}/hqdefault.jpg`}
@@ -358,7 +480,7 @@ export default function PlaylistsDash() {
                                     )}
 
                                     {/* Badges */}
-                                    <div className="absolute top-3 left-3 flex flex-col gap-2">
+                                    <div className={`absolute ${isSelectionMode ? 'top-11' : 'top-3'} left-3 flex flex-col gap-2 transition-all`}>
                                         {playlist.is_shared && (
                                             <div className="bg-[#E8A87C]/90 backdrop-blur-md px-2 py-1 rounded-lg text-[10px] font-bold text-[#161821] uppercase tracking-wider flex items-center gap-1 shadow-md">
                                                 <Share2 className="w-3 h-3" /> Shared
@@ -449,10 +571,39 @@ export default function PlaylistsDash() {
             />
 
             <ShareModal
-                isOpen={!!shareEntity}
-                onClose={() => setShareEntity(null)}
+                isOpen={!!shareEntity || !!shareEntities}
+                onClose={() => { setShareEntity(null); setShareEntities(null); }}
                 entity={shareEntity}
+                entities={shareEntities}
                 type="playlist"
+            />
+
+            {isSelectionMode && (
+                <BatchToolbar 
+                    selectedCount={selectedItems.size}
+                    onClear={() => setSelectedItems(new Set())}
+                    actions={[
+                        { label: 'Delete', icon: Trash2, variant: 'danger', show: true, onClick: () => setShowBatchDelete(true) },
+                        { label: 'Share', icon: Share2, variant: 'ghost', show: true, onClick: () => setShareEntities(playlists.filter(p => selectedItems.has(p.id))) },
+                        { label: 'Merge', icon: GitMerge, variant: 'ghost', show: selectedItems.size > 1, onClick: () => setShowBatchMerge(true) },
+                    ]}
+                />
+            )}
+
+            <ConfirmModal
+                isOpen={showBatchDelete}
+                onClose={() => setShowBatchDelete(false)}
+                onConfirm={handleBatchDeleteConfirm}
+                title="Delete selected playlists?"
+                message="Are you sure you want to delete the selected playlists? This will NOT delete the videos inside them."
+                confirmText="Delete Playlists"
+            />
+
+            <CreateBatchPlaylistModal
+                isOpen={showBatchMerge}
+                onClose={() => setShowBatchMerge(false)}
+                onSave={handleMergePlaylists}
+                title="Merge selected playlists"
             />
         </Layout>
     );

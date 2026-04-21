@@ -34,14 +34,16 @@ import {
     sortableKeyboardCoordinates,
     verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import SortableVideoItem from '../components/SortableVideoItem';
+import SortablePlaylistItem from '../components/SortablePlaylistItem';
+import AddCellButton from '../components/AddCellButton';
+import AddVideoModal from '../components/AddVideoModal';
 
 export default function PlaylistView() {
     const { id } = useParams();
     const { user } = useAuth();
 
     const [playlist, setPlaylist] = useState(null);
-    const [playlistVideos, setPlaylistVideos] = useState([]);
+    const [playlistItems, setPlaylistItems] = useState([]);
     const [availableVideos, setAvailableVideos] = useState([]);
 
     const [loading, setLoading] = useState(true);
@@ -51,16 +53,12 @@ export default function PlaylistView() {
     const [editEntity, setEditEntity] = useState(null);
     const [showOptionsMenu, setShowOptionsMenu] = useState(false);
 
-    // New video inline form state
-    const [showNewVideoForm, setShowNewVideoForm] = useState(false);
-    const [newVideoTitle, setNewVideoTitle] = useState('');
-    const [newVideoUrl, setNewVideoUrl] = useState('');
-    const [addingNewVideo, setAddingNewVideo] = useState(false);
-    const [newVideoError, setNewVideoError] = useState('');
+    // YouTube Add Modal state
+    const [showAddVideoModal, setShowAddVideoModal] = useState(false);
 
     useEffect(() => {
-        fetchPlaylistData();
-    }, [id, user]);
+        if (user?.id) fetchPlaylistData();
+    }, [id, user?.id]);
 
     const fetchPlaylistData = async () => {
         setLoading(true);
@@ -82,6 +80,8 @@ export default function PlaylistView() {
           video:videos (
             id,
             title,
+            description,
+            thumbnail,
             url,
             source,
             progress_seconds,
@@ -89,11 +89,19 @@ export default function PlaylistView() {
             is_completed
           )
         `)
-                .eq('playlist_id', id)
-                .order('position', { ascending: true });
+                .eq('playlist_id', id);
 
             if (pvError) throw pvError;
-            setPlaylistVideos(pvData || []);
+
+            const { data: pcData, error: pcError } = await supabase
+                .from('playlist_cells')
+                .select('*')
+                .eq('playlist_id', id);
+            
+            if (pcError) throw pcError;
+            
+            const combined = [...(pvData || []), ...(pcData || [])].sort((a, b) => a.position - b.position);
+            setPlaylistItems(combined);
 
             const { data: vData, error: vError } = await supabase
                 .from('videos')
@@ -114,9 +122,7 @@ export default function PlaylistView() {
     const handleAddVideoToPlaylist = async (videoId) => {
         setAddingVideoId(videoId);
         try {
-            const nextPosition = playlistVideos.length > 0
-                ? Math.max(...playlistVideos.map(v => v.position)) + 1
-                : 0;
+            const nextPosition = playlistItems.length > 0 ? Math.max(...playlistItems.map(v => v.position)) + 1 : 0;
 
             const { data, error } = await supabase
                 .from('playlist_videos')
@@ -133,14 +139,19 @@ export default function PlaylistView() {
           video:videos (
             id,
             title,
+            description,
+            thumbnail,
             url,
-            source
+            source,
+            progress_seconds,
+            duration_seconds,
+            is_completed
           )
         `);
 
             if (error) throw error;
 
-            setPlaylistVideos([...playlistVideos, data[0]]);
+            setPlaylistItems([...playlistItems, data[0]]);
             setShowAddModal(false);
             toast.success('Video added to playlist!');
         } catch (error) {
@@ -151,20 +162,16 @@ export default function PlaylistView() {
         }
     };
 
-    const handleAddNewVideo = async () => {
-        if (!newVideoTitle.trim() || !newVideoUrl.trim()) {
-            setNewVideoError('Please fill in both title and URL.');
-            return;
-        }
-        setAddingNewVideo(true);
-        setNewVideoError('');
+    const handleAddNewVideo = async (newVideo) => {
         try {
             const { data: videoData, error: videoError } = await supabase
                 .from('videos')
                 .insert([{
-                    title: newVideoTitle.trim(),
-                    url: newVideoUrl.trim(),
-                    source: 'youtube',
+                    title: newVideo.title,
+                    description: newVideo.description,
+                    thumbnail: newVideo.thumbnail,
+                    url: newVideo.url,
+                    source: newVideo.source,
                     user_id: user.id
                 }])
                 .select()
@@ -172,9 +179,7 @@ export default function PlaylistView() {
 
             if (videoError) throw videoError;
 
-            const nextPosition = playlistVideos.length > 0
-                ? Math.max(...playlistVideos.map(v => v.position)) + 1
-                : 0;
+            const nextPosition = playlistItems.length > 0 ? Math.max(...playlistItems.map(v => v.position)) + 1 : 0;
 
             const { data: pvData, error: pvError } = await supabase
                 .from('playlist_videos')
@@ -189,44 +194,77 @@ export default function PlaylistView() {
                     video:videos (
                         id,
                         title,
+                        description,
+                        thumbnail,
                         url,
-                        source
+                        source,
+                        progress_seconds,
+                        duration_seconds,
+                        is_completed
                     )
                 `)
                 .single();
 
             if (pvError) throw pvError;
 
-            setPlaylistVideos([...playlistVideos, pvData]);
+            setPlaylistItems([...playlistItems, pvData]);
             setAvailableVideos([videoData, ...availableVideos]);
-
-            setNewVideoTitle('');
-            setNewVideoUrl('');
-            setShowNewVideoForm(false);
-            setShowAddModal(false);
-            toast.success('New video created and added to playlist!');
+            setShowAddVideoModal(false);
+            toast.success('New video added to playlist!');
         } catch (error) {
             console.error('Error adding new video:', error.message);
             toast.error('Failed to add video. Please try again.');
-        } finally {
-            setAddingNewVideo(false);
         }
     };
 
-    const handleRemoveVideo = async (playlistVideoId) => {
+    const handleRemoveItem = async (itemId, isCell = false) => {
         try {
-            const { error } = await supabase
-                .from('playlist_videos')
-                .delete()
-                .eq('id', playlistVideoId);
-
+            const table = isCell ? 'playlist_cells' : 'playlist_videos';
+            const { error } = await supabase.from(table).delete().eq('id', itemId);
             if (error) throw error;
-
-            setPlaylistVideos(playlistVideos.filter(pv => pv.id !== playlistVideoId));
-            toast.success('Video removed from playlist.');
+            setPlaylistItems(playlistItems.filter(pv => pv.id !== itemId));
+            toast.success('Item removed from playlist.');
         } catch (error) {
-            console.error('Error removing video:', error.message);
-            toast.error('Failed to remove video from playlist.');
+            console.error('Error removing item:', error.message);
+            toast.error('Failed to remove item from playlist.');
+        }
+    };
+
+    const handleSaveCell = async (updatedCell) => {
+        try {
+            const { error } = await supabase.from('playlist_cells').update({ content: updatedCell.content }).eq('id', updatedCell.id);
+            if (error) throw error;
+            setPlaylistItems(items => items.map(i => i.id === updatedCell.id ? updatedCell : i));
+        } catch (error) {
+            console.error('Error saving cell:', error.message);
+            toast.error('Failed to save cell.');
+        }
+    };
+
+    const handleAddCell = async (type, indexToInsertAt) => {
+        try {
+            const newPos = indexToInsertAt;
+            const newCellTemp = { type, content: '', position: newPos, playlist_id: id };
+            
+            const { data: newCell, error } = await supabase.from('playlist_cells').insert([newCellTemp]).select().single();
+            if (error) throw error;
+            
+            const updatedItems = [...playlistItems];
+            updatedItems.splice(newPos, 0, newCell);
+            
+            const newlyIndexed = updatedItems.map((item, idx) => ({ ...item, position: idx }));
+            setPlaylistItems(newlyIndexed);
+            
+            const videoUpdates = newlyIndexed.filter(i => !i.type).map(item => ({ id: item.id, playlist_id: id, video_id: item.video.id, position: item.position }));
+            const cellUpdates = newlyIndexed.filter(i => i.type).map(item => ({ id: item.id, playlist_id: id, type: item.type, content: item.content, position: item.position }));
+            
+            if (videoUpdates.length > 0) await supabase.from('playlist_videos').upsert(videoUpdates);
+            if (cellUpdates.length > 0) await supabase.from('playlist_cells').upsert(cellUpdates);
+            
+            toast.success('Cell added! Click Edit to start typing.');
+        } catch (error) {
+            console.error('Error adding cell:', error.message);
+            toast.error('Failed to add cell.');
         }
     };
 
@@ -257,30 +295,30 @@ export default function PlaylistView() {
 
     const handleDragEnd = async (event) => {
         const { active, over } = event;
-
         if (active && over && active.id !== over.id) {
-            setPlaylistVideos((items) => {
+            setPlaylistItems((items) => {
                 const oldIndex = items.findIndex((item) => item.id === active.id);
                 const newIndex = items.findIndex((item) => item.id === over.id);
-
                 const newItems = arrayMove(items, oldIndex, newIndex);
+                const updatedItems = newItems.map((item, index) => ({ ...item, position: index }));
 
-                const updatedItems = newItems.map((item, index) => ({
-                    ...item,
-                    position: index
+                const videoUpdates = updatedItems.filter(i => !i.type).map(item => ({
+                    id: item.id, playlist_id: id, video_id: item.video.id, position: item.position
+                }));
+                const cellUpdates = updatedItems.filter(i => i.type).map(item => ({
+                    id: item.id, playlist_id: id, type: item.type, content: item.content, position: item.position
                 }));
 
-                const updates = updatedItems.map(item => ({
-                    id: item.id,
-                    playlist_id: id,
-                    video_id: item.video.id,
-                    position: item.position
-                }));
-
-                supabase.from('playlist_videos').upsert(updates).then(({ error }) => {
-                    if (error) console.error('Error saving new video order:', error);
-                });
-
+                if (videoUpdates.length > 0) {
+                    supabase.from('playlist_videos').upsert(videoUpdates).then(({ error }) => {
+                        if (error) console.error('Video ordering error', error);
+                    });
+                }
+                if (cellUpdates.length > 0) {
+                    supabase.from('playlist_cells').upsert(cellUpdates).then(({ error }) => {
+                        if (error) console.error('Cell ordering error', error);
+                    });
+                }
                 return updatedItems;
             });
         }
@@ -309,15 +347,16 @@ export default function PlaylistView() {
         );
     }
 
-    const videosInPlaylistIds = playlistVideos.map(pv => pv.video.id);
+    const videosInPlaylistIds = playlistItems.filter(i => !i.type).map(pv => pv.video.id);
     const unaddedVideos = availableVideos.filter(v => !videosInPlaylistIds.includes(v.id));
 
     // Calculate playlist stats
-    const totalVideos = playlistVideos.length;
+    const videoItems = playlistItems.filter(i => !i.type);
+    const totalVideos = videoItems.length;
     let completedCount = 0;
     let sumProgress = 0;
 
-    playlistVideos.forEach(pv => {
+    videoItems.forEach(pv => {
         if (pv.video.is_completed) completedCount++;
         if (pv.video.duration_seconds > 0 && pv.video.progress_seconds > 0) {
             sumProgress += (pv.video.progress_seconds / pv.video.duration_seconds) * 100;
@@ -414,7 +453,7 @@ export default function PlaylistView() {
                                 {copied ? 'Copied!' : 'Share Link'}
                             </Button>
 
-                            {playlistVideos.length > 0 && (
+                            {videoItems.length > 0 && (
                                 <Link
                                     to={`/player/${id}`}
                                     className="flex-1 md:flex-none bg-[#F4845F] hover:bg-[#e6734e] text-white px-6 py-3 rounded-xl font-medium flex items-center justify-center gap-2 transition-all shadow-[0_2px_8px_rgba(244,132,95,0.15)] hover:shadow-[0_4px_16px_rgba(244,132,95,0.25)] active:scale-95"
@@ -442,13 +481,13 @@ export default function PlaylistView() {
                 </div>
 
                 {/* Video List */}
-                {playlistVideos.length === 0 ? (
+                {playlistItems.length === 0 ? (
                     <div className="border border-dashed border-[rgba(255,255,255,0.06)] rounded-2xl p-12 flex flex-col items-center justify-center text-center bg-[#161821]/30">
                         <div className="w-16 h-16 bg-[#1c1e2a] rounded-full flex items-center justify-center mb-4">
                             <Video className="w-8 h-8 text-[#4E5263]" />
                         </div>
                         <h3 className="text-xl font-semibold text-[#F0F0F0] mb-2">This playlist is empty</h3>
-                        <p className="text-[#8B8FA3] max-w-sm mb-6">Add some videos from your library to start building this playlist.</p>
+                        <p className="text-[#8B8FA3] max-w-sm mb-6">Add some videos or text cells to start building this playlist.</p>
                         <Button
                             onClick={() => setShowAddModal(true)}
                             variant="ghost"
@@ -458,26 +497,23 @@ export default function PlaylistView() {
                         </Button>
                     </div>
                 ) : (
-                    <div className="bg-[#161821] border border-[rgba(255,255,255,0.06)] rounded-2xl overflow-hidden shadow-xl">
-                        <DndContext
-                            sensors={sensors}
-                            collisionDetection={closestCenter}
-                            onDragEnd={handleDragEnd}
-                        >
-                            <SortableContext
-                                items={playlistVideos.map(pv => pv.id)}
-                                strategy={verticalListSortingStrategy}
-                            >
-                                {playlistVideos.map((pv, index) => (
-                                    <SortableVideoItem
-                                        key={pv.id}
-                                        pv={pv}
-                                        index={index}
-                                        playlistId={id}
-                                        extractYoutubeId={extractYoutubeId}
-                                        handleRemoveVideo={handleRemoveVideo}
-                                        isLast={index === playlistVideos.length - 1}
-                                    />
+                    <div className="bg-[#161821] border border-[rgba(255,255,255,0.06)] rounded-2xl overflow-hidden shadow-xl pb-6">
+                        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                            <SortableContext items={playlistItems.map(i => i.id)} strategy={verticalListSortingStrategy}>
+                                <AddCellButton onAddCell={handleAddCell} position_index={0} />
+                                {playlistItems.map((item, index) => (
+                                    <div key={item.id}>
+                                        <SortablePlaylistItem
+                                            item={item}
+                                            index={index}
+                                            playlistId={id}
+                                            extractYoutubeId={extractYoutubeId}
+                                            handleRemoveItem={handleRemoveItem}
+                                            handleSaveCell={handleSaveCell}
+                                            isLast={index === playlistItems.length - 1}
+                                        />
+                                        <AddCellButton onAddCell={handleAddCell} position_index={index + 1} />
+                                    </div>
                                 ))}
                             </SortableContext>
                         </DndContext>
@@ -506,59 +542,14 @@ export default function PlaylistView() {
                         <div className="p-6 overflow-y-auto flex-1">
                             {/* Add New Video Section */}
                             <div className="mb-5">
-                                {!showNewVideoForm ? (
-                                    <Button
-                                        onClick={() => setShowNewVideoForm(true)}
-                                        variant="ghost"
-                                        className="w-full border-2 border-dashed border-[rgba(255,255,255,0.06)] hover:border-[rgba(244,132,95,0.3)] text-[#8B8FA3] hover:text-[#F4845F] p-3"
-                                        leftIcon={<Plus className="w-5 h-5" />}
-                                    >
-                                        Add New Video
-                                    </Button>
-                                ) : (
-                                    <div className="p-4 rounded-xl border border-[rgba(244,132,95,0.3)] bg-[rgba(244,132,95,0.04)]">
-                                        <h4 className="text-[#F0F0F0] font-medium mb-3">New Video</h4>
-                                        <div className="space-y-3">
-                                            <Input
-                                                type="text"
-                                                placeholder="Video title"
-                                                value={newVideoTitle}
-                                                onChange={(e) => setNewVideoTitle(e.target.value)}
-                                            />
-                                            <Input
-                                                type="text"
-                                                placeholder="YouTube URL (e.g. https://youtu.be/...)"
-                                                value={newVideoUrl}
-                                                onChange={(e) => setNewVideoUrl(e.target.value)}
-                                            />
-                                            {newVideoError && (
-                                                <p className="text-red-400 text-sm">{newVideoError}</p>
-                                            )}
-                                            <div className="flex gap-2 justify-end">
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    onClick={() => {
-                                                        setShowNewVideoForm(false);
-                                                        setNewVideoTitle('');
-                                                        setNewVideoUrl('');
-                                                        setNewVideoError('');
-                                                    }}
-                                                >
-                                                    Cancel
-                                                </Button>
-                                                <Button
-                                                    onClick={handleAddNewVideo}
-                                                    isLoading={addingNewVideo}
-                                                    size="sm"
-                                                    leftIcon={!addingNewVideo && <Plus className="w-4 h-4" />}
-                                                >
-                                                    Add to Playlist
-                                                </Button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
+                                <Button
+                                    onClick={() => setShowAddVideoModal(true)}
+                                    variant="ghost"
+                                    className="w-full border-2 border-dashed border-[rgba(255,255,255,0.06)] hover:border-[rgba(244,132,95,0.3)] text-[#8B8FA3] hover:text-[#F4845F] p-3 transition-colors"
+                                    leftIcon={<Plus className="w-5 h-5" />}
+                                >
+                                    Add New YouTube Video
+                                </Button>
                             </div>
 
                             {/* Divider */}
@@ -571,7 +562,7 @@ export default function PlaylistView() {
                             )}
 
                             {/* Library Videos */}
-                            {unaddedVideos.length === 0 && !showNewVideoForm ? (
+                            {unaddedVideos.length === 0 ? (
                                 <div className="text-center py-8">
                                     <p className="text-[#8B8FA3] mb-4">No more videos in your library to add.</p>
                                 </div>
@@ -612,6 +603,12 @@ export default function PlaylistView() {
                 onSave={(updated) => {
                     setPlaylist({ ...playlist, ...updated });
                 }}
+            />
+
+            <AddVideoModal
+                isOpen={showAddVideoModal}
+                onClose={() => setShowAddVideoModal(false)}
+                onAddVideo={handleAddNewVideo}
             />
         </Layout>
     );
