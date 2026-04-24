@@ -2,18 +2,17 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import Layout from '../components/Layout';
-import { Search, UserPlus, Users, UserCheck, UserX, Check, X, Loader2 } from 'lucide-react';
-import Button from '../components/ui/Button';
-import Input from '../components/ui/Input';
+import { Search, UserPlus, Users, UserCheck, MoreVertical, Play, Eye, Plus, Layers, ExternalLink, Copy, Video, Check, X, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export default function FriendsDash() {
     const { user } = useAuth();
-    const [activeTab, setActiveTab] = useState('find'); // find, pending, friends
+    const [activeTab, setActiveTab] = useState('friends'); // friends, find, requests
     
     // Lists
     const [friends, setFriends] = useState([]);
     const [pendingRequests, setPendingRequests] = useState([]);
+    const [selectedFriend, setSelectedFriend] = useState(null);
     
     // Search
     const [searchQuery, setSearchQuery] = useState('');
@@ -30,7 +29,6 @@ export default function FriendsDash() {
     const fetchSocialData = async () => {
         setIsLoading(true);
         try {
-            // 1. Fetch Friends
             const { data: friendsData, error: friendsError } = await supabase
                 .from('friends')
                 .select(`
@@ -41,8 +39,11 @@ export default function FriendsDash() {
                 .eq('user_id', user.id);
             if (friendsError) throw friendsError;
             setFriends(friendsData || []);
+            
+            if (friendsData && friendsData.length > 0 && !selectedFriend) {
+                setSelectedFriend(friendsData[0].friend);
+            }
 
-            // 2. Fetch Pending Requests (Incoming)
             const { data: reqData, error: reqError } = await supabase
                 .from('friend_requests')
                 .select(`
@@ -72,7 +73,6 @@ export default function FriendsDash() {
 
         setIsSearching(true);
         try {
-            // Need to exclude self, current friends, and pending requests (both sent and received)
             const { data: sentReqs } = await supabase.from('friend_requests').select('receiver_id').eq('sender_id', user.id).in('status', ['pending']);
             const { data: recvReqs } = await supabase.from('friend_requests').select('sender_id').eq('receiver_id', user.id).in('status', ['pending']);
             
@@ -87,13 +87,13 @@ export default function FriendsDash() {
                 .from('profiles')
                 .select('id, username, first_name, last_name, avatar_url')
                 .ilike('username', `${query}%`)
-                .limit(50); // Get more to filter locally safely
+                .limit(50);
 
             if (error) throw error;
 
             const filtered = (data || [])
                 .filter(p => !excludeIds.includes(p.id))
-                .slice(0, 10); // Limit exactly to 10 as requested
+                .slice(0, 10);
             
             setSearchResults(filtered);
         } catch (err) {
@@ -112,7 +112,6 @@ export default function FriendsDash() {
             if (error) throw error;
             
             toast.success(`Friend request sent to @${username}`);
-            // Remove from search results instantly
             setSearchResults(prev => prev.filter(p => p.id !== receiverId));
         } catch (err) {
             console.error('Error sending request:', err.message);
@@ -123,34 +122,23 @@ export default function FriendsDash() {
     const handleRequest = async (requestId, senderId, action) => {
         try {
             if (action === 'accept') {
-                // 1. Update status
-                const { error: updErr } = await supabase
-                    .from('friend_requests')
-                    .update({ status: 'accepted' })
-                    .eq('id', requestId);
+                const { error: updErr } = await supabase.from('friend_requests').update({ status: 'accepted' }).eq('id', requestId);
                 if (updErr) throw updErr;
 
-                // 2. Insert mutual friends (A->B, B->A)
-                const { error: frErr } = await supabase
-                    .from('friends')
-                    .insert([
-                        { user_id: user.id, friend_id: senderId },
-                        { user_id: senderId, friend_id: user.id }
-                    ]);
+                const { error: frErr } = await supabase.from('friends').insert([
+                    { user_id: user.id, friend_id: senderId },
+                    { user_id: senderId, friend_id: user.id }
+                ]);
                 if (frErr) throw frErr;
                 
                 toast.success('Friend request accepted!');
             } else if (action === 'reject') {
-                const { error: updErr } = await supabase
-                    .from('friend_requests')
-                    .update({ status: 'rejected' })
-                    .eq('id', requestId);
+                const { error: updErr } = await supabase.from('friend_requests').update({ status: 'rejected' }).eq('id', requestId);
                 if (updErr) throw updErr;
                 
                 toast.success('Friend request rejected');
             }
             
-            // Refresh data
             fetchSocialData();
         } catch (err) {
             console.error('Error handling request:', err.message);
@@ -158,64 +146,12 @@ export default function FriendsDash() {
         }
     };
 
-    const removeFriend = async (friendId, friendName) => {
-        toast.custom((t) => (
-            <div className={`${t.visible ? 'animate-in fade-in duration-200' : 'animate-out fade-out duration-75'} fixed w-screen h-screen top-0 left-0 flex items-center justify-center bg-black/80 backdrop-blur-sm z-[9999] pointer-events-auto`}>
-                <div onClick={(e) => e.stopPropagation()} className={`${t.visible ? 'animate-in zoom-in-95 slide-in-from-bottom-5 duration-200' : 'animate-out zoom-out-95 slide-out-to-bottom-5 duration-75'} w-full max-w-[500px] bg-[#161821] border border-[rgba(255,255,255,0.06)] rounded-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.8)] p-6 relative`}>
-                    <div className="flex justify-between items-start mb-4">
-                        <h3 className="text-xl font-bold text-[#F0F0F0] tracking-tight">Remove Friend</h3>
-                        <button onClick={() => toast.remove(t.id)} className="text-[#4E5263] hover:text-white transition-colors p-1 -mr-2 -mt-2 rounded-md hover:bg-white/5">
-                            <X className="w-5 h-5" />
-                        </button>
-                    </div>
-                    <p className="text-[#8B8FA3] text-base mb-8 leading-relaxed">
-                        Are you sure you want to remove @{friendName} from your friends list? Shared content will remain.
-                    </p>
-                    <div className="flex justify-end gap-3 mt-2">
-                        <button onClick={() => toast.remove(t.id)} className="px-5 py-2.5 rounded-xl text-[15px] font-medium text-[#F0F0F0] bg-[#1c1e2a] border border-[rgba(255,255,255,0.06)] hover:bg-[#22253a] active:scale-95 transition-all cursor-pointer">
-                            Cancel
-                        </button>
-                        <button
-                            onClick={async () => {
-                                toast.remove(t.id);
-                                try {
-                                    // Remove mutual friendship both ways
-                                    const { error } = await supabase
-                                        .from('friends')
-                                        .delete()
-                                        .or(`and(user_id.eq.${user.id},friend_id.eq.${friendId}),and(user_id.eq.${friendId},friend_id.eq.${user.id})`);
-                                    
-                                    if (error) throw error;
-
-                                    // Clear friend_requests history so they can send requests again in the future
-                                    await supabase
-                                        .from('friend_requests')
-                                        .delete()
-                                        .or(`and(sender_id.eq.${user.id},receiver_id.eq.${friendId}),and(sender_id.eq.${friendId},receiver_id.eq.${user.id})`);
-                                    
-                                    toast.success('Friend removed');
-                                    fetchSocialData();
-                                } catch (err) {
-                                    console.error('Error removing friend:', err.message);
-                                    toast.error('Failed to remove friend');
-                                }
-                            }}
-                            className="px-5 py-2.5 rounded-xl text-[15px] font-medium text-white bg-red-500 hover:bg-red-400 active:scale-95 transition-all outline-none cursor-pointer"
-                        >
-                            Remove
-                        </button>
-                    </div>
-                </div>
-            </div>
-        ), { duration: Infinity, id: `remove-${friendId}` });
-    };
-
     const renderAvatar = (profile) => {
         if (profile?.avatar_url) {
-            return <img src={profile.avatar_url} alt={profile.username} className="w-12 h-12 rounded-full object-cover border border-[rgba(255,255,255,0.1)]" />;
+            return <img src={profile.avatar_url} alt={profile.username} className="w-full h-full object-cover" />;
         }
         return (
-            <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-[#F4845F] to-[#E8A87C] flex items-center justify-center text-lg font-semibold text-white border border-[rgba(255,255,255,0.1)]">
+            <div className="w-full h-full bg-slate-100 flex items-center justify-center font-display font-bold text-slate-400">
                 {(profile?.first_name?.charAt(0) || profile?.username?.charAt(0) || 'U').toUpperCase()}
             </div>
         );
@@ -223,190 +159,258 @@ export default function FriendsDash() {
 
     return (
         <Layout>
-            <div className="flex flex-col gap-8 max-w-4xl mx-auto">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
-                    <div>
-                        <h1 className="text-3xl font-bold text-[#F0F0F0] mb-2 tracking-tight">Friends</h1>
-                        <p className="text-[#8B8FA3]">Connect with friends and share your favorite videos and playlists.</p>
+            <div className="flex-1 relative overflow-hidden bg-slate-50 h-[calc(100vh-64px)]">
+                
+                {/* Header Sub-Nav for Friends */}
+                <div className="bg-white border-b border-slate-200 shrink-0 relative z-20 px-6 h-16 flex items-center justify-between">
+                    <div className="flex bg-slate-100 p-1 rounded-full shadow-inner border border-slate-200/60">
+                        <button 
+                            onClick={() => setActiveTab('friends')} 
+                            className={`px-5 py-1.5 text-sm font-medium rounded-full transition-all duration-200 flex items-center gap-2 ${activeTab === 'friends' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+                        >
+                            <Users className="w-4 h-4" /> My Friends
+                        </button>
+                        <button 
+                            onClick={() => setActiveTab('find')} 
+                            className={`px-5 py-1.5 text-sm font-medium rounded-full transition-all duration-200 flex items-center gap-2 ${activeTab === 'find' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+                        >
+                            <Search className="w-4 h-4" /> Find Friends
+                        </button>
+                        <button 
+                            onClick={() => setActiveTab('requests')} 
+                            className={`px-5 py-1.5 text-sm font-medium rounded-full transition-all duration-200 flex items-center gap-2 ${activeTab === 'requests' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+                        >
+                            <div className="relative">
+                                <UserPlus className="w-4 h-4" />
+                                {pendingRequests.length > 0 && <div className="absolute -top-1 -right-1 w-2 h-2 bg-brand-500 rounded-full border border-slate-100"></div>}
+                            </div>
+                            Requests
+                        </button>
                     </div>
                 </div>
 
-                {/* Tabs */}
-                <div className="flex gap-2 border-b border-[rgba(255,255,255,0.06)] pb-px">
-                    <button
-                        onClick={() => setActiveTab('friends')}
-                        className={`px-4 py-3 text-sm font-medium transition-colors relative flex items-center gap-2 ${activeTab === 'friends' ? 'text-[#F4845F]' : 'text-[#8B8FA3] hover:text-[#F0F0F0]'}`}
-                    >
-                        <Users className="w-4 h-4" />
-                        My Friends ({friends.length})
-                        {activeTab === 'friends' && <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#F4845F] rounded-t-full"></div>}
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('pending')}
-                        className={`px-4 py-3 text-sm font-medium transition-colors relative flex items-center gap-2 ${activeTab === 'pending' ? 'text-[#F4845F]' : 'text-[#8B8FA3] hover:text-[#F0F0F0]'}`}
-                    >
-                        <UserCheck className="w-4 h-4" />
-                        Pending Requests {pendingRequests.length > 0 && <span className="bg-[#F4845F] text-white text-[10px] px-1.5 py-0.5 rounded-full ml-1">{pendingRequests.length}</span>}
-                        {activeTab === 'pending' && <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#F4845F] rounded-t-full"></div>}
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('find')}
-                        className={`px-4 py-3 text-sm font-medium transition-colors relative flex items-center gap-2 ${activeTab === 'find' ? 'text-[#F4845F]' : 'text-[#8B8FA3] hover:text-[#F0F0F0]'}`}
-                    >
-                        <Search className="w-4 h-4" />
-                        Find Friends
-                        {activeTab === 'find' && <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#F4845F] rounded-t-full"></div>}
-                    </button>
-                </div>
-
-                {isLoading ? (
-                    <div className="flex items-center justify-center h-40">
-                        <Loader2 className="w-8 h-8 text-[#F4845F] animate-spin" />
-                    </div>
-                ) : (
-                    <div className="min-h-[400px]">
-                        {/* MY FRIENDS TAB */}
-                        {activeTab === 'friends' && (
-                            <div className="flex flex-col gap-4">
-                                {friends.length === 0 ? (
-                                    <div className="border border-dashed border-[rgba(255,255,255,0.06)] rounded-2xl p-12 flex flex-col items-center justify-center text-center bg-[#161821]/50">
-                                        <div className="w-16 h-16 bg-[#1c1e2a] rounded-full flex items-center justify-center mb-4">
-                                            <Users className="w-8 h-8 text-[#4E5263]" />
-                                        </div>
-                                        <h3 className="text-xl font-semibold text-[#F0F0F0] mb-2">No friends yet</h3>
-                                        <p className="text-[#8B8FA3] max-w-sm">Use the Find Friends tab to connect with other users.</p>
+                <div className="flex h-[calc(100%-64px)] w-full">
+                    
+                    {/* VIEW: MY FRIENDS */}
+                    {activeTab === 'friends' && (
+                        <>
+                            {/* Left Sidebar: Friends List */}
+                            <aside className="w-80 bg-white border-r border-slate-200 flex flex-col h-full shrink-0 hidden md:flex">
+                                <div className="p-4 border-b border-slate-100 bg-slate-50/50">
+                                    <div className="relative">
+                                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                                        <input type="text" placeholder="Filter friends..." className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-brand-300 focus:ring-1 focus:ring-brand-300 transition-shadow" />
                                     </div>
-                                ) : (
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        {friends.map(f => (
-                                            <div key={f.id} className="bg-[#161821] border border-[rgba(255,255,255,0.06)] rounded-2xl p-4 flex items-center justify-between hover:border-[rgba(255,255,255,0.12)] transition-colors">
-                                                <div className="flex items-center gap-4">
-                                                    {renderAvatar(f.friend)}
-                                                    <div>
-                                                        <h4 className="text-[#F0F0F0] font-medium">{f.friend.first_name ? `${f.friend.first_name} ${f.friend.last_name || ''}` : f.friend.username}</h4>
-                                                        <p className="text-[#8B8FA3] text-sm">@{f.friend.username}</p>
-                                                    </div>
-                                                </div>
-                                                <Button 
-                                                    variant="ghostDanger" 
-                                                    size="icon" 
-                                                    onClick={() => removeFriend(f.friend.id, f.friend.username)}
-                                                    title="Remove friend"
-                                                >
-                                                    <UserX className="w-5 h-5" />
-                                                </Button>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        )}
-
-                        {/* PENDING REQUESTS TAB */}
-                        {activeTab === 'pending' && (
-                            <div className="flex flex-col gap-4">
-                                {pendingRequests.length === 0 ? (
-                                    <div className="border border-dashed border-[rgba(255,255,255,0.06)] rounded-2xl p-12 flex flex-col items-center justify-center text-center bg-[#161821]/50">
-                                        <div className="w-16 h-16 bg-[#1c1e2a] rounded-full flex items-center justify-center mb-4">
-                                            <UserCheck className="w-8 h-8 text-[#4E5263]" />
-                                        </div>
-                                        <h3 className="text-xl font-semibold text-[#F0F0F0] mb-2">No pending requests</h3>
-                                        <p className="text-[#8B8FA3] max-w-sm">When someone sends you a friend request, it will appear here.</p>
-                                    </div>
-                                ) : (
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        {pendingRequests.map(req => (
-                                            <div key={req.id} className="bg-[#161821] border border-[rgba(255,255,255,0.06)] rounded-2xl p-4 flex items-center justify-between hover:border-[rgba(255,255,255,0.12)] transition-colors">
-                                                <div className="flex items-center gap-4">
-                                                    {renderAvatar(req.sender)}
-                                                    <div>
-                                                        <h4 className="text-[#F0F0F0] font-medium">{req.sender.first_name ? `${req.sender.first_name} ${req.sender.last_name || ''}` : req.sender.username}</h4>
-                                                        <p className="text-[#8B8FA3] text-sm">@{req.sender.username}</p>
-                                                    </div>
-                                                </div>
-                                                <div className="flex items-center gap-2">
-                                                    <Button 
-                                                        variant="primary" 
-                                                        size="icon" 
-                                                        onClick={() => handleRequest(req.id, req.sender.id, 'accept')}
-                                                        className="w-9 h-9 bg-[#4ADE80] hover:bg-[#3bca6b] text-white !border-none"
-                                                        title="Accept"
-                                                    >
-                                                        <Check className="w-5 h-5" />
-                                                    </Button>
-                                                    <Button 
-                                                        variant="ghostDanger" 
-                                                        size="icon" 
-                                                        onClick={() => handleRequest(req.id, req.sender.id, 'reject')}
-                                                        className="w-9 h-9"
-                                                        title="Reject"
-                                                    >
-                                                        <X className="w-5 h-5" />
-                                                    </Button>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        )}
-
-                        {/* FIND FRIENDS TAB */}
-                        {activeTab === 'find' && (
-                            <div className="flex flex-col gap-6">
-                                <div className="max-w-md w-full">
-                                    <Input
-                                        type="text"
-                                        placeholder="Search by username..."
-                                        icon={Search}
-                                        value={searchQuery}
-                                        onChange={(e) => handleSearch(e.target.value)}
-                                    />
                                 </div>
                                 
-                                {isSearching ? (
-                                    <div className="flex items-center gap-2 text-[#8B8FA3]">
-                                        <Loader2 className="w-4 h-4 animate-spin" /> Searching...
-                                    </div>
-                                ) : searchQuery.trim().length > 0 ? (
-                                    searchResults.length > 0 ? (
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            {searchResults.map(profile => (
-                                                <div key={profile.id} className="bg-[#161821] border border-[rgba(255,255,255,0.06)] rounded-2xl p-4 flex items-center justify-between hover:border-[rgba(255,255,255,0.12)] transition-colors">
-                                                    <div className="flex items-center gap-4">
-                                                        {renderAvatar(profile)}
-                                                        <div>
-                                                            <h4 className="text-[#F0F0F0] font-medium">{profile.first_name ? `${profile.first_name} ${profile.last_name || ''}` : profile.username}</h4>
-                                                            <p className="text-[#8B8FA3] text-sm">@{profile.username}</p>
-                                                        </div>
-                                                    </div>
-                                                    <Button 
-                                                        variant="secondary" 
-                                                        onClick={() => sendRequest(profile.id, profile.username)}
-                                                        className="text-xs px-3 py-1.5 h-auto text-[#F4845F] border-[rgba(244,132,95,0.2)] hover:bg-[rgba(244,132,95,0.1)]"
-                                                    >
-                                                        <UserPlus className="w-4 h-4 mr-1.5 inline" /> Send Request
-                                                    </Button>
-                                                </div>
-                                            ))}
-                                        </div>
+                                <div className="flex-1 overflow-y-auto py-2">
+                                    <div className="text-xs font-bold text-slate-400 uppercase tracking-wider px-5 mb-2 mt-2">Active Friends</div>
+                                    
+                                    {friends.length === 0 ? (
+                                        <p className="px-5 py-4 text-sm text-slate-500">No friends yet. Use the Find Friends tab to connect.</p>
                                     ) : (
-                                        <div className="text-[#8B8FA3] p-4 text-center border border-dashed border-[rgba(255,255,255,0.06)] rounded-xl">
-                                            No users found for "@{searchQuery}". Make sure the username is correct.
+                                        friends.map(f => (
+                                            <div 
+                                                key={f.id} 
+                                                onClick={() => setSelectedFriend(f.friend)}
+                                                className={`mx-2 px-3 py-2.5 rounded-xl flex items-center gap-3 cursor-pointer transition-colors group ${selectedFriend?.id === f.friend.id ? 'bg-brand-50 border border-brand-100' : 'hover:bg-slate-50 border border-transparent'}`}
+                                            >
+                                                <div className="relative">
+                                                    <div className="w-10 h-10 rounded-full overflow-hidden">
+                                                        {renderAvatar(f.friend)}
+                                                    </div>
+                                                    <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-white rounded-full"></div>
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <h4 className={`text-sm font-semibold truncate ${selectedFriend?.id === f.friend.id ? 'text-brand-900' : 'text-slate-900'}`}>
+                                                        {f.friend.first_name ? `${f.friend.first_name} ${f.friend.last_name || ''}` : f.friend.username}
+                                                    </h4>
+                                                    <p className={`text-xs truncate ${selectedFriend?.id === f.friend.id ? 'text-brand-600' : 'text-slate-500'}`}>
+                                                        @{f.friend.username}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        ))
+                                    )}
+                                </div>
+                            </aside>
+
+                            {/* Right Main Content: Activity Feed */}
+                            <div className="flex-1 flex flex-col h-full bg-slate-50 relative bg-grid-pattern">
+                                {selectedFriend ? (
+                                    <>
+                                        <div className="h-16 px-6 bg-white/80 backdrop-blur-md border-b border-slate-200 flex items-center justify-between shrink-0 sticky top-0 z-10">
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-8 h-8 rounded-full overflow-hidden">
+                                                    {renderAvatar(selectedFriend)}
+                                                </div>
+                                                <div>
+                                                    <h3 className="font-display font-bold text-slate-900 text-sm leading-tight">
+                                                        {selectedFriend.first_name ? `${selectedFriend.first_name} ${selectedFriend.last_name || ''}` : selectedFriend.username}
+                                                    </h3>
+                                                    <span className="text-xs text-slate-500 font-medium">Content Sharing Space</span>
+                                                </div>
+                                            </div>
+                                            <button className="w-8 h-8 rounded bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-200 transition-colors">
+                                                <MoreVertical className="w-4 h-4" />
+                                            </button>
                                         </div>
-                                    )
+
+                                        <div className="flex-1 overflow-y-auto p-6 space-y-6 flex flex-col justify-end">
+                                            {/* Dummy feed data for now until DB migration is done */}
+                                            <div className="flex justify-center">
+                                                <div className="bg-white border border-slate-200 px-3 py-1 rounded-full text-xs font-medium text-slate-400 shadow-sm">
+                                                    No recent activity
+                                                </div>
+                                            </div>
+                                            
+                                            <div className="h-4 w-full"></div>
+                                        </div>
+
+                                        <div className="p-5 bg-white border-t border-slate-200 shrink-0">
+                                            <div className="flex items-center justify-between mb-3 px-1">
+                                                <span className="text-sm font-medium text-slate-600">Share content with {selectedFriend.first_name || selectedFriend.username}</span>
+                                            </div>
+                                            <div className="flex gap-3">
+                                                <button className="flex-1 bg-white border border-slate-200 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 text-slate-700 h-12 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2 shadow-sm group">
+                                                    <div className="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-white flex items-center justify-center transition-colors">
+                                                        <Video className="w-4 h-4" />
+                                                    </div>
+                                                    Share Video
+                                                </button>
+                                                <button className="flex-1 bg-white border border-slate-200 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 text-slate-700 h-12 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2 shadow-sm group">
+                                                    <div className="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-white flex items-center justify-center transition-colors">
+                                                        <Layers className="w-4 h-4" />
+                                                    </div>
+                                                    Share Playlist
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </>
                                 ) : (
-                                    <div className="border border-dashed border-[rgba(255,255,255,0.06)] rounded-2xl p-12 flex flex-col items-center justify-center text-center bg-[#161821]/50">
-                                        <div className="w-16 h-16 bg-[#1c1e2a] rounded-full flex items-center justify-center mb-4">
-                                            <Search className="w-8 h-8 text-[#4E5263]" />
-                                        </div>
-                                        <p className="text-[#8B8FA3] max-w-sm">Find friends by username</p>
+                                    <div className="flex-1 flex items-center justify-center">
+                                        <p className="text-slate-400 font-medium">Select a friend to view shared activity</p>
                                     </div>
                                 )}
                             </div>
-                        )}
-                    </div>
-                )}
+                        </>
+                    )}
+
+                    {/* VIEW: FIND FRIENDS */}
+                    {activeTab === 'find' && (
+                        <div className="w-full h-full overflow-y-auto bg-grid-pattern">
+                            <div className="max-w-2xl mx-auto px-6 py-12">
+                                <div className="text-center mb-8">
+                                    <h2 className="font-display text-3xl font-bold text-slate-900 mb-2">Find Friends</h2>
+                                    <p className="text-slate-600">Search for classmates or learning partners by username.</p>
+                                </div>
+
+                                <div className="relative mb-10 shadow-sm rounded-xl">
+                                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                                    <input 
+                                        type="text" 
+                                        placeholder="e.g. coding_ninja" 
+                                        value={searchQuery}
+                                        onChange={(e) => handleSearch(e.target.value)}
+                                        className="w-full pl-12 pr-4 py-4 bg-white border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-all text-lg"
+                                    />
+                                </div>
+
+                                {isSearching ? (
+                                    <div className="flex items-center justify-center gap-2 text-slate-400 py-8">
+                                        <Loader2 className="w-5 h-5 animate-spin" /> Searching...
+                                    </div>
+                                ) : searchQuery.trim().length > 0 ? (
+                                    <>
+                                        <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 px-1">Search Results</div>
+                                        <div className="space-y-3">
+                                            {searchResults.length > 0 ? (
+                                                searchResults.map(profile => (
+                                                    <div key={profile.id} className="bg-white border border-slate-200 p-4 rounded-xl shadow-sm flex items-center justify-between hover:shadow-md hover:border-slate-300 transition-all">
+                                                        <div className="flex items-center gap-4">
+                                                            <div className="w-12 h-12 rounded-full overflow-hidden border border-slate-100">
+                                                                {renderAvatar(profile)}
+                                                            </div>
+                                                            <div>
+                                                                <h4 className="font-bold text-slate-900">{profile.first_name ? `${profile.first_name} ${profile.last_name || ''}` : profile.username}</h4>
+                                                                <p className="text-sm text-slate-500">@{profile.username}</p>
+                                                            </div>
+                                                        </div>
+                                                        <button 
+                                                            onClick={() => sendRequest(profile.id, profile.username)}
+                                                            className="bg-brand-50 text-brand-600 hover:bg-brand-600 hover:text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors shadow-sm"
+                                                        >
+                                                            Add Friend
+                                                        </button>
+                                                    </div>
+                                                ))
+                                            ) : (
+                                                <div className="text-slate-500 p-4 text-center border border-dashed border-slate-200 rounded-xl bg-white/50">
+                                                    No users found for "{searchQuery}". Make sure the username is correct.
+                                                </div>
+                                            )}
+                                        </div>
+                                    </>
+                                ) : null}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* VIEW: REQUESTS */}
+                    {activeTab === 'requests' && (
+                        <div className="w-full h-full overflow-y-auto bg-grid-pattern">
+                            <div className="max-w-2xl mx-auto px-6 py-12">
+                                <div className="flex items-center justify-between mb-8">
+                                    <div>
+                                        <h2 className="font-display text-3xl font-bold text-slate-900 mb-1">Friend Requests</h2>
+                                        <p className="text-slate-600">Review and manage incoming requests.</p>
+                                    </div>
+                                    <div className="bg-brand-100 text-brand-700 px-3 py-1 rounded-full text-sm font-bold shadow-sm">
+                                        {pendingRequests.length} Pending
+                                    </div>
+                                </div>
+
+                                <div className="space-y-4">
+                                    {pendingRequests.length === 0 ? (
+                                        <div className="text-slate-500 p-8 text-center border border-dashed border-slate-200 rounded-2xl bg-white/50">
+                                            No pending friend requests at the moment.
+                                        </div>
+                                    ) : (
+                                        pendingRequests.map(req => (
+                                            <div key={req.id} className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
+                                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                                    <div className="flex items-center gap-4">
+                                                        <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-white shadow-sm">
+                                                            {renderAvatar(req.sender)}
+                                                        </div>
+                                                        <div>
+                                                            <h4 className="font-bold text-slate-900 text-lg">{req.sender.first_name ? `${req.sender.first_name} ${req.sender.last_name || ''}` : req.sender.username}</h4>
+                                                            <p className="text-sm text-slate-500">@{req.sender.username}</p>
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-center gap-2 w-full sm:w-auto">
+                                                        <button 
+                                                            onClick={() => handleRequest(req.id, req.sender.id, 'reject')}
+                                                            className="flex-1 sm:flex-none bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors shadow-sm"
+                                                        >
+                                                            Reject
+                                                        </button>
+                                                        <button 
+                                                            onClick={() => handleRequest(req.id, req.sender.id, 'accept')}
+                                                            className="flex-1 sm:flex-none bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors shadow-sm shadow-slate-900/20"
+                                                        >
+                                                            Accept
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
             </div>
         </Layout>
     );

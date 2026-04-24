@@ -204,7 +204,7 @@ export default function AuthPage() {
           </div>
 
           {/* SIGN IN FORM */}
-          <div className={`form-panel ${activeTab === 'signin' ? 'active-state' : 'hidden-state'} w-full`}>
+          <div className={`w-full transition-all duration-300 ${activeTab === 'signin' ? 'block animate-in fade-in' : 'hidden'}`}>
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
                 <label htmlFor="email-in" className={labelClasses}>Email address</label>
@@ -269,7 +269,7 @@ export default function AuthPage() {
           </div>
 
           {/* SIGN UP FORM */}
-          <div className={`form-panel ${activeTab === 'signup' ? 'active-state' : 'hidden-state'} w-full`}>
+          <div className={`w-full transition-all duration-300 ${activeTab === 'signup' ? 'block animate-in fade-in' : 'hidden'}`}>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>

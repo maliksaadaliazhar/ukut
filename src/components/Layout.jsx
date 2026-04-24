@@ -1,47 +1,55 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { LayoutDashboard, PlaySquare, LogOut, Video, Menu, X, Users, ChevronRight } from 'lucide-react';
-import ProfileEditModal from './ProfileEditModal';
+import { LayoutDashboard, Library, PlaySquare, Youtube, Users, Search, Bell, Sun, ChevronDown, Menu, X } from 'lucide-react';
 
 export default function Layout({ children }) {
     const { signOut, user, profile } = useAuth();
     const location = useLocation();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
-    const [isCollapsed, setIsCollapsed] = useState(() => {
-        const saved = localStorage.getItem('sidebar_collapsed');
-        return saved === 'true';
-    });
+    const [isProfileOpen, setIsProfileOpen] = useState(false);
 
-    const toggleCollapse = () => {
-        const newVal = !isCollapsed;
-        setIsCollapsed(newVal);
-        localStorage.setItem('sidebar_collapsed', newVal);
-    };
+    // Close mobile menu on route change
+    useEffect(() => {
+        setIsMobileMenuOpen(false);
+    }, [location.pathname]);
+
+    // Close profile dropdown when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (isProfileOpen && !event.target.closest('.profile-dropdown-container')) {
+                setIsProfileOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, [isProfileOpen]);
 
     const navigation = [
         { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-        { name: 'My Videos', href: '/dashboard/videos', icon: Video },
-        { name: 'My Playlists', href: '/dashboard/playlists', icon: PlaySquare },
-        { name: 'Friends', href: '/dashboard/friends', icon: Users },
+        { name: 'Playlists', href: '/dashboard/playlists', icon: Library },
+        { name: 'Saved Videos', href: '/dashboard/videos', icon: Youtube },
+    ];
+
+    const socialNav = [
+        { name: 'Friends & Study Groups', href: '/dashboard/friends', icon: Users },
     ];
 
     return (
-        <div className="min-h-screen bg-[#0c0d10] text-[#F0F0F0] flex">
-            {/* Mobile Header with Hamburger (Visible only on lg down) */}
-            <div className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-[#161821] border-b border-[rgba(255,255,255,0.06)] z-30 flex items-center justify-between px-4">
-                <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 bg-[#F4845F] rounded-lg flex items-center justify-center">
-                        <span className="text-white font-bold text-sm">UK</span>
-                    </div>
-                    <span className="text-xl font-bold text-[#F0F0F0]">
-                        UKut
-                    </span>
-                </div>
+        <div className="flex h-screen w-full bg-ui-50 text-ui-900 font-sans antialiased overflow-hidden selection:bg-brand-200 selection:text-brand-900">
+            
+            {/* Mobile Header (Visible only on md down) */}
+            <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-white border-b border-ui-200 z-30 flex items-center justify-between px-4">
+                <Link to="/dashboard" className="flex items-center gap-2 text-brand-500 font-bold text-xl tracking-tight">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-brand-500">
+                        <rect x="2" y="4" width="20" height="16" rx="4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                        <path d="M10 9L15 12L10 15V9Z" fill="currentColor"/>
+                    </svg>
+                    UKut
+                </Link>
                 <button
                     onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                    className="p-2 text-[#8B8FA3] hover:text-white hover:bg-[rgba(255,255,255,0.05)] rounded-xl transition-colors"
+                    className="p-2 text-ui-500 hover:text-brand-600 rounded-md transition-colors"
                 >
                     {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
                 </button>
@@ -50,130 +58,165 @@ export default function Layout({ children }) {
             {/* Backdrop for mobile drawer */}
             {isMobileMenuOpen && (
                 <div 
-                    className="lg:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-40 transition-opacity"
+                    className="md:hidden fixed inset-0 bg-ui-900/40 backdrop-blur-sm z-40 transition-opacity"
                     onClick={() => setIsMobileMenuOpen(false)}
                 />
             )}
 
-            {/* Sidebar */}
-            <div className={`
-                fixed top-0 bottom-0 left-0 ${isCollapsed ? 'w-[72px]' : 'w-64'} bg-[#161821] border-r border-[rgba(255,255,255,0.06)] flex flex-col z-50 transition-all duration-300 ease-in-out
+            {/* ================= SIDEBAR ================= */}
+            <aside className={`
+                fixed top-0 bottom-0 left-0 w-64 bg-white border-r border-ui-200 flex flex-col flex-shrink-0 z-50 transition-transform duration-300 ease-in-out
                 ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}
-                lg:translate-x-0 lg:z-10
+                md:translate-x-0 md:static md:z-20
             `}>
-                <div className={`h-16 flex items-center ${isCollapsed ? 'justify-center' : 'justify-start px-6'} border-b border-[rgba(255,255,255,0.06)] relative`}>
-                    <Link to="/dashboard" className="flex items-center gap-3">
-                        <div className="w-8 h-8 flex-shrink-0 bg-[#F4845F] rounded-lg flex items-center justify-center relative overflow-hidden group">
-                            <span className="text-white font-bold text-sm z-10">UK</span>
-                            <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity"></div>
-                        </div>
-                        {!isCollapsed && (
-                            <span className="text-xl font-bold text-[#F0F0F0] whitespace-nowrap">
-                                UKut
-                            </span>
-                        )}
+                {/* Logo */}
+                <div className="h-16 flex items-center px-6 border-b border-ui-100 shrink-0">
+                    <Link to="/dashboard" className="flex items-center gap-2 text-brand-500 font-bold text-xl tracking-tight">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-brand-500">
+                            <rect x="2" y="4" width="20" height="16" rx="4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                            <path d="M10 9L15 12L10 15V9Z" fill="currentColor"/>
+                        </svg>
+                        UKut
                     </Link>
                 </div>
 
-                {/* Floating Toggle Button */}
-                <button
-                    onClick={toggleCollapse}
-                    className="hidden lg:flex absolute -right-3 top-5 w-6 h-6 bg-[#161821] border border-[rgba(255,255,255,0.06)] rounded-full items-center justify-center text-[#8B8FA3] hover:text-white hover:border-[#F4845F] hover:bg-[#1c1e2a] transition-all z-50 group hover:shadow-[0_0_10px_rgba(244,132,95,0.15)] cursor-pointer"
-                    title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                >
-                    <ChevronRight className={`w-3.5 h-3.5 transition-transform duration-300 ${isCollapsed ? '' : 'rotate-180'}`} />
-                </button>
-
-                <div className="flex-1 py-6 px-2 flex flex-col gap-1">
+                {/* Navigation */}
+                <nav className="flex-1 overflow-y-auto py-6 px-4 space-y-1">
+                    <p className="px-3 text-xs font-semibold text-ui-400 uppercase tracking-wider mb-2">Learning Area</p>
+                    
                     {navigation.map((item) => {
                         const isActive = location.pathname === item.href;
                         return (
-                            <div key={item.name} className="relative group/nav">
-                                <Link
-                                    to={item.href}
-                                    onClick={() => setIsMobileMenuOpen(false)}
-                                    className={`flex items-center gap-3 ${isCollapsed ? 'justify-center px-2' : 'px-4'} py-3 rounded-xl transition-all duration-200 ${isActive
-                                        ? 'bg-[rgba(244,132,95,0.12)] text-[#F4845F] font-medium'
-                                        : 'text-[#8B8FA3] hover:text-[#F0F0F0] hover:bg-[rgba(255,255,255,0.04)]'
-                                        }`}
-                                >
-                                    <item.icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-[#F4845F]' : ''}`} />
-                                    {!isCollapsed && item.name}
-                                </Link>
-                                {isCollapsed && (
-                                    <div className="absolute left-[calc(100%+8px)] top-1/2 -translate-y-1/2 px-3 py-1.5 bg-[#1c1e2a] text-[#F0F0F0] text-sm font-medium rounded-lg opacity-0 pointer-events-none group-hover/nav:opacity-100 transition-opacity whitespace-nowrap z-50 shadow-xl border border-[rgba(255,255,255,0.06)]">
-                                        {item.name}
-                                    </div>
-                                )}
-                            </div>
+                            <Link
+                                key={item.name}
+                                to={item.href}
+                                className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors ${
+                                    isActive 
+                                        ? 'bg-brand-50 text-brand-600' 
+                                        : 'text-ui-600 hover:bg-ui-50 hover:text-ui-900'
+                                }`}
+                            >
+                                <item.icon className="w-5 h-5" />
+                                {item.name}
+                            </Link>
                         );
                     })}
-                </div>
 
-                <div className={`p-4 border-t border-[rgba(255,255,255,0.06)] ${isCollapsed ? 'flex flex-col items-center gap-2' : ''}`}>
-                    {isCollapsed ? (
-                        <>
+                    <div className="pt-6 pb-2">
+                        <p className="px-3 text-xs font-semibold text-ui-400 uppercase tracking-wider mb-2">Social</p>
+                    </div>
+                    
+                    {socialNav.map((item) => {
+                        const isActive = location.pathname === item.href || location.pathname.startsWith(`${item.href}/`);
+                        return (
+                            <Link
+                                key={item.name}
+                                to={item.href}
+                                className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors ${
+                                    isActive 
+                                        ? 'bg-brand-50 text-brand-600' 
+                                        : 'text-ui-600 hover:bg-ui-50 hover:text-ui-900'
+                                }`}
+                            >
+                                <item.icon className="w-5 h-5" />
+                                {item.name}
+                            </Link>
+                        );
+                    })}
+                </nav>
+
+                {/* Storage/Upgrade Hook */}
+                <div className="p-4 m-4 bg-ui-50 rounded-lg border border-ui-100 shrink-0">
+                    <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs font-medium text-ui-600">Study Goal</span>
+                        <span className="text-xs font-semibold text-brand-600">80%</span>
+                    </div>
+                    <div className="w-full bg-ui-200 rounded-full h-1.5 mb-3">
+                        <div className="bg-brand-500 h-1.5 rounded-full" style={{ width: '80%' }}></div>
+                    </div>
+                    <p className="text-xs text-ui-500 mb-3">4 hours learned this week. Keep it up!</p>
+                </div>
+            </aside>
+
+            {/* ================= MAIN CONTENT AREA ================= */}
+            <div className="flex-1 flex flex-col min-w-0 bg-ui-50 relative pt-16 md:pt-0">
+                
+                {/* Topbar */}
+                <header className="hidden md:flex h-16 bg-white border-b border-ui-200 items-center justify-between px-8 z-10 sticky top-0 shrink-0">
+                    {/* Search */}
+                    <div className="flex-1 max-w-md">
+                        <div className="relative group">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ui-400 group-focus-within:text-brand-500 transition-colors" />
+                            <input type="text" placeholder="Search playlists, videos, or concepts..." className="w-full pl-10 pr-4 py-2 bg-ui-50 border border-transparent rounded-lg text-sm focus:bg-white focus:border-brand-300 focus:ring-2 focus:ring-brand-100 outline-none transition-all placeholder:text-ui-400" />
+                            <div className="absolute right-3 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-1">
+                                <kbd className="px-1.5 py-0.5 text-[10px] font-medium text-ui-400 bg-white border border-ui-200 rounded">⌘</kbd>
+                                <kbd className="px-1.5 py-0.5 text-[10px] font-medium text-ui-400 bg-white border border-ui-200 rounded">K</kbd>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Global Actions */}
+                    <div className="flex items-center gap-4 pl-4">
+                        <button className="p-2 text-ui-500 hover:text-ui-900 rounded-full hover:bg-ui-100 transition-colors">
+                            <Sun className="w-5 h-5" />
+                        </button>
+                        <button className="p-2 text-ui-500 hover:text-ui-900 rounded-full hover:bg-ui-100 transition-colors relative">
+                            <Bell className="w-5 h-5" />
+                            <span className="absolute top-1.5 right-2 w-2 h-2 bg-red-500 border-2 border-white rounded-full"></span>
+                        </button>
+                        <div className="h-8 w-px bg-ui-200 mx-1"></div>
+                        
+                        <div className="relative profile-dropdown-container">
                             <button 
-                                onClick={() => setIsProfileModalOpen(true)}
-                                className="w-9 h-9 flex-shrink-0 rounded-full bg-gradient-to-tr from-[#F4845F] to-[#E8A87C] flex items-center justify-center text-sm font-semibold text-white overflow-hidden border border-[rgba(255,255,255,0.1)]"
-                                title="Edit profile"
+                                onClick={() => setIsProfileOpen(!isProfileOpen)} 
+                                className="flex items-center gap-2 hover:opacity-80 transition-opacity"
                             >
                                 {profile?.avatar_url ? (
-                                    <img src={profile.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
+                                    <img src={profile.avatar_url} alt="Avatar" className="w-8 h-8 rounded-full border border-ui-200 object-cover" />
                                 ) : (
-                                    (profile?.first_name?.charAt(0) || user?.email?.charAt(0) || 'U').toUpperCase()
+                                    <div className="w-8 h-8 rounded-full bg-brand-500 flex items-center justify-center text-xs font-bold text-white border border-ui-200">
+                                        {(profile?.first_name?.charAt(0) || user?.email?.charAt(0) || 'U').toUpperCase()}
+                                    </div>
                                 )}
+                                <ChevronDown className="w-4 h-4 text-ui-400" />
                             </button>
-                            <button
-                                onClick={() => signOut()}
-                                className="p-2 rounded-xl text-[#8B8FA3] hover:text-red-400 hover:bg-[rgba(239,68,68,0.08)] transition-all cursor-pointer"
-                                title="Sign Out"
-                            >
-                                <LogOut className="w-5 h-5" />
-                            </button>
-                        </>
-                    ) : (
-                        <>
-                            <button 
-                                onClick={() => setIsProfileModalOpen(true)}
-                                className="w-full flex items-center gap-3 px-4 py-3 mb-2 rounded-xl hover:bg-[rgba(255,255,255,0.04)] transition-colors text-left group"
-                            >
-                                <div className="w-9 h-9 flex-shrink-0 rounded-full bg-gradient-to-tr from-[#F4845F] to-[#E8A87C] flex items-center justify-center text-sm font-semibold text-white overflow-hidden border border-[rgba(255,255,255,0.1)]">
-                                    {profile?.avatar_url ? (
-                                        <img src={profile.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
-                                    ) : (
-                                        (profile?.first_name?.charAt(0) || user?.email?.charAt(0) || 'U').toUpperCase()
-                                    )}
-                                </div>
-                                <div className="flex flex-col overflow-hidden">
-                                    <span className="text-sm font-medium truncate text-[#F0F0F0] group-hover:text-white transition-colors">
-                                        {profile?.first_name ? `${profile.first_name} ${profile.last_name}` : user?.email}
-                                    </span>
-                                    <span className="text-[11px] text-[#8B8FA3] truncate mt-0.5">
-                                        {profile?.username ? `@${profile.username}` : 'Free Plan'}
-                                    </span>
-                                </div>
-                            </button>
-                            <button
-                                onClick={() => signOut()}
-                                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[#8B8FA3] hover:text-red-400 hover:bg-[rgba(239,68,68,0.08)] transition-all group cursor-pointer"
-                            >
-                                <LogOut className="w-5 h-5 group-hover:rotate-12 transition-transform" />
-                                <span className="font-medium">Sign Out</span>
-                            </button>
-                        </>
-                    )}
-                </div>
-            </div>
 
-            {/* Main Content Area */}
-            <div className={`flex-1 ${isCollapsed ? 'lg:ml-[72px]' : 'lg:ml-64'} min-h-screen flex flex-col min-w-0 transition-all duration-300`}>
-                <main className="p-4 pt-20 lg:p-8 lg:pt-8 max-w-7xl mx-auto w-full flex-1">
+                            {/* Dropdown */}
+                            {isProfileOpen && (
+                                <div className="absolute right-0 top-[calc(100%+8px)] w-48 bg-white rounded-xl shadow-card border border-ui-200 transition-all transform origin-top-right z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                                    <div className="p-3 border-b border-ui-100 bg-ui-50/50">
+                                        <p className="text-sm font-semibold text-ui-900 truncate">
+                                            {profile?.first_name ? `${profile.first_name} ${profile.last_name || ''}` : user?.email}
+                                        </p>
+                                        <p className="text-xs text-ui-500 truncate">
+                                            {profile?.username ? `@${profile.username}` : 'Free Plan'}
+                                        </p>
+                                    </div>
+                                    <div className="p-1">
+                                        <Link 
+                                            to="/dashboard/profile" 
+                                            onClick={() => setIsProfileOpen(false)}
+                                            className="block px-3 py-2 text-sm text-ui-600 hover:text-ui-900 hover:bg-ui-50 rounded-lg transition-colors"
+                                        >
+                                            Your Profile
+                                        </Link>
+                                        <button 
+                                            onClick={() => { setIsProfileOpen(false); signOut(); }} 
+                                            className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                        >
+                                            Sign out
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </header>
+
+                <main className="flex-1 overflow-y-auto">
                     {children}
                 </main>
             </div>
-
-            <ProfileEditModal isOpen={isProfileModalOpen} onClose={() => setIsProfileModalOpen(false)} />
         </div>
     );
 }

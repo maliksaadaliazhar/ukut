@@ -1,56 +1,54 @@
 import React from 'react';
 import { X, Trash2, Share2, FolderPlus, GitMerge } from 'lucide-react';
-import Button from './ui/Button';
 
 export default function BatchToolbar({ selectedCount, onClear, actions }) {
     if (selectedCount === 0) return null;
 
     return (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 animate-in slide-in-from-bottom-10 duration-300">
-            <div className="bg-[#161821]/90 backdrop-blur-md border border-[rgba(255,255,255,0.06)] shadow-[0_-10px_40px_rgba(0,0,0,0.5)] rounded-2xl p-2 flex items-center gap-2">
+        <section className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 animate-in slide-in-from-bottom-10">
+            <div className="bg-ui-900 text-white px-6 py-4 rounded-2xl shadow-2xl shadow-brand-500/20 border border-ui-700 flex items-center gap-6 backdrop-blur-md">
                 
-                <div className="flex items-center gap-2 pl-3 pr-4 border-r border-[rgba(255,255,255,0.06)]">
-                    <span className="bg-[#4E5263] text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-brand-500 text-white flex items-center justify-center font-bold text-sm">
                         {selectedCount}
-                    </span>
-                    <span className="text-[#F0F0F0] text-sm font-medium whitespace-nowrap">Selected</span>
+                    </div>
+                    <span className="font-medium">Selected</span>
                 </div>
-
-                <div className="flex items-center gap-1.5 px-2">
+                
+                <div className="w-px h-8 bg-ui-700"></div>
+                
+                <div className="flex items-center gap-2">
                     {actions.map((action, idx) => {
                         if (!action.show) return null;
 
                         const Icon = action.icon;
                         const isDanger = action.variant === 'danger';
 
+                        let baseColorClass = "text-ui-300 hover:text-white";
+                        if (isDanger) baseColorClass = "text-red-400 hover:bg-red-900/30";
+                        else if (action.label.toLowerCase().includes('share')) baseColorClass = "text-blue-400 hover:bg-ui-800";
+                        else baseColorClass = "text-brand-400 hover:bg-ui-800"; // Default accent
+
                         return (
-                            <Button
+                            <button
                                 key={idx}
-                                variant={isDanger ? 'ghostDanger' : 'ghost'}
-                                size="sm"
                                 onClick={action.onClick}
-                                className={`text-sm h-10 px-3 ${!isDanger && 'hover:bg-[rgba(244,132,95,0.1)] hover:text-[#F4845F] text-[#8B8FA3]'}`}
-                                leftIcon={<Icon className="w-4 h-4" />}
+                                className={`px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors ${baseColorClass}`}
                             >
-                                {action.label}
-                            </Button>
+                                <Icon className="w-4 h-4" /> {action.label}
+                            </button>
                         );
                     })}
                 </div>
-
-                <div className="pl-2 pr-1 border-l border-[rgba(255,255,255,0.06)]">
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={onClear}
-                        className="w-10 h-10 text-[#8B8FA3] hover:text-[#F0F0F0] hover:bg-white/5"
-                        title="Clear selection"
-                    >
-                        <X className="w-5 h-5" />
-                    </Button>
-                </div>
-
+                
+                <button 
+                    onClick={onClear}
+                    className="ml-4 p-2 hover:bg-ui-800 rounded-full text-ui-400 hover:text-white transition-colors"
+                    title="Clear selection"
+                >
+                    <X className="w-4 h-4" />
+                </button>
             </div>
-        </div>
+        </section>
     );
 }

@@ -519,20 +519,20 @@ export default function Player() {
 
     return (
         <Layout>
-            <div className="flex flex-col lg:flex-row gap-6">
+            <div className="flex flex-col lg:flex-row gap-6 p-6 md:p-8">
             {/* Main Player Area */}
             <div className="flex-1 flex flex-col min-w-0">
                 {/* Breadcrumb Navigation */}
-                <div className="flex items-center gap-2 mb-4 text-[#8B8FA3] h-6 overflow-hidden whitespace-nowrap text-[15px]">
-                    <Link to="/dashboard/playlists" className="hover:text-[#F0F0F0] transition-colors shrink-0">
+                <div className="flex items-center gap-2 mb-4 text-ui-500 h-6 overflow-hidden whitespace-nowrap text-[15px]">
+                    <Link to="/dashboard/playlists" className="hover:text-ui-900 transition-colors shrink-0">
                         Playlist
                     </Link>
-                    <span className="text-[#4E5263] shrink-0 font-medium">&gt;</span>
-                    <Link to={`/playlist/${id}`} className="hover:text-[#F0F0F0] transition-colors shrink-0 max-w-[150px] truncate">
+                    <span className="text-ui-400 shrink-0 font-medium">&gt;</span>
+                    <Link to={`/playlist/${id}`} className="hover:text-ui-900 transition-colors shrink-0 max-w-[150px] truncate">
                         {playlist.title}
                     </Link>
-                    <span className="text-[#4E5263] shrink-0 font-medium">&gt;</span>
-                    <span className="text-[#F0F0F0] font-semibold truncate min-w-[50px]">
+                    <span className="text-ui-400 shrink-0 font-medium">&gt;</span>
+                    <span className="text-ui-900 font-semibold truncate min-w-[50px]">
                         {currentVideo ? currentVideo.title : 'Loading...'}
                     </span>
                 </div>
@@ -610,8 +610,8 @@ export default function Player() {
                     <div className="p-6 md:p-8 shrink-0">
                         <div className="flex justify-between items-start gap-4">
                             <div>
-                                <h1 className="text-2xl md:text-3xl font-bold text-[#F0F0F0] mb-2">{currentVideo.title}</h1>
-                                <p className="text-[#8B8FA3] mb-3">{currentVideo.source.toUpperCase()} • Playing from {playlist.title}</p>
+                                <h1 className="text-2xl md:text-3xl font-bold text-ui-900 mb-2">{currentVideo.title}</h1>
+                                <p className="text-ui-500 mb-3">{currentVideo.source.toUpperCase()} • Playing from {playlist.title}</p>
                                 
                                 <div className="flex items-center gap-4 flex-wrap mt-2">
                                     <ProgressBadge 
@@ -635,25 +635,25 @@ export default function Player() {
                                         variant="secondary" 
                                         size="sm" 
                                         onClick={() => saveProgress(0, { reset: true })} 
-                                        className="bg-[#1c1e2a] hover:bg-[#22253a] border-[rgba(255,255,255,0.06)] text-[#8B8FA3] hover:text-[#F0F0F0]"
+                                        className="bg-white hover:bg-ui-50 border-ui-200 text-ui-600 hover:text-ui-900"
                                     >
                                         Mark as Incomplete
                                     </Button>
                                 )}
-                                <Button variant="secondary" size="icon" onClick={() => setEditEntity(currentVideo)} className="shrink-0 bg-[#1c1e2a] hover:bg-[#22253a] border-[rgba(255,255,255,0.06)]" title="Edit Video">
-                                    <Edit3 className="w-5 h-5 text-[#8B8FA3]" />
+                                <Button variant="secondary" size="icon" onClick={() => setEditEntity(currentVideo)} className="shrink-0 bg-white hover:bg-ui-50 border-ui-200" title="Edit Video">
+                                    <Edit3 className="w-5 h-5 text-ui-600" />
                                 </Button>
                             </div>
                         </div>
                         
                         {currentVideo.description && (
-                            <div className="mt-6 border-t border-[rgba(255,255,255,0.06)] pt-4">
-                                <p className={`text-[#8B8FA3] text-sm whitespace-pre-wrap leading-relaxed ${!showFullDesc ? 'line-clamp-3' : ''}`}>
+                            <div className="mt-6 border-t border-ui-200 pt-4">
+                                <p className={`text-ui-600 text-sm whitespace-pre-wrap leading-relaxed ${!showFullDesc ? 'line-clamp-3' : ''}`}>
                                     {currentVideo.description}
                                 </p>
                                 <button 
                                     onClick={() => setShowFullDesc(!showFullDesc)}
-                                    className="text-[#F4845F] hover:text-[#e6734e] text-sm font-medium mt-2 cursor-pointer"
+                                    className="text-brand-500 hover:text-brand-600 text-sm font-medium mt-2 cursor-pointer"
                                 >
                                     {showFullDesc ? 'Show Less' : 'Read More'}
                                 </button>
@@ -663,35 +663,35 @@ export default function Player() {
                 )}
             </div>
             {/* Sidebar — Tools & Queue */}
-            <div className="w-full lg:w-96 flex flex-col bg-[#161821] border border-[rgba(255,255,255,0.06)] rounded-2xl overflow-hidden shrink-0 lg:max-h-[calc(100vh-6rem)]">
+            <div className="w-full lg:w-96 flex flex-col bg-white border border-ui-200 rounded-2xl overflow-hidden shrink-0 lg:max-h-[calc(100vh-6rem)] shadow-sm">
                 {/* Tabs Header */}
-                <div className="flex border-b border-[rgba(255,255,255,0.06)] bg-[#161821] shrink-0 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-                    <button onClick={() => setActiveSidebarTab('queue')} className={`px-4 py-3.5 text-sm font-medium flex items-center gap-2 whitespace-nowrap transition-colors relative ${activeSidebarTab === 'queue' ? 'text-[#F4845F]' : 'text-[#8B8FA3] hover:text-[#F0F0F0]'}`}>
+                <div className="flex border-b border-ui-200 bg-white shrink-0 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                    <button onClick={() => setActiveSidebarTab('queue')} className={`px-4 py-3.5 text-sm font-medium flex items-center gap-2 whitespace-nowrap transition-colors relative ${activeSidebarTab === 'queue' ? 'text-brand-600' : 'text-ui-500 hover:text-ui-900'}`}>
                         <ListVideo className="w-4 h-4" /> Queue
-                        {activeSidebarTab === 'queue' && <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#F4845F] rounded-t-full"></div>}
+                        {activeSidebarTab === 'queue' && <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand-500 rounded-t-full"></div>}
                     </button>
-                    <button onClick={() => setActiveSidebarTab('notes')} className={`px-4 py-3.5 text-sm font-medium flex items-center gap-2 whitespace-nowrap transition-colors relative ${activeSidebarTab === 'notes' ? 'text-[#F4845F]' : 'text-[#8B8FA3] hover:text-[#F0F0F0]'}`}>
+                    <button onClick={() => setActiveSidebarTab('notes')} className={`px-4 py-3.5 text-sm font-medium flex items-center gap-2 whitespace-nowrap transition-colors relative ${activeSidebarTab === 'notes' ? 'text-brand-600' : 'text-ui-500 hover:text-ui-900'}`}>
                         <FileText className="w-4 h-4" /> Notes
-                        {activeSidebarTab === 'notes' && <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#F4845F] rounded-t-full"></div>}
+                        {activeSidebarTab === 'notes' && <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand-500 rounded-t-full"></div>}
                     </button>
-                    <button onClick={() => setActiveSidebarTab('bookmarks')} className={`px-4 py-3.5 text-sm font-medium flex items-center gap-2 whitespace-nowrap transition-colors relative ${activeSidebarTab === 'bookmarks' ? 'text-[#F4845F]' : 'text-[#8B8FA3] hover:text-[#F0F0F0]'}`}>
+                    <button onClick={() => setActiveSidebarTab('bookmarks')} className={`px-4 py-3.5 text-sm font-medium flex items-center gap-2 whitespace-nowrap transition-colors relative ${activeSidebarTab === 'bookmarks' ? 'text-brand-600' : 'text-ui-500 hover:text-ui-900'}`}>
                         <Bookmark className="w-4 h-4" /> Bookmarks
-                        {activeSidebarTab === 'bookmarks' && <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#F4845F] rounded-t-full"></div>}
+                        {activeSidebarTab === 'bookmarks' && <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand-500 rounded-t-full"></div>}
                     </button>
-                    <button disabled className="px-4 py-3.5 text-sm font-medium flex items-center gap-2 whitespace-nowrap text-[#4E5263] cursor-not-allowed opacity-50" title="Coming Soon">
+                    <button disabled className="px-4 py-3.5 text-sm font-medium flex items-center gap-2 whitespace-nowrap text-ui-400 cursor-not-allowed opacity-50" title="Coming Soon">
                         <Brain className="w-4 h-4" /> AI Tools
                     </button>
-                    <button disabled className="px-4 py-3.5 text-sm font-medium flex items-center gap-2 whitespace-nowrap text-[#4E5263] cursor-not-allowed opacity-50" title="Coming Soon">
+                    <button disabled className="px-4 py-3.5 text-sm font-medium flex items-center gap-2 whitespace-nowrap text-ui-400 cursor-not-allowed opacity-50" title="Coming Soon">
                         <MessageSquare className="w-4 h-4" /> Chat
                     </button>
                 </div>
 
                 {/* Tab Content */}
                 {activeSidebarTab === 'queue' && (
-                    <div className="flex-1 flex flex-col min-h-0 bg-[#161821]">
-                        <div className="p-4 border-b border-[rgba(255,255,255,0.06)] bg-[#161821] shrink-0">
-                            <h2 className="text-[#F0F0F0] font-bold text-lg mb-1 truncate">{playlist?.title}</h2>
-                            <p className="text-[#8B8FA3] text-xs flex gap-2">
+                    <div className="flex-1 flex flex-col min-h-0 bg-white">
+                        <div className="p-4 border-b border-ui-100 bg-white shrink-0">
+                            <h2 className="text-ui-900 font-bold text-lg mb-1 truncate">{playlist?.title}</h2>
+                            <p className="text-ui-500 text-xs flex gap-2">
                                 <span>{currentIndex + 1} / {playlistVideos.length}</span>
                                 <span>•</span>
                                 <span>{playlist?.user?.username || 'user'}</span>
@@ -708,11 +708,11 @@ export default function Player() {
                                         key={video.id}
                                         onClick={() => handleVideoSelect(index)}
                                         className={`w-full text-left flex gap-3 p-3 rounded-xl transition-all cursor-pointer ${isPlayingNow
-                                            ? 'bg-[rgba(244,132,95,0.12)] border border-[rgba(244,132,95,0.3)]'
-                                            : 'hover:bg-[rgba(255,255,255,0.04)] border border-transparent'
+                                            ? 'bg-brand-50 border border-brand-200'
+                                            : 'hover:bg-ui-50 border border-transparent'
                                             }`}
                                     >
-                                        <div className="w-32 aspect-video bg-[#0c0d10] rounded-lg shrink-0 overflow-hidden relative border border-[rgba(255,255,255,0.06)]">
+                                        <div className="w-32 aspect-video bg-ui-100 rounded-lg shrink-0 overflow-hidden relative border border-ui-200">
                                             {video.source === 'youtube' && extractYoutubeId(video.url) ? (
                                                 <img
                                                     src={`https://img.youtube.com/vi/${extractYoutubeId(video.url)}/mqdefault.jpg`}
@@ -721,7 +721,7 @@ export default function Player() {
                                                 />
                                             ) : (
                                                 <div className="w-full h-full flex items-center justify-center">
-                                                    <Play className="w-6 h-6 text-[#4E5263]" />
+                                                    <Play className="w-6 h-6 text-ui-400" />
                                                 </div>
                                             )}
                                             
@@ -734,7 +734,7 @@ export default function Player() {
                                             )}
 
                                             {isPlayingNow && (
-                                                <div className="absolute inset-0 bg-[rgba(244,132,95,0.2)] backdrop-blur-sm flex items-center justify-center">
+                                                <div className="absolute inset-0 bg-brand-500/20 backdrop-blur-sm flex items-center justify-center">
                                                     <div className="flex gap-1 items-center justify-center h-4">
                                                         <span className="w-1 h-3 bg-white rounded-full animate-[bounce_1s_infinite]"></span>
                                                         <span className="w-1 h-4 bg-white rounded-full animate-[bounce_1s_infinite_100ms]"></span>
@@ -745,10 +745,10 @@ export default function Player() {
                                         </div>
 
                                         <div className="flex-1 min-w-0 py-1 flex flex-col justify-center">
-                                            <h4 className={`font-medium line-clamp-2 text-sm ${isPlayingNow ? 'text-[#F4845F]' : 'text-[#F0F0F0]'}`}>
+                                            <h4 className={`font-medium line-clamp-2 text-sm ${isPlayingNow ? 'text-brand-600' : 'text-ui-900'}`}>
                                                 {video.title}
                                             </h4>
-                                            <p className="text-xs text-[#4E5263] mt-1">{index + 1} / {playlistVideos.length}</p>
+                                            <p className="text-xs text-ui-500 mt-1">{index + 1} / {playlistVideos.length}</p>
                                         </div>
                                     </button>
                                 );
@@ -758,45 +758,45 @@ export default function Player() {
                 )}
 
                 {activeSidebarTab === 'notes' && (
-                    <div className="flex-1 flex flex-col p-4 bg-[#161821] overflow-hidden">
+                    <div className="flex-1 flex flex-col p-4 bg-white overflow-hidden">
                         <div className="flex items-center justify-between mb-4">
-                            <h3 className="text-[#F0F0F0] font-semibold">Your Notes</h3>
-                            {savingNotes ? <span className="text-xs text-[#8B8FA3] flex items-center gap-1"><Loader2 className="w-3 h-3 animate-spin"/> Saving...</span> : <span className="text-xs text-[#8B8FA3]">Saved</span>}
+                            <h3 className="text-ui-900 font-semibold">Your Notes</h3>
+                            {savingNotes ? <span className="text-xs text-ui-500 flex items-center gap-1"><Loader2 className="w-3 h-3 animate-spin"/> Saving...</span> : <span className="text-xs text-ui-500">Saved</span>}
                         </div>
                         <textarea 
                             value={notes} 
                             onChange={handleNotesChange} 
                             placeholder="Take notes while watching..."
-                            className="flex-1 w-full bg-[#0c0d10] border border-[rgba(255,255,255,0.06)] rounded-xl p-4 text-[#F0F0F0] placeholder-[#4E5263] focus:outline-none focus:border-[rgba(244,132,95,0.3)] resize-none"
+                            className="flex-1 w-full bg-ui-50 border border-ui-200 rounded-xl p-4 text-ui-900 placeholder-ui-400 focus:outline-none focus:border-brand-300 focus:ring-2 focus:ring-brand-100 resize-none transition-all"
                         />
-                        <p className="text-[#4E5263] text-xs mt-3">Notes auto-save when you stop typing</p>
+                        <p className="text-ui-500 text-xs mt-3">Notes auto-save when you stop typing</p>
                     </div>
                 )}
 
                 {activeSidebarTab === 'bookmarks' && (
-                    <div className="flex-1 overflow-y-auto p-4 bg-[#161821]">
-                        <h3 className="text-[#F0F0F0] font-semibold mb-4">Bookmarks</h3>
+                    <div className="flex-1 overflow-y-auto p-4 bg-white">
+                        <h3 className="text-ui-900 font-semibold mb-4">Bookmarks</h3>
                         <div className="flex gap-2 mb-6">
                             <Input 
                                 value={newBookmarkLabel} 
                                 onChange={e => setNewBookmarkLabel(e.target.value)} 
                                 placeholder="Label (optional)" 
-                                className="flex-1 text-sm bg-[#0c0d10]"
+                                className="flex-1 text-sm bg-ui-50"
                                 onKeyDown={e => e.key === 'Enter' && handleAddBookmark()}
                             />
-                            <Button variant="secondary" onClick={handleAddBookmark} className="shrink-0 px-3 bg-[#0c0d10]">
-                                <Plus className="w-5 h-5 text-[#F0F0F0]" />
+                            <Button variant="secondary" onClick={handleAddBookmark} className="shrink-0 px-3 bg-ui-50 border-ui-200 hover:bg-ui-100 text-ui-600 hover:text-ui-900">
+                                <Plus className="w-5 h-5" />
                             </Button>
                         </div>
                         
                         {bookmarks.length === 0 ? (
-                            <p className="text-center text-[#4E5263] text-sm mt-8">No bookmarks yet. Press + to add one.</p>
+                            <p className="text-center text-ui-500 text-sm mt-8">No bookmarks yet. Press + to add one.</p>
                         ) : (
                             <div className="space-y-2">
                                 {bookmarks.map(bm => (
                                     <div 
                                         key={bm.id} 
-                                        className="w-full flex items-center p-1.5 rounded-lg bg-[#0c0d10] hover:bg-[#1c1e2a] border border-[rgba(255,255,255,0.02)] transition-colors group text-left"
+                                        className="w-full flex items-center p-1.5 rounded-lg bg-ui-50 hover:bg-ui-100 border border-transparent transition-colors group text-left"
                                     >
                                         <button 
                                             onClick={() => {
@@ -808,9 +808,9 @@ export default function Player() {
                                             className="flex-1 flex items-center justify-between min-w-0 px-2 cursor-pointer outline-none"
                                         >
                                             <div className="flex-1 min-w-0 pr-3 text-left">
-                                                <p className="text-[#F0F0F0] text-sm truncate inline-block w-full">{bm.label || 'Bookmark'}</p>
+                                                <p className="text-ui-900 text-sm truncate inline-block w-full">{bm.label || 'Bookmark'}</p>
                                             </div>
-                                            <span className="text-[#F4845F] text-xs font-mono bg-[rgba(244,132,95,0.1)] px-2 py-1 rounded shrink-0">
+                                            <span className="text-brand-600 font-medium text-xs bg-brand-50 px-2 py-1 rounded shrink-0">
                                                 {formatTime(bm.time)}
                                             </span>
                                         </button>

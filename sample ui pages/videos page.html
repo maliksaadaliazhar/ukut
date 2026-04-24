@@ -1,0 +1,780 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+    <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Plus Jakarta Sans', 'sans-serif'] }, colors: { slate: { 50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 800: '#1e293b', 900: '#0f172a', 950: '#020617' }, brand: { 50: '#fff7ed', 100: '#ffedd5', 200: '#fed7aa', 300: '#fdba74', 400: '#fb923c', 500: '#f97316', 600: '#ea580c', 700: '#c2410c' } }, animation: { 'float': 'float 6s ease-in-out infinite', 'pulse-glow': 'pulseGlow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite', 'slide-down': 'slideDown 0.3s ease-out forwards' }, keyframes: { float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-10px)' } }, pulseGlow: { '0%, 100%': { opacity: '0.4', transform: 'scale(1)' }, '50%': { opacity: '0.8', transform: 'scale(1.05)' } }, slideDown: { '0%': { transform: 'translateY(-100%)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } } } } } }</script>
+    <style>
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.glass-panel { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.5); }
+.bg-grid-pattern { background-image: linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px); background-size: 40px 40px; }
+</style>
+</head>
+<body>
+<div class="screens-wrapper">
+<div class="screen" data-screen-id="home" data-screen-label="Videos Library">
+<nav class="fixed top-0 left-0 right-0 z-50 px-4 py-3 transition-all duration-300 bg-white/80 backdrop-blur-md border-b border-slate-200/60" data-section-id="nav-0">
+    <div class="max-w-[1600px] mx-auto flex items-center justify-between">
+        <div class="flex items-center gap-8">
+            <a href="#" data-navigate="home" class="flex items-center gap-2 group">
+                <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white font-display font-bold text-lg leading-none shadow-md shadow-brand-500/20 group-hover:scale-105 transition-transform">U</div>
+                <span class="font-display font-bold text-xl tracking-tight text-slate-900">UKut</span>
+            </a>
+            <div class="hidden lg:flex items-center gap-1 bg-slate-100/80 p-1 rounded-lg border border-slate-200/50">
+                <a href="#" data-navigate="home" class="px-4 py-1.5 rounded-md bg-white text-sm font-semibold text-slate-900 shadow-sm border border-slate-200/50">Library</a>
+                <a href="#" class="px-4 py-1.5 rounded-md text-sm font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-200/50 transition-colors">Syllabi</a>
+                <a href="#" class="px-4 py-1.5 rounded-md text-sm font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-200/50 transition-colors">Community</a>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <button class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-200 transition-colors relative">
+                <i data-lucide="bell" class="w-5 h-5"></i>
+                <span class="absolute top-2 right-2 w-2 h-2 bg-brand-500 rounded-full border-2 border-slate-100"></span>
+            </button>
+            <div class="w-px h-6 bg-slate-200 hidden sm:block"></div>
+            <button class="flex items-center gap-2 hover:opacity-80 transition-opacity">
+                <img src="https://i.pravatar.cc/150?img=68" alt="User avatar" class="w-9 h-9 rounded-full border border-slate-200 object-cover">
+                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 hidden sm:block"></i>
+            </button>
+        </div>
+    </div>
+</nav>
+<header class="pt-28 pb-6 px-4 md:px-8 max-w-[1600px] mx-auto relative z-30" data-section-id="header-1">
+    <div class="flex flex-col gap-6">
+        <!-- Top Row: Search & Actions -->
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <h1 class="font-display text-2xl md:text-3xl font-bold text-slate-900 hidden lg:block">My Library</h1>
+            
+            <div class="flex-1 flex items-center gap-3 w-full md:max-w-2xl lg:ml-8">
+                <div class="relative flex-1 group">
+                    <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-brand-500 transition-colors"></i>
+                    <input type="text" placeholder="Search videos, notes, or tags..." class="w-full pl-11 pr-12 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all shadow-sm text-sm md:text-base">
+                    <div class="absolute right-3 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-1">
+                        <kbd class="px-2 py-1 bg-slate-100 border border-slate-200 rounded text-[10px] font-semibold text-slate-500 font-sans">⌘</kbd>
+                        <kbd class="px-2 py-1 bg-slate-100 border border-slate-200 rounded text-[10px] font-semibold text-slate-500 font-sans">K</kbd>
+                    </div>
+                </div>
+                <button class="hidden md:flex shrink-0 px-5 py-3 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl items-center gap-2 transition-all shadow-sm shadow-brand-500/20 hover:-translate-y-0.5">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Add Video
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom Row: Filters & View -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <!-- Filter Chips -->
+            <div class="flex items-center gap-2 overflow-x-auto hide-scrollbar w-full sm:w-auto pb-2 sm:pb-0">
+                <button class="shrink-0 px-4 py-2 rounded-full bg-slate-900 text-white text-sm font-medium shadow-sm">All Videos</button>
+                <button class="shrink-0 px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300 text-sm font-medium transition-colors">My Videos</button>
+                <button class="shrink-0 px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300 text-sm font-medium transition-colors flex items-center gap-1.5">
+                    <i data-lucide="list-video" class="w-4 h-4 text-slate-400"></i> Playlists
+                </button>
+                <button class="shrink-0 px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300 text-sm font-medium transition-colors flex items-center gap-1.5">
+                    <i data-lucide="users" class="w-4 h-4 text-slate-400"></i> Shared
+                </button>
+                <div class="w-px h-6 bg-slate-200 mx-1 hidden md:block"></div>
+                <button class="shrink-0 px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300 text-sm font-medium transition-colors hidden lg:block">In Progress</button>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex items-center gap-3 shrink-0 ml-auto sm:ml-0">
+                <button class="flex items-center gap-2 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                    <i data-lucide="check-square" class="w-4 h-4"></i> Select
+                </button>
+                <div class="w-px h-6 bg-slate-200"></div>
+                <button class="flex items-center gap-2 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                    Sort: Newest <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+                </button>
+                <div class="flex bg-slate-100 p-1 rounded-lg border border-slate-200">
+                    <button class="p-1.5 bg-white rounded shadow-sm text-slate-900"><i data-lucide="layout-grid" class="w-4 h-4"></i></button>
+                    <button class="p-1.5 text-slate-500 hover:text-slate-900 transition-colors"><i data-lucide="list" class="w-4 h-4"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</header><section class="px-4 md:px-8 max-w-[1600px] mx-auto mb-12" data-section-id="stats-home">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-gradient-to-br from-brand-500 to-brand-600 rounded-2xl p-6 text-white shadow-lg shadow-brand-500/20">
+            <div class="flex justify-between items-start mb-4">
+                <div class="p-2 bg-white/20 rounded-lg"><i data-lucide="flame" class="w-6 h-6"></i></div>
+                <span class="text-xs font-bold bg-white/20 px-2 py-1 rounded-full">Top 5%</span>
+            </div>
+            <h4 class="text-3xl font-display font-bold mb-1">12 Day Streak</h4>
+            <p class="text-brand-100 text-sm">You're on fire! Keep up the momentum.</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-slate-500 text-sm font-medium">Learning Hours</span>
+                <span class="text-emerald-500 text-xs font-bold flex items-center gap-1"><i data-lucide="trending-up" class="w-3 h-3"></i> +12%</span>
+            </div>
+            <div>
+                <h4 class="text-3xl font-display font-bold text-slate-900 mb-1">24.5 hrs</h4>
+                <div class="w-full h-2 bg-slate-100 rounded-full mt-2">
+                    <div class="h-full bg-slate-400 rounded-full w-[70%]"></div>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-slate-500 text-sm font-medium">Courses Completed</span>
+                <i data-lucide="award" class="w-5 h-5 text-brand-500"></i>
+            </div>
+            <h4 class="text-3xl font-display font-bold text-slate-900 mb-1">8</h4>
+            <p class="text-slate-400 text-sm">3 more than last month.</p>
+        </div>
+    </div>
+</section>
+<section class="fixed bottom-8 left-1/2 -translate-x-1/2 z-40 pointer-events-none" data-section-id="section-2">
+    <!-- This is a mockup of the batch action toolbar that appears when items are selected. 
+         It's set to pointer-events-none and opacity-50 to indicate it's a structural element ready to be activated by JS -->
+    <div class="glass-panel bg-slate-900/90 text-white px-6 py-3 rounded-2xl shadow-2xl shadow-brand-500/10 flex items-center gap-6 border-slate-700/50 opacity-0 transform translate-y-4 pointer-events-auto transition-all duration-300 hover:opacity-100 hover:translate-y-0">
+        <div class="flex items-center gap-3">
+            <div class="w-6 h-6 rounded-full bg-brand-500 flex items-center justify-center text-xs font-bold">2</div>
+            <span class="font-medium text-sm">Videos selected</span>
+        </div>
+        <div class="w-px h-6 bg-slate-700"></div>
+        <div class="flex items-center gap-2">
+            <button class="px-3 py-2 rounded-lg hover:bg-slate-800 text-sm font-medium flex items-center gap-2 transition-colors">
+                <i data-lucide="list-plus" class="w-4 h-4 text-slate-400"></i> Add to Playlist
+            </button>
+            <button class="px-3 py-2 rounded-lg hover:bg-slate-800 text-sm font-medium flex items-center gap-2 transition-colors">
+                <i data-lucide="share-2" class="w-4 h-4 text-slate-400"></i> Share
+            </button>
+            <button class="px-3 py-2 rounded-lg hover:bg-red-900/30 text-red-400 text-sm font-medium flex items-center gap-2 transition-colors">
+                <i data-lucide="trash-2" class="w-4 h-4"></i> Delete
+            </button>
+        </div>
+        <button class="ml-4 p-2 hover:bg-slate-800 rounded-full text-slate-400 hover:text-white transition-colors">
+            <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+    </div>
+</section>
+<main class="px-4 md:px-8 pb-24 max-w-[1600px] mx-auto min-h-[60vh] relative z-10" data-section-id="main-3">
+    <!-- Ambient Glow -->
+    <div class="fixed top-1/4 -right-64 w-[500px] h-[500px] bg-brand-500/5 rounded-full blur-[120px] pointer-events-none"></div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+
+        <!-- CARD 1: Standard / In Progress -->
+        <article class="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-xl hover:shadow-slate-200/50 hover:border-brand-200 transition-all duration-300 relative flex flex-col h-full">
+            <!-- Selection Checkbox -->
+            <div class="absolute top-3 left-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div class="w-6 h-6 bg-white/90 backdrop-blur border-2 border-slate-300 rounded-md shadow-sm hover:border-brand-500 cursor-pointer flex items-center justify-center transition-colors"></div>
+            </div>
+            
+            <!-- Thumbnail Area -->
+            <div class="relative aspect-video bg-slate-100 overflow-hidden cursor-pointer" data-navigate="player">
+                <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-4.0.3&amp;auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Coding environment on dark screen with syntax highlighting" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
+                
+                <!-- Badges -->
+                <div class="absolute top-3 right-3 flex gap-2 z-10">
+                    <span class="px-2 py-1 bg-black/70 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider rounded border border-white/10">My Video</span>
+                </div>
+                
+                <!-- Duration -->
+                <div class="absolute bottom-2 right-2 px-2 py-1 bg-black/80 backdrop-blur-sm text-white text-xs font-semibold rounded-md z-10">45:20</div>
+                
+                <!-- Progress Bar -->
+                <div class="absolute bottom-0 left-0 right-0 h-1 bg-slate-800/50 z-10">
+                    <div class="h-full bg-brand-500 w-[65%]"></div>
+                </div>
+
+                <!-- Hover Action Overlay -->
+                <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-3 backdrop-blur-[2px] z-10">
+                    <button class="w-12 h-12 rounded-full bg-brand-500 text-white flex items-center justify-center hover:scale-110 shadow-lg shadow-brand-500/30 transition-transform duration-200" data-navigate="player">
+                        <i data-lucide="play" class="w-5 h-5 ml-1"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="p-4 flex flex-col flex-1">
+                <h3 class="font-display font-bold text-slate-900 text-base leading-tight mb-1 line-clamp-2 group-hover:text-brand-600 transition-colors cursor-pointer" data-navigate="player">Advanced React Patterns: Hooks Deep Dive</h3>
+                <p class="text-sm text-slate-500 line-clamp-1 mb-4">Learn how to build reusable, complex custom hooks for enterprise applications.</p>
+                
+                <div class="mt-auto flex items-center justify-between pt-3 border-t border-slate-100">
+                    <div class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                        <i data-lucide="clock" class="w-3 h-3"></i> 2 days ago
+                    </div>
+                    <!-- Quick Actions -->
+                    <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button class="p-1.5 text-slate-400 hover:text-brand-500 hover:bg-brand-50 rounded-md transition-colors tooltip-trigger" title="Add to Playlist"><i data-lucide="list-plus" class="w-4 h-4"></i></button>
+                        <button class="p-1.5 text-slate-400 hover:text-blue-500 hover:bg-blue-50 rounded-md transition-colors" title="Share"><i data-lucide="share-2" class="w-4 h-4"></i></button>
+                        <button class="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <!-- CARD 2: From Playlist / Completed -->
+        <article class="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-xl hover:shadow-slate-200/50 hover:border-brand-200 transition-all duration-300 relative flex flex-col h-full">
+            <div class="absolute top-3 left-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div class="w-6 h-6 bg-white/90 backdrop-blur border-2 border-slate-300 rounded-md shadow-sm hover:border-brand-500 cursor-pointer flex items-center justify-center transition-colors"></div>
+            </div>
+            
+            <div class="relative aspect-video bg-slate-100 overflow-hidden cursor-pointer" data-navigate="player">
+                <img src="https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?ixlib=rb-4.0.3&amp;auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Abstract 3D geometric shapes in clean studio lighting" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
+                
+                <div class="absolute top-3 right-3 flex gap-2 z-10">
+                    <span class="px-2 py-1 bg-indigo-500/90 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider rounded border border-white/20 flex items-center gap-1">
+                        <i data-lucide="list-video" class="w-3 h-3"></i> UI/UX Basics
+                    </span>
+                </div>
+                
+                <div class="absolute bottom-2 right-2 px-2 py-1 bg-black/80 backdrop-blur-sm text-white text-xs font-semibold rounded-md z-10">18:05</div>
+                
+                <!-- Completed State Overlay -->
+                <div class="absolute top-2 left-2 px-2 py-1 bg-green-500/90 backdrop-blur-sm text-white text-[10px] font-bold uppercase tracking-wider rounded border border-white/20 flex items-center gap-1 z-10 opacity-100 group-hover:opacity-0 transition-opacity">
+                    <i data-lucide="check-circle-2" class="w-3 h-3"></i> Watched
+                </div>
+
+                <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-3 backdrop-blur-[2px] z-10">
+                    <button class="w-12 h-12 rounded-full bg-white text-slate-900 flex items-center justify-center hover:scale-110 shadow-lg transition-transform duration-200" data-navigate="player">
+                        <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-4 flex flex-col flex-1 opacity-80 group-hover:opacity-100 transition-opacity">
+                <h3 class="font-display font-bold text-slate-900 text-base leading-tight mb-1 line-clamp-2 group-hover:text-brand-600 transition-colors cursor-pointer" data-navigate="player">Color Theory for Digital Designers</h3>
+                <p class="text-sm text-slate-500 line-clamp-1 mb-4">Understanding contrast, accessibility, and emotional impact of color palettes.</p>
+                
+                <div class="mt-auto flex items-center justify-between pt-3 border-t border-slate-100">
+                    <div class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                        <i data-lucide="clock" class="w-3 h-3"></i> 1 week ago
+                    </div>
+                    <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button class="p-1.5 text-slate-400 hover:text-brand-500 hover:bg-brand-50 rounded-md transition-colors"><i data-lucide="list-plus" class="w-4 h-4"></i></button>
+                        <button class="p-1.5 text-slate-400 hover:text-blue-500 hover:bg-blue-50 rounded-md transition-colors"><i data-lucide="share-2" class="w-4 h-4"></i></button>
+                        <button class="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <!-- CARD 3: Shared / Not Started -->
+        <article class="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-xl hover:shadow-slate-200/50 hover:border-brand-200 transition-all duration-300 relative flex flex-col h-full">
+            <div class="absolute top-3 left-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div class="w-6 h-6 bg-white/90 backdrop-blur border-2 border-slate-300 rounded-md shadow-sm hover:border-brand-500 cursor-pointer flex items-center justify-center transition-colors"></div>
+            </div>
+            
+            <div class="relative aspect-video bg-slate-100 overflow-hidden cursor-pointer" data-navigate="player">
+                <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?ixlib=rb-4.0.3&amp;auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Matrix style falling green code on black background" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
+                
+                <div class="absolute top-3 right-3 flex gap-2 z-10">
+                    <span class="px-2 py-1 bg-emerald-500/90 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider rounded border border-white/20 flex items-center gap-1">
+                        <i data-lucide="users" class="w-3 h-3"></i> Shared
+                    </span>
+                </div>
+                
+                <div class="absolute bottom-2 right-2 px-2 py-1 bg-black/80 backdrop-blur-sm text-white text-xs font-semibold rounded-md z-10">1:12:30</div>
+
+                <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-3 backdrop-blur-[2px] z-10">
+                    <button class="w-12 h-12 rounded-full bg-brand-500 text-white flex items-center justify-center hover:scale-110 shadow-lg shadow-brand-500/30 transition-transform duration-200" data-navigate="player">
+                        <i data-lucide="play" class="w-5 h-5 ml-1"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-4 flex flex-col flex-1">
+                <h3 class="font-display font-bold text-slate-900 text-base leading-tight mb-1 line-clamp-2 group-hover:text-brand-600 transition-colors cursor-pointer" data-navigate="player">CS50: Introduction to Computer Science - Lecture 1</h3>
+                <p class="text-sm text-slate-500 line-clamp-1 mb-4">Harvard University's introduction to the intellectual enterprises of computer science.</p>
+                
+                <div class="mt-auto flex items-center justify-between pt-3 border-t border-slate-100">
+                    <div class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                        <img src="https://i.pravatar.cc/150?img=11" class="w-4 h-4 rounded-full"> via Sarah
+                    </div>
+                    <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button class="p-1.5 text-slate-400 hover:text-brand-500 hover:bg-brand-50 rounded-md transition-colors"><i data-lucide="list-plus" class="w-4 h-4"></i></button>
+                        <button class="p-1.5 text-slate-400 hover:text-blue-500 hover:bg-blue-50 rounded-md transition-colors"><i data-lucide="share-2" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <!-- CARD 4: Mocking an Empty/Add New state in grid -->
+        <article class="group bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300 overflow-hidden hover:border-brand-400 hover:bg-brand-50/50 transition-all duration-300 relative flex flex-col h-full cursor-pointer justify-center items-center p-8 min-h-[300px]">
+            <div class="w-16 h-16 rounded-full bg-white border border-slate-200 flex items-center justify-center mb-4 group-hover:scale-110 group-hover:border-brand-300 group-hover:text-brand-500 transition-all shadow-sm">
+                <i data-lucide="plus" class="w-8 h-8 text-slate-400 group-hover:text-brand-500 transition-colors"></i>
+            </div>
+            <h3 class="font-display font-bold text-slate-700 mb-1 group-hover:text-brand-700 transition-colors text-center">Add New Video</h3>
+            <p class="text-sm text-slate-500 text-center max-w-[200px]">Paste a YouTube URL to add it to your library</p>
+        </article>
+
+    </div>
+</main><footer class="bg-slate-900 text-slate-400 py-12 px-4 border-t border-slate-800" data-section-id="footer-home">
+    <div class="max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
+        <div class="col-span-1 md:col-span-1">
+            <a href="#" class="flex items-center gap-2 mb-6 group">
+                <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white font-display font-bold text-lg leading-none shadow-md shadow-brand-500/20">U</div>
+                <span class="font-display font-bold text-xl tracking-tight text-white">UKut</span>
+            </a>
+            <p class="text-sm leading-relaxed mb-6">Empowering learners to organize, annotate, and master video content from across the web. Join the community of lifelong learners.</p>
+            <div class="flex items-center gap-4">
+                <a href="#" class="hover:text-brand-500 transition-colors"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                <a href="#" class="hover:text-brand-500 transition-colors"><i data-lucide="github" class="w-5 h-5"></i></a>
+                <a href="#" class="hover:text-brand-500 transition-colors"><i data-lucide="youtube" class="w-5 h-5"></i></a>
+            </div>
+        </div>
+        <div>
+            <h4 class="text-white font-bold mb-6">Product</h4>
+            <ul class="space-y-4 text-sm">
+                <li><a href="#" class="hover:text-white transition-colors">Video Library</a></li>
+                <li><a href="#" class="hover:text-white transition-colors">Smart Annotations</a></li>
+                <li><a href="#" class="hover:text-white transition-colors">Browser Extension</a></li>
+                <li><a href="#" class="hover:text-white transition-colors">Pricing</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4 class="text-white font-bold mb-6">Resources</h4>
+            <ul class="space-y-4 text-sm">
+                <li><a href="#" class="hover:text-white transition-colors">Help Center</a></li>
+                <li><a href="#" class="hover:text-white transition-colors">Blog</a></li>
+                <li><a href="#" class="hover:text-white transition-colors">Syllabus Templates</a></li>
+                <li><a href="#" class="hover:text-white transition-colors">Community</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4 class="text-white font-bold mb-6">Legal</h4>
+            <ul class="space-y-4 text-sm">
+                <li><a href="#" class="hover:text-white transition-colors">Privacy Policy</a></li>
+                <li><a href="#" class="hover:text-white transition-colors">Terms of Service</a></li>
+                <li><a href="#" class="hover:text-white transition-colors">Cookie Policy</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="max-w-[1600px] mx-auto mt-12 pt-8 border-t border-slate-800 text-sm flex flex-col md:flex-row justify-between items-center gap-4">
+        <p>© 2024 UKut Learning Inc. All rights reserved.</p>
+        <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>System Status: Operational</span>
+        </div>
+    </div>
+</footer>
+</div>
+
+<div class="screen" data-screen-id="player" data-screen-label="Learning Interface">
+<nav class="fixed top-0 left-0 right-0 z-50 px-4 py-3 transition-all duration-300 bg-white border-b border-slate-200" data-section-id="nav-0-2">
+    <div class="max-w-[1600px] mx-auto flex items-center justify-between">
+        <div class="flex items-center gap-8">
+            <a href="#" data-navigate="home" class="flex items-center gap-2 group">
+                <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white font-display font-bold text-lg leading-none shadow-md shadow-brand-500/20 group-hover:scale-105 transition-transform">U</div>
+                <span class="font-display font-bold text-xl tracking-tight text-slate-900 hidden sm:block">UKut</span>
+            </a>
+            
+            <!-- Breadcrumb Navigation -->
+            <div class="flex items-center gap-2 text-sm font-medium">
+                <a href="#" data-navigate="home" class="text-slate-500 hover:text-slate-900 transition-colors hidden md:block">Library</a>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 hidden md:block"></i>
+                <a href="#" class="text-slate-500 hover:text-slate-900 transition-colors hidden md:block">Advanced React</a>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 hidden md:block"></i>
+                <span class="text-slate-900 bg-slate-100 px-2 py-1 rounded-md border border-slate-200 truncate max-w-[150px] sm:max-w-xs">Hooks Deep Dive</span>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-3">
+            <button class="hidden sm:flex items-center gap-2 px-3 py-1.5 border border-slate-200 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                <i data-lucide="share" class="w-4 h-4"></i> Share
+            </button>
+            <div class="w-px h-6 bg-slate-200 hidden sm:block"></div>
+            <button class="flex items-center gap-2 hover:opacity-80 transition-opacity">
+                <img src="https://i.pravatar.cc/150?img=68" alt="User avatar" class="w-9 h-9 rounded-full border border-slate-200 object-cover">
+            </button>
+        </div>
+    </div>
+</nav>
+<section class="pt-20 pb-0 min-h-screen bg-slate-50 flex flex-col" data-section-id="section-1">
+    <div class="flex-1 max-w-[1600px] w-full mx-auto px-4 md:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- LEFT COLUMN: VIDEO & METADATA -->
+        <div class="lg:col-span-8 xl:col-span-9 flex flex-col gap-6">
+            
+            <!-- Video Player Component -->
+            <div class="bg-slate-950 rounded-2xl overflow-hidden shadow-2xl shadow-slate-200/50 group flex flex-col border border-slate-800 relative aspect-video">
+                <!-- Simulated Video Area -->
+                <div class="flex-1 relative bg-black flex items-center justify-center overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-4.0.3&amp;auto=format&amp;fit=crop&amp;w=1600&amp;q=80" alt="Code screen" class="w-full h-full object-cover opacity-60">
+                    
+                    <!-- Center Play Button (hidden when playing, mocked here) -->
+                    <button class="absolute w-16 h-16 bg-brand-500/90 backdrop-blur-md rounded-full flex items-center justify-center text-white transform group-hover:scale-110 transition-transform shadow-[0_0_30px_rgba(249,115,22,0.5)] border border-white/20 z-20">
+                        <i data-lucide="play" class="w-6 h-6 ml-1 fill-current"></i>
+                    </button>
+                </div>
+
+                <!-- Custom Player Controls (Bottom Overlay) -->
+                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent pt-12 pb-4 px-6 z-30 transition-opacity">
+                    
+                    <!-- Timeline -->
+                    <div class="relative h-1.5 w-full bg-white/20 rounded-full mb-4 cursor-pointer group/timeline hover:h-2 transition-all">
+                        <!-- Buffered -->
+                        <div class="absolute top-0 left-0 h-full bg-white/30 rounded-full w-[80%]"></div>
+                        <!-- Progress -->
+                        <div class="absolute top-0 left-0 h-full bg-brand-500 rounded-full w-[45%] shadow-[0_0_10px_rgba(249,115,22,0.8)]"></div>
+                        <!-- Playhead -->
+                        <div class="absolute top-1/2 left-[45%] -translate-y-1/2 -translate-x-1/2 w-3 h-3 bg-white rounded-full opacity-0 group-hover/timeline:opacity-100 transition-opacity shadow-sm"></div>
+                        
+                        <!-- Bookmark Markers -->
+                        <div class="absolute top-1/2 left-[15%] -translate-y-1/2 w-1.5 h-3 bg-brand-400 rounded-full cursor-help hover:scale-150 transition-transform" title="Bookmark: Intro to useState"></div>
+                        <div class="absolute top-1/2 left-[35%] -translate-y-1/2 w-1.5 h-3 bg-brand-400 rounded-full cursor-help hover:scale-150 transition-transform" title="Bookmark: Side effects explained"></div>
+                    </div>
+
+                    <!-- Controls Row -->
+                    <div class="flex items-center justify-between text-white">
+                        <div class="flex items-center gap-4 md:gap-6">
+                            <button class="hover:text-brand-400 transition-colors"><i data-lucide="pause" class="w-5 h-5 fill-current"></i></button>
+                            <div class="flex items-center gap-2 group/volume">
+                                <button class="hover:text-brand-400 transition-colors"><i data-lucide="volume-2" class="w-5 h-5"></i></button>
+                                <div class="w-0 overflow-hidden group-hover/volume:w-16 transition-all duration-300 h-1 bg-white/30 rounded-full">
+                                    <div class="w-2/3 h-full bg-white rounded-full"></div>
+                                </div>
+                            </div>
+                            <div class="text-sm font-medium font-sans tracking-wide">12:04 <span class="text-white/50 mx-1">/</span> 45:20</div>
+                        </div>
+                        
+                        <div class="flex items-center gap-4 md:gap-6">
+                            <!-- Custom Speed Control -->
+                            <button class="text-sm font-bold bg-white/10 hover:bg-white/20 px-2 py-0.5 rounded border border-white/10 transition-colors">1x</button>
+                            
+                            <!-- Add Bookmark Action -->
+                            <button class="flex items-center gap-1.5 text-sm font-medium bg-brand-500/80 hover:bg-brand-500 px-3 py-1.5 rounded-lg transition-colors border border-brand-400/50 tooltip-trigger" title="Add Bookmark at 12:04">
+                                <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
+                                <span class="hidden sm:block">Bookmark</span>
+                            </button>
+                            
+                            <button class="hover:text-brand-400 transition-colors"><i data-lucide="settings" class="w-5 h-5"></i></button>
+                            <button class="hover:text-brand-400 transition-colors"><i data-lucide="maximize" class="w-5 h-5"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Video Metadata & Context -->
+            <div class="bg-white rounded-2xl p-6 md:p-8 border border-slate-200 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-4">
+                    <div>
+                        <h1 class="font-display text-2xl md:text-3xl font-bold text-slate-900 mb-2">Advanced React Patterns: Hooks Deep Dive</h1>
+                        <div class="flex flex-wrap items-center gap-3 text-sm text-slate-500 font-medium">
+                            <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-4 h-4"></i> Added Oct 12, 2023</span>
+                            <span class="w-1 h-1 rounded-full bg-slate-300"></span>
+                            <span class="flex items-center gap-1"><i data-lucide="youtube" class="w-4 h-4 text-red-500"></i> Source: React Mastery</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Completion Toggle -->
+                    <button class="shrink-0 flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-green-50 text-slate-600 hover:text-green-700 hover:border-green-200 border border-slate-200 rounded-xl font-medium transition-colors group">
+                        <div class="w-5 h-5 rounded-full border-2 border-slate-400 group-hover:border-green-500 flex items-center justify-center transition-colors">
+                            <i data-lucide="check" class="w-3 h-3 text-green-500 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                        </div>
+                        Mark Complete
+                    </button>
+                </div>
+                
+                <div class="prose prose-slate prose-sm max-w-none text-slate-600 border-t border-slate-100 pt-4">
+                    <p>In this module, we break down the mechanics of React's built-in hooks and explore how to compose them into powerful, reusable custom hooks. We will cover closure traps, dependency array optimization, and the differences between useMemo and useCallback in high-performance scenarios.</p>
+                </div>
+            </div>
+
+            <!-- Navigation Controls Below Video -->
+            <div class="flex items-center justify-between pt-4">
+                <button class="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-900 transition-colors">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Previous: Intro to Fiber
+                </button>
+                <button class="flex items-center gap-2 px-5 py-2.5 bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200 rounded-xl text-sm font-semibold transition-all">
+                    Next: State Machines <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN: UNIFIED SIDEBAR (Playlist, Notes, Bookmarks) -->
+        <div class="lg:col-span-4 xl:col-span-3 flex flex-col h-[600px] lg:h-[calc(100vh-120px)] lg:sticky top-24">
+            
+            <div class="flex-1 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+                
+                <!-- Segmented Control / Tabs -->
+                <div class="p-2 bg-slate-50/80 border-b border-slate-100 backdrop-blur-sm">
+                    <div class="flex p-1 bg-slate-200/50 rounded-lg">
+                        <button class="flex-1 py-1.5 px-3 bg-white rounded-md shadow-sm border border-slate-200/50 text-sm font-bold text-slate-900 flex items-center justify-center gap-1.5 transition-all">
+                            <i data-lucide="list-video" class="w-4 h-4"></i> Syllabus
+                        </button>
+                        <button class="flex-1 py-1.5 px-3 text-slate-500 hover:text-slate-900 rounded-md text-sm font-medium flex items-center justify-center gap-1.5 transition-all hover:bg-slate-100">
+                            <i data-lucide="edit-3" class="w-4 h-4"></i> Notes
+                        </button>
+                        <button class="flex-1 py-1.5 px-3 text-slate-500 hover:text-slate-900 rounded-md text-sm font-medium flex items-center justify-center gap-1.5 transition-all hover:bg-slate-100">
+                            <i data-lucide="bookmark" class="w-4 h-4"></i> Marks
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB CONTENT: SYLLABUS / PLAYLIST -->
+                <div class="flex-1 overflow-y-auto hide-scrollbar p-3 flex flex-col gap-2 relative bg-slate-50/30">
+                    <!-- SVG Connecting Line -->
+                    <div class="absolute left-7 top-6 bottom-6 w-0.5 bg-slate-100 z-0"></div>
+
+                    <!-- Item: Completed Reading -->
+                    <div class="relative z-10 flex gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors group cursor-pointer border border-transparent">
+                        <div class="w-8 h-8 rounded-full bg-green-100 border-2 border-white flex items-center justify-center shrink-0 shadow-sm z-10">
+                            <i data-lucide="check" class="w-4 h-4 text-green-600"></i>
+                        </div>
+                        <div class="flex-1 pt-1.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <h4 class="text-sm font-medium text-slate-500 line-through">Pre-reading: React Docs</h4>
+                            </div>
+                            <div class="flex items-center gap-1 text-[10px] font-medium text-slate-400 mt-1">
+                                <i data-lucide="file-text" class="w-3 h-3"></i> PDF • 15m
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Item: Completed Video -->
+                    <div class="relative z-10 flex gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors group cursor-pointer border border-transparent">
+                        <div class="w-8 h-8 rounded-full bg-green-100 border-2 border-white flex items-center justify-center shrink-0 shadow-sm z-10">
+                            <i data-lucide="check" class="w-4 h-4 text-green-600"></i>
+                        </div>
+                        <div class="flex-1 pt-1.5">
+                            <h4 class="text-sm font-medium text-slate-500 line-through">Intro to React Fiber</h4>
+                            <div class="flex items-center gap-1 text-[10px] font-medium text-slate-400 mt-1">
+                                <i data-lucide="youtube" class="w-3 h-3"></i> Video • 22:15
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Item: CURRENT (Active) -->
+                    <div class="relative z-10 flex gap-3 p-3 rounded-xl bg-white border border-brand-200 shadow-[0_4px_20px_-4px_rgba(249,115,22,0.1)] transition-colors cursor-pointer ring-1 ring-brand-500/10">
+                        <div class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-brand-500 rounded-r-full"></div>
+                        <div class="w-8 h-8 rounded-full bg-brand-100 border-2 border-brand-50 flex items-center justify-center shrink-0 shadow-sm z-10 relative">
+                            <i data-lucide="play" class="w-3.5 h-3.5 text-brand-600 ml-0.5 fill-current"></i>
+                            <!-- Animated ping for active state -->
+                            <div class="absolute inset-0 rounded-full border border-brand-500 animate-[ping_2s_cubic-bezier(0,0,0.2,1)_infinite] opacity-30"></div>
+                        </div>
+                        <div class="flex-1 pt-1.5">
+                            <h4 class="text-sm font-bold text-slate-900">Hooks Deep Dive</h4>
+                            <!-- Active progress mini-bar -->
+                            <div class="flex items-center gap-2 mt-2">
+                                <div class="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-brand-500 w-[45%] rounded-full"></div>
+                                </div>
+                                <span class="text-[10px] font-bold text-brand-600">45%</span>
+                            </div>
+                            <div class="flex items-center gap-1 text-[10px] font-semibold text-brand-500 mt-1">
+                                <i data-lucide="youtube" class="w-3 h-3"></i> Playing • 45:20
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Item: Locked / Upcoming -->
+                    <div class="relative z-10 flex gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors group cursor-pointer border border-transparent opacity-60">
+                        <div class="w-8 h-8 rounded-full bg-slate-100 border-2 border-white flex items-center justify-center shrink-0 z-10">
+                            <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-400"></i>
+                        </div>
+                        <div class="flex-1 pt-1.5">
+                            <h4 class="text-sm font-medium text-slate-700 group-hover:text-slate-900 transition-colors">State Machines in UI</h4>
+                            <div class="flex items-center gap-1 text-[10px] font-medium text-slate-400 mt-1">
+                                <i data-lucide="youtube" class="w-3 h-3"></i> Video • 38:10
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Item: Locked Reading -->
+                    <div class="relative z-10 flex gap-3 p-3 rounded-xl hover:bg-slate-50 transition-colors group cursor-pointer border border-transparent opacity-60">
+                        <div class="w-8 h-8 rounded-full bg-slate-100 border-2 border-white flex items-center justify-center shrink-0 z-10">
+                            <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-400"></i>
+                        </div>
+                        <div class="flex-1 pt-1.5">
+                            <h4 class="text-sm font-medium text-slate-700 group-hover:text-slate-900 transition-colors">Assignment: Refactor Component</h4>
+                            <div class="flex items-center gap-1 text-[10px] font-medium text-slate-400 mt-1">
+                                <i data-lucide="edit" class="w-3 h-3"></i> Exercise • 30m
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Note Input (Always available at bottom of sidebar) -->
+                <div class="p-3 border-t border-slate-200 bg-white">
+                    <div class="relative group">
+                        <textarea placeholder="Jot down a quick note @ 12:04..." rows="2" class="w-full text-sm resize-none bg-slate-50 border border-slate-200 rounded-xl p-3 pr-10 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all placeholder:text-slate-400"></textarea>
+                        <button class="absolute bottom-3 right-3 text-brand-600 hover:bg-brand-50 p-1.5 rounded-md transition-colors">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between px-1 mt-2">
+                        <div class="flex gap-1">
+                            <button class="p-1 text-slate-400 hover:text-slate-700 rounded transition-colors"><i data-lucide="bold" class="w-3.5 h-3.5"></i></button>
+                            <button class="p-1 text-slate-400 hover:text-slate-700 rounded transition-colors"><i data-lucide="italic" class="w-3.5 h-3.5"></i></button>
+                            <button class="p-1 text-slate-400 hover:text-slate-700 rounded transition-colors"><i data-lucide="list" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                        <span class="text-[10px] font-medium text-slate-400 flex items-center gap-1"><i data-lucide="cloud-snow" class="w-3 h-3"></i> Auto-saving</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section><section class="bg-white border-t border-slate-200 py-12 px-4 md:px-8" data-section-id="discussion-player">
+    <div class="max-w-[1600px] mx-auto">
+        <div class="flex items-center justify-between mb-8">
+            <h2 class="font-display text-2xl font-bold text-slate-900">Community Discussion</h2>
+            <button class="px-4 py-2 bg-slate-900 text-white rounded-xl text-sm font-semibold hover:bg-slate-800 transition-colors">Join the conversation</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="p-6 bg-slate-50 rounded-2xl border border-slate-100">
+                <div class="flex items-center gap-3 mb-4">
+                    <img src="https://i.pravatar.cc/150?img=32" class="w-10 h-10 rounded-full border border-white shadow-sm">
+                    <div>
+                        <h5 class="text-sm font-bold text-slate-900">Alex Rivers</h5>
+                        <p class="text-[10px] text-slate-500">Senior Dev • 2 hours ago</p>
+                    </div>
+                </div>
+                <p class="text-sm text-slate-600 mb-4 line-clamp-3">The explanation of the dependency array in useEffect was finally clear. Quick question: does this apply to useLayoutEffect in the same way?</p>
+                <div class="flex items-center gap-4 text-xs font-bold text-slate-400">
+                    <button class="hover:text-brand-500 flex items-center gap-1"><i data-lucide="thumbs-up" class="w-4 h-4"></i> 12</button>
+                    <button class="hover:text-brand-500 flex items-center gap-1"><i data-lucide="message-circle" class="w-4 h-4"></i> 3 replies</button>
+                </div>
+            </div>
+            <div class="p-6 bg-slate-50 rounded-2xl border border-slate-100">
+                <div class="flex items-center gap-3 mb-4">
+                    <img src="https://i.pravatar.cc/150?img=44" class="w-10 h-10 rounded-full border border-white shadow-sm">
+                    <div>
+                        <h5 class="text-sm font-bold text-slate-900">Sarah Chen</h5>
+                        <p class="text-[10px] text-slate-500">UI Engineer • 5 hours ago</p>
+                    </div>
+                </div>
+                <p class="text-sm text-slate-600 mb-4 line-clamp-3">I've been using the pattern at 12:04 in my production apps, and it significantly reduced re-renders. Great tip!</p>
+                <div class="flex items-center gap-4 text-xs font-bold text-slate-400">
+                    <button class="hover:text-brand-500 flex items-center gap-1"><i data-lucide="thumbs-up" class="w-4 h-4"></i> 28</button>
+                    <button class="hover:text-brand-500 flex items-center gap-1"><i data-lucide="message-circle" class="w-4 h-4"></i> 1 reply</button>
+                </div>
+            </div>
+            <div class="p-6 bg-slate-50 rounded-2xl border border-slate-100">
+                <div class="flex items-center gap-3 mb-4">
+                    <img src="https://i.pravatar.cc/150?img=12" class="w-10 h-10 rounded-full border border-white shadow-sm">
+                    <div>
+                        <h5 class="text-sm font-bold text-slate-900">Marcus Wright</h5>
+                        <p class="text-[10px] text-slate-500">Student • 1 day ago</p>
+                    </div>
+                </div>
+                <p class="text-sm text-slate-600 mb-4 line-clamp-3">Is there a specific reason why we use the functional update pattern here instead of just passing the value?</p>
+                <div class="flex items-center gap-4 text-xs font-bold text-slate-400">
+                    <button class="hover:text-brand-500 flex items-center gap-1"><i data-lucide="thumbs-up" class="w-4 h-4"></i> 8</button>
+                    <button class="hover:text-brand-500 flex items-center gap-1"><i data-lucide="message-circle" class="w-4 h-4"></i> 5 replies</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section><section class="bg-slate-50 py-16 px-4 md:px-8" data-section-id="related-player">
+    <div class="max-w-[1600px] mx-auto">
+        <h2 class="font-display text-2xl font-bold text-slate-900 mb-8">Related Modules</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="bg-white rounded-xl overflow-hidden border border-slate-200 hover:shadow-lg transition-all group cursor-pointer">
+                <div class="aspect-video bg-slate-200 relative">
+                    <img src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=400&amp;q=80" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+                        <i data-lucide="play" class="w-8 h-8 text-white opacity-0 group-hover:opacity-100 transform scale-75 group-hover:scale-100 transition-all"></i>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h4 class="text-sm font-bold text-slate-900 line-clamp-2">React Server Components: A Practical Guide</h4>
+                    <p class="text-xs text-slate-500 mt-2">1h 15m • Intermediate</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl overflow-hidden border border-slate-200 hover:shadow-lg transition-all group cursor-pointer">
+                <div class="aspect-video bg-slate-200 relative">
+                    <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=400&amp;q=80" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+                        <i data-lucide="play" class="w-8 h-8 text-white opacity-0 group-hover:opacity-100 transform scale-75 group-hover:scale-100 transition-all"></i>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h4 class="text-sm font-bold text-slate-900 line-clamp-2">Testing React with Vitest and RTL</h4>
+                    <p class="text-xs text-slate-500 mt-2">45m • All Levels</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl overflow-hidden border border-slate-200 hover:shadow-lg transition-all group cursor-pointer">
+                <div class="aspect-video bg-slate-200 relative">
+                    <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=400&amp;q=80" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+                        <i data-lucide="play" class="w-8 h-8 text-white opacity-0 group-hover:opacity-100 transform scale-75 group-hover:scale-100 transition-all"></i>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h4 class="text-sm font-bold text-slate-900 line-clamp-2">Understanding the Virtual DOM</h4>
+                    <p class="text-xs text-slate-500 mt-2">25m • Beginner</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl overflow-hidden border border-slate-200 hover:shadow-lg transition-all group cursor-pointer">
+                <div class="aspect-video bg-slate-200 relative">
+                    <img src="https://images.unsplash.com/photo-1587620962725-abab7fe55159?w=400&amp;q=80" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+                        <i data-lucide="play" class="w-8 h-8 text-white opacity-0 group-hover:opacity-100 transform scale-75 group-hover:scale-100 transition-all"></i>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h4 class="text-sm font-bold text-slate-900 line-clamp-2">Micro-frontends with Module Federation</h4>
+                    <p class="text-xs text-slate-500 mt-2">55m • Advanced</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section><footer class="bg-slate-900 text-slate-400 py-12 px-4 border-t border-slate-800" data-section-id="footer-player">
+    <div class="max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
+        <div class="col-span-1 md:col-span-1">
+            <a href="#" class="flex items-center gap-2 mb-6 group">
+                <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white font-display font-bold text-lg leading-none shadow-md shadow-brand-500/20">U</div>
+                <span class="font-display font-bold text-xl tracking-tight text-white">UKut</span>
+            </a>
+            <p class="text-sm leading-relaxed mb-6">Empowering learners to organize, annotate, and master video content from across the web. Join the community of lifelong learners.</p>
+            <div class="flex items-center gap-4">
+                <a href="#" class="hover:text-brand-500 transition-colors"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                <a href="#" class="hover:text-brand-500 transition-colors"><i data-lucide="github" class="w-5 h-5"></i></a>
+                <a href="#" class="hover:text-brand-500 transition-colors"><i data-lucide="youtube" class="w-5 h-5"></i></a>
+            </div>
+        </div>
+        <div>
+            <h4 class="text-white font-bold mb-6">Product</h4>
+            <ul class="space-y-4 text-sm">
+                <li><a href="#" class="hover:text-white transition-colors">Video Library</a></li>
+                <li><a href="#" class="hover:text-white transition-colors">Smart Annotations</a></li>
+                <li><a href="#" class="hover:text-white transition-colors">Browser Extension</a></li>
+                <li><a href="#" class="hover:text-white transition-colors">Pricing</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4 class="text-white font-bold mb-6">Resources</h4>
+            <ul class="space-y-4 text-sm">
+                <li><a href="#" class="hover:text-white transition-colors">Help Center</a></li>
+                <li><a href="#" class="hover:text-white transition-colors">Blog</a></li>
+                <li><a href="#" class="hover:text-white transition-colors">Syllabus Templates</a></li>
+                <li><a href="#" class="hover:text-white transition-colors">Community</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4 class="text-white font-bold mb-6">Legal</h4>
+            <ul class="space-y-4 text-sm">
+                <li><a href="#" class="hover:text-white transition-colors">Privacy Policy</a></li>
+                <li><a href="#" class="hover:text-white transition-colors">Terms of Service</a></li>
+                <li><a href="#" class="hover:text-white transition-colors">Cookie Policy</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="max-w-[1600px] mx-auto mt-12 pt-8 border-t border-slate-800 text-sm flex flex-col md:flex-row justify-between items-center gap-4">
+        <p>© 2024 UKut Learning Inc. All rights reserved.</p>
+        <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>System Status: Operational</span>
+        </div>
+    </div>
+</footer>
+</div>
+</div>
+<script>lucide.createIcons();</script>
+
+</body></html>

@@ -71,7 +71,36 @@ serve(async (req) => {
         title: item.snippet.title,
         description: item.snippet.description,
         thumbnail: item.snippet.thumbnails?.high?.url || item.snippet.thumbnails?.default?.url,
+        duration_seconds: 0
       }));
+
+    if (videos.length > 0) {
+      const videoIds = videos.map((v: any) => v.videoId).join(',');
+      const durationUrl = `https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=${videoIds}&key=${YOUTUBE_API_KEY}`;
+      const durationRes = await fetch(durationUrl);
+      if (durationRes.ok) {
+        const durationResult = await durationRes.json();
+        const durationMap = new Map();
+        (durationResult.items || []).forEach((item: any) => {
+          let duration_seconds = 0;
+          if (item.contentDetails?.duration) {
+            const match = item.contentDetails.duration.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+            if (match) {
+              const hours = parseInt(match[1] || '0', 10);
+              const mins = parseInt(match[2] || '0', 10);
+              const secs = parseInt(match[3] || '0', 10);
+              duration_seconds = hours * 3600 + mins * 60 + secs;
+            }
+          }
+          durationMap.set(item.id, duration_seconds);
+        });
+        videos.forEach((v: any) => {
+          if (durationMap.has(v.videoId)) {
+            v.duration_seconds = durationMap.get(v.videoId);
+          }
+        });
+      }
+    }
 
     const finalData = {
       title: playlistTitle,

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UKut | Add Videos Modal (Light Theme)</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        },
+                        brand: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            500: '#f97316',
+                            600: '#ea580c',
+                            700: '#c2410c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .bg-grid-pattern {
+            background-image: 
+                linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* Custom scrollbar for the modal content */
+        .modal-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .modal-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .modal-scroll::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+        .modal-scroll::-webkit-scrollbar-thumb:hover {
+            background: #cbd5e1;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased h-screen w-screen flex items-center justify-center p-4 bg-grid-pattern">
+
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+        
+        <div class="w-full max-w-[750px] bg-white border border-slate-200 rounded-2xl shadow-xl flex flex-col overflow-hidden max-h-[85vh]">
+            
+            <div class="px-6 py-5 border-b border-slate-100 bg-white flex justify-between items-start shrink-0">
+                <div>
+                    <h2 class="font-display text-xl font-bold text-slate-900 tracking-tight">Add Videos</h2>
+                    <p class="text-sm text-slate-500 mt-1">Select videos from your library to add to this playlist.</p>
+                </div>
+                <button class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors border border-slate-100 shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto modal-scroll bg-slate-50/50 flex-1">
+                
+                <button class="w-full py-4 border-2 border-dashed border-slate-300 bg-white rounded-xl flex items-center justify-center gap-2 text-slate-600 font-semibold hover:border-brand-400 hover:text-brand-600 hover:bg-brand-50 transition-all mb-8 shadow-sm">
+                    <i data-lucide="plus" class="w-5 h-5"></i> Add New YouTube Video
+                </button>
+
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="h-px bg-slate-200 flex-1"></div>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">From Library</span>
+                    <div class="h-px bg-slate-200 flex-1"></div>
+                </div>
+
+                <div class="space-y-3">
+                    
+                    <div class="group flex items-center gap-4 p-3 bg-white border border-slate-200 rounded-xl hover:border-brand-300 hover:shadow-md transition-all cursor-pointer">
+                        <div class="relative w-32 aspect-video rounded-lg overflow-hidden shrink-0 border border-slate-100 bg-slate-100">
+                            <img src="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Math Graphic" class="w-full h-full object-cover">
+                            <div class="absolute bottom-1.5 right-1.5 bg-black/80 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm">14:20</div>
+                        </div>
+                        
+                        <div class="flex-1 min-w-0 pr-2">
+                            <h4 class="text-sm font-bold text-slate-900 truncate">Synthetic Division of Polynomials</h4>
+                            <p class="text-xs text-slate-500 line-clamp-2 mt-1 leading-relaxed">This precalculus video tutorial provides a basic introduction into synthetic division of polynomials.</p>
+                        </div>
+                        
+                        <button class="shrink-0 px-4 py-2 bg-brand-50 text-brand-600 hover:bg-brand-600 hover:text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 border border-brand-100 hover:border-brand-600 shadow-sm" onclick="toggleAdd(this)">
+                            <i data-lucide="plus" class="w-4 h-4 icon-add"></i> 
+                            <span class="btn-text">Add</span>
+                        </button>
+                    </div>
+
+                    <div class="group flex items-center gap-4 p-3 bg-white border border-slate-200 rounded-xl hover:border-brand-300 hover:shadow-md transition-all cursor-pointer">
+                        <div class="relative w-32 aspect-video rounded-lg overflow-hidden shrink-0 border border-slate-100 bg-slate-100">
+                            <img src="https://images.unsplash.com/photo-1526379095098-d400fd0bfce8?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Code Graphic" class="w-full h-full object-cover">
+                            <div class="absolute bottom-1.5 right-1.5 bg-black/80 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm">21:05</div>
+                        </div>
+                        
+                        <div class="flex-1 min-w-0 pr-2">
+                            <h4 class="text-sm font-bold text-slate-900 truncate">Python OOP Tutorial 4: Inheritance - Creating Subclasses</h4>
+                            <p class="text-xs text-slate-500 line-clamp-2 mt-1 leading-relaxed">In this Python Object-Oriented Tutorial, we will be learning about inheritance and how to create subclasses.</p>
+                        </div>
+                        
+                        <button class="shrink-0 px-4 py-2 bg-brand-50 text-brand-600 hover:bg-brand-600 hover:text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 border border-brand-100 hover:border-brand-600 shadow-sm" onclick="toggleAdd(this)">
+                            <i data-lucide="plus" class="w-4 h-4 icon-add"></i> 
+                            <span class="btn-text">Add</span>
+                        </button>
+                    </div>
+
+                    <div class="group flex items-center gap-4 p-3 bg-white border border-slate-200 rounded-xl hover:border-brand-300 hover:shadow-md transition-all cursor-pointer">
+                        <div class="relative w-32 aspect-video rounded-lg overflow-hidden shrink-0 border border-slate-100 bg-slate-100">
+                            <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Code Editor" class="w-full h-full object-cover">
+                            <div class="absolute bottom-1.5 right-1.5 bg-black/80 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm">18:45</div>
+                        </div>
+                        
+                        <div class="flex-1 min-w-0 pr-2">
+                            <h4 class="text-sm font-bold text-slate-900 truncate">Python OOP Tutorial 3: classmethods and staticmethods</h4>
+                            <p class="text-xs text-slate-500 line-clamp-2 mt-1 leading-relaxed">In this Python Object-Oriented Tutorial, we will be learning about classmethods and staticmethods.</p>
+                        </div>
+                        
+                        <button class="shrink-0 px-4 py-2 bg-brand-50 text-brand-600 hover:bg-brand-600 hover:text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 border border-brand-100 hover:border-brand-600 shadow-sm" onclick="toggleAdd(this)">
+                            <i data-lucide="plus" class="w-4 h-4 icon-add"></i> 
+                            <span class="btn-text">Add</span>
+                        </button>
+                    </div>
+
+                    <div class="group flex items-center gap-4 p-3 bg-white border border-slate-200 rounded-xl hover:border-brand-300 hover:shadow-md transition-all cursor-pointer">
+                        <div class="relative w-32 aspect-video rounded-lg overflow-hidden shrink-0 border border-slate-100 bg-slate-100">
+                            <img src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Terminal" class="w-full h-full object-cover">
+                            <div class="absolute bottom-1.5 right-1.5 bg-black/80 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm">15:10</div>
+                        </div>
+                        
+                        <div class="flex-1 min-w-0 pr-2">
+                            <h4 class="text-sm font-bold text-slate-900 truncate">Python OOP Tutorial 2: Class Variables</h4>
+                            <p class="text-xs text-slate-500 line-clamp-2 mt-1 leading-relaxed">In this Python Object-Oriented Tutorial, we will be learning about class variables. We will discuss the differences.</p>
+                        </div>
+                        
+                        <button class="shrink-0 px-4 py-2 bg-brand-50 text-brand-600 hover:bg-brand-600 hover:text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 border border-brand-100 hover:border-brand-600 shadow-sm" onclick="toggleAdd(this)">
+                            <i data-lucide="plus" class="w-4 h-4 icon-add"></i> 
+                            <span class="btn-text">Add</span>
+                        </button>
+                    </div>
+
+                    <div class="group flex items-center gap-4 p-3 bg-white border border-slate-200 rounded-xl hover:border-brand-300 hover:shadow-md transition-all cursor-pointer">
+                        <div class="relative w-32 aspect-video rounded-lg overflow-hidden shrink-0 border border-slate-100 bg-slate-100">
+                            <img src="https://images.unsplash.com/photo-1522252234503-e356532cafd5?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Screen" class="w-full h-full object-cover">
+                            <div class="absolute bottom-1.5 right-1.5 bg-black/80 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm">43:12</div>
+                        </div>
+                        
+                        <div class="flex-1 min-w-0 pr-2">
+                            <h4 class="text-sm font-bold text-slate-900 truncate">Python OOP Tutorial 1: Classes and Instances</h4>
+                            <p class="text-xs text-slate-500 line-clamp-2 mt-1 leading-relaxed">In this Python Object-Oriented Tutorial, we will begin our series by learning how to create basic classes and instances.</p>
+                        </div>
+                        
+                        <button class="shrink-0 px-4 py-2 bg-brand-50 text-brand-600 hover:bg-brand-600 hover:text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 border border-brand-100 hover:border-brand-600 shadow-sm" onclick="toggleAdd(this)">
+                            <i data-lucide="plus" class="w-4 h-4 icon-add"></i> 
+                            <span class="btn-text">Add</span>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="px-6 py-4 border-t border-slate-100 bg-white flex items-center justify-between shrink-0 rounded-b-2xl">
+                <div class="text-sm font-medium text-slate-500">
+                    <span id="selected-count" class="font-bold text-slate-900">0</span> videos added
+                </div>
+                <button class="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold transition-all shadow-sm shadow-slate-900/20">
+                    Done
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Simple mock interaction for the "Add" button
+        let addedCount = 0;
+        
+        function toggleAdd(btn) {
+            // Prevent event from bubbling to parent (if the row itself was meant to be clickable)
+            event.stopPropagation();
+            
+            const icon = btn.querySelector('.icon-add');
+            const text = btn.querySelector('.btn-text');
+            const counter = document.getElementById('selected-count');
+            
+            if (text.innerText === 'Add') {
+                // Change to Added state
+                text.innerText = 'Added';
+                icon.setAttribute('data-lucide', 'check');
+                btn.className = "shrink-0 px-4 py-2 bg-slate-900 text-white hover:bg-slate-800 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 border border-slate-900 shadow-sm";
+                addedCount++;
+            } else {
+                // Revert to Add state
+                text.innerText = 'Add';
+                icon.setAttribute('data-lucide', 'plus');
+                btn.className = "shrink-0 px-4 py-2 bg-brand-50 text-brand-600 hover:bg-brand-600 hover:text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-1.5 border border-brand-100 hover:border-brand-600 shadow-sm";
+                addedCount--;
+            }
+            
+            // Re-render the specific icon that was changed
+            lucide.createIcons({
+                nameAttr: 'data-lucide',
+                attrs: {
+                    class: "w-4 h-4 icon-add"
+                }
+            });
+
+            counter.innerText = addedCount;
+        }
+    </script>
+</body>
+</html>

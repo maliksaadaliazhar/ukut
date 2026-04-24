@@ -12,6 +12,7 @@ import VideosDash from './pages/VideosDash';
 import VideoPlayer from './pages/VideoPlayer';
 import Player from './pages/Player';
 import FriendsDash from './pages/FriendsDash';
+import ProfilePage from './pages/ProfilePage';
 
 function App() {
   return (
@@ -91,6 +92,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <FriendsDash />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/profile"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
               </ProtectedRoute>
             }
           />

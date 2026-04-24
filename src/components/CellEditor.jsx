@@ -34,12 +34,12 @@ export default function CellEditor({ cell, onSave, onCancel }) {
     return (
         <div className="w-full flex justify-center items-center h-full p-5 relative group group/editor">
              {/* Toolbar - always visible in edit mode */}
-             <div className="absolute top-4 right-4 flex gap-2 z-10 bg-[#1c1e2a] p-1.5 rounded-xl border border-[rgba(255,255,255,0.08)] shadow-xl">
+             <div className="absolute top-4 right-4 flex gap-2 z-10 bg-white p-1.5 rounded-xl border border-ui-200 shadow-lg">
                  <Button
                      onClick={(e) => { e.stopPropagation(); onCancel(); }}
                      variant="ghost"
                      size="sm"
-                     className="text-[#8B8FA3] hover:text-[#F0F0F0]"
+                     className="text-ui-500 hover:text-ui-900"
                  >
                      <X className="w-4 h-4 mr-1.5" /> Cancel
                  </Button>
@@ -53,7 +53,7 @@ export default function CellEditor({ cell, onSave, onCancel }) {
              
             <div className="w-full mt-10">
                 {cell.type === 'markdown' && (
-                    <div className="text-xs font-mono text-[#E8A87C]/60 mb-2 pl-2 border-l-2 border-[#E8A87C]/20 uppercase tracking-widest">
+                    <div className="text-xs font-mono text-brand-500/80 mb-2 pl-2 border-l-2 border-brand-200 uppercase tracking-widest">
                         Markdown & KaTeX Supported · Ctrl+S to save
                     </div>
                 )}
@@ -63,7 +63,7 @@ export default function CellEditor({ cell, onSave, onCancel }) {
                     onChange={handleInput}
                     onKeyDown={handleKeyDown}
                     placeholder={cell.type === 'markdown' ? "Write markdown here... e.g., # Headings, **bold**, or $$ math $$" : "Write text here..."}
-                    className="w-full min-h-[150px] bg-[#161821] text-[#d1d5e0] border border-[rgba(255,255,255,0.06)] rounded-xl p-5 focus:outline-none focus:border-[rgba(232,168,124,0.4)] focus:shadow-[0_0_20px_rgba(232,168,124,0.08)] transition-all resize-none font-mono text-sm leading-[1.8]"
+                    className="w-full min-h-[150px] bg-white text-ui-900 border border-ui-200 rounded-xl p-5 focus:outline-none focus:border-brand-300 focus:ring-4 focus:ring-brand-50 transition-all resize-none font-mono text-sm leading-[1.8]"
                 />
             </div>
         </div>

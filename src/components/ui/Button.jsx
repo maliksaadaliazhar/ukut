@@ -15,11 +15,11 @@ export default function Button({
     const baseStyles = "inline-flex items-center justify-center font-medium transition-all duration-200 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer";
     
     const variants = {
-        primary: "bg-[#F4845F] hover:bg-[#e6734e] text-white shadow-[0_2px_8px_rgba(244,132,95,0.15)] hover:shadow-[0_4px_16px_rgba(244,132,95,0.25)] active:scale-[0.97]",
-        secondary: "bg-[#1c1e2a] border border-[rgba(255,255,255,0.06)] text-[#F0F0F0] hover:bg-[#22253a] hover:border-[rgba(255,255,255,0.12)]",
-        danger: "bg-[rgba(239,68,68,0.12)] text-red-400 hover:bg-[rgba(239,68,68,0.2)] border border-transparent hover:border-red-500/30",
-        ghost: "bg-transparent text-[#8B8FA3] hover:text-[#F0F0F0] hover:bg-[rgba(255,255,255,0.05)]",
-        ghostDanger: "bg-transparent text-[#4E5263] hover:text-red-400 hover:bg-[rgba(239,68,68,0.1)]"
+        primary: "bg-brand-600 hover:bg-brand-700 text-white shadow-sm shadow-brand-500/20 active:scale-[0.97]",
+        secondary: "bg-white border border-ui-200 text-ui-700 hover:bg-ui-50",
+        danger: "bg-red-50 text-red-600 hover:bg-red-100 border border-transparent hover:border-red-200",
+        ghost: "bg-transparent text-ui-500 hover:text-ui-900 hover:bg-ui-50",
+        ghostDanger: "bg-transparent text-ui-500 hover:text-red-600 hover:bg-red-50"
     };
 
     const sizes = {

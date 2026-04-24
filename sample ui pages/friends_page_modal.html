@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UKut | Friends & Collaboration</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        },
+                        brand: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            500: '#f97316',
+                            600: '#ea580c',
+                            700: '#c2410c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        .bg-grid-pattern {
+            background-image: 
+                linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* Modal Animation Classes */
+        .modal-enter {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-enter .modal-panel {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased h-screen overflow-hidden flex flex-col selection:bg-brand-500 selection:text-white relative">
+
+    <header class="bg-white border-b border-slate-200 shrink-0 relative z-20">
+        <div class="flex items-center justify-between px-6 h-16">
+            
+            <div class="flex items-center gap-2 w-48 shrink-0">
+                <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white font-display font-bold text-lg leading-none shadow-sm">
+                    U
+                </div>
+                <span class="font-display font-bold text-xl tracking-tight text-slate-900">UKut</span>
+            </div>
+
+            <div class="flex bg-slate-100 p-1 rounded-full shadow-inner border border-slate-200/60">
+                <button onclick="switchTab('friends')" id="tab-btn-friends" class="tab-btn active-tab px-5 py-1.5 text-sm font-medium rounded-full bg-white text-slate-900 shadow-sm transition-all duration-200 flex items-center gap-2">
+                    <i data-lucide="users" class="w-4 h-4"></i> My Friends
+                </button>
+                <button onclick="switchTab('find')" id="tab-btn-find" class="tab-btn px-5 py-1.5 text-sm font-medium rounded-full text-slate-600 hover:text-slate-900 transition-all duration-200 flex items-center gap-2">
+                    <i data-lucide="search" class="w-4 h-4"></i> Find Friends
+                </button>
+                <button onclick="switchTab('requests')" id="tab-btn-requests" class="tab-btn px-5 py-1.5 text-sm font-medium rounded-full text-slate-600 hover:text-slate-900 transition-all duration-200 flex items-center gap-2">
+                    <div class="relative">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <div class="absolute -top-1 -right-1 w-2 h-2 bg-brand-500 rounded-full border border-slate-100"></div>
+                    </div>
+                    Requests
+                </button>
+            </div>
+
+            <div class="w-48 flex justify-end shrink-0">
+                <img src="https://i.pravatar.cc/150?img=11" alt="My Profile" class="w-9 h-9 rounded-full border border-slate-200 cursor-pointer hover:border-brand-300 transition-colors">
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 relative overflow-hidden bg-slate-50">
+
+        <section id="view-friends" class="view-section flex h-full w-full">
+            
+            <aside class="w-80 bg-white border-r border-slate-200 flex flex-col h-full shrink-0">
+                <div class="p-4 border-b border-slate-100 bg-slate-50/50">
+                    <div class="relative">
+                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                        <input type="text" placeholder="Filter friends..." class="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-brand-300 focus:ring-1 focus:ring-brand-300 transition-shadow">
+                    </div>
+                </div>
+                
+                <div class="flex-1 overflow-y-auto py-2">
+                    <div class="text-xs font-bold text-slate-400 uppercase tracking-wider px-5 mb-2 mt-2">Active Friends</div>
+                    
+                    <div class="mx-2 px-3 py-2.5 bg-brand-50 border border-brand-100 rounded-xl flex items-center gap-3 cursor-pointer relative group">
+                        <div class="relative">
+                            <img src="https://i.pravatar.cc/150?img=33" alt="Marcus T." class="w-10 h-10 rounded-full object-cover">
+                            <div class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-white rounded-full"></div>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-sm font-semibold text-brand-900 truncate">Marcus T.</h4>
+                            <p class="text-xs text-brand-600 truncate">@marcus_dev</p>
+                        </div>
+                    </div>
+                    </div>
+            </aside>
+
+            <div class="flex-1 flex flex-col h-full bg-slate-50 relative bg-grid-pattern">
+                
+                <div class="h-16 px-6 bg-white/80 backdrop-blur-md border-b border-slate-200 flex items-center justify-between shrink-0 sticky top-0 z-10">
+                    <div class="flex items-center gap-3">
+                        <img src="https://i.pravatar.cc/150?img=33" alt="Marcus" class="w-8 h-8 rounded-full">
+                        <div>
+                            <h3 class="font-display font-bold text-slate-900 text-sm leading-tight">Marcus T.</h3>
+                            <span class="text-xs text-slate-500 font-medium">Content Sharing Space</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-1 overflow-y-auto p-6 space-y-6">
+                    <div class="flex justify-center">
+                        <div class="bg-white border border-slate-200 px-3 py-1 rounded-full text-xs font-medium text-slate-400 shadow-sm">
+                            Conversation History
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-5 bg-white border-t border-slate-200 shrink-0">
+                    <div class="flex items-center justify-between mb-3 px-1">
+                        <span class="text-sm font-medium text-slate-600">Share content with Marcus</span>
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="openShareModal('videos')" class="flex-1 bg-white border border-slate-200 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 text-slate-700 h-12 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2 shadow-sm group">
+                            <div class="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-white flex items-center justify-center transition-colors">
+                                <i data-lucide="video" class="w-4 h-4"></i>
+                            </div>
+                            Share Video
+                        </button>
+                        <button onclick="openShareModal('playlists')" class="flex-1 bg-white border border-slate-200 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 text-slate-700 h-12 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-2 shadow-sm group">
+                            <div class="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-white flex items-center justify-center transition-colors">
+                                <i data-lucide="layers" class="w-4 h-4"></i>
+                            </div>
+                            Share Playlist
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="view-find" class="view-section hidden w-full h-full overflow-y-auto bg-grid-pattern">
+            <div class="max-w-2xl mx-auto px-6 py-12">
+                <div class="text-center mb-8">
+                    <h2 class="font-display text-3xl font-bold text-slate-900 mb-2">Find Friends</h2>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-requests" class="view-section hidden w-full h-full overflow-y-auto bg-grid-pattern">
+            <div class="max-w-2xl mx-auto px-6 py-12">
+                <div class="mb-8">
+                    <h2 class="font-display text-3xl font-bold text-slate-900 mb-1">Friend Requests</h2>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="share-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4 opacity-0 pointer-events-none transition-opacity duration-200">
+        
+        <div class="modal-panel w-full max-w-3xl bg-white rounded-2xl shadow-2xl flex flex-col max-h-[85vh] transform scale-95 opacity-0 transition-all duration-300">
+            
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="font-display text-xl font-bold text-slate-900">Share Content</h3>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Select items to send to Marcus T.</p>
+                </div>
+                <button onclick="closeShareModal()" class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="px-6 py-4 border-b border-slate-100 shrink-0 flex flex-col sm:flex-row gap-4 justify-between items-center bg-slate-50/50">
+                <div class="flex bg-slate-200/50 p-1 rounded-lg">
+                    <button onclick="switchModalTab('videos')" id="modal-tab-videos" class="px-4 py-1.5 text-sm font-medium rounded-md bg-white text-slate-900 shadow-sm transition-all w-24">
+                        Videos
+                    </button>
+                    <button onclick="switchModalTab('playlists')" id="modal-tab-playlists" class="px-4 py-1.5 text-sm font-medium rounded-md text-slate-600 hover:text-slate-900 transition-all w-24">
+                        Playlists
+                    </button>
+                </div>
+
+                <div class="relative w-full sm:w-64">
+                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                    <input type="text" placeholder="Search library..." class="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-brand-300 focus:ring-1 focus:ring-brand-300 transition-shadow">
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-6 bg-slate-50">
+                
+                <div id="modal-grid-videos" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                    
+                    <div class="content-card relative group cursor-pointer bg-brand-50 border-2 border-brand-500 rounded-xl p-2 transition-all shadow-sm" onclick="toggleCardSelection(this)">
+                        <div class="absolute top-4 right-4 z-10 w-6 h-6 rounded-full bg-brand-500 flex items-center justify-center shadow-sm transition-colors check-icon">
+                            <i data-lucide="check" class="w-3.5 h-3.5 text-white"></i>
+                        </div>
+                        
+                        <div class="relative aspect-video rounded-lg overflow-hidden mb-3 border border-brand-200/50">
+                            <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Thumbnail" class="w-full h-full object-cover">
+                            <div class="absolute bottom-1.5 right-1.5 bg-black/80 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm">
+                                45:20
+                            </div>
+                        </div>
+                        <h4 class="text-sm font-bold text-slate-900 line-clamp-2 leading-snug px-1">Advanced React Patterns & Hooks</h4>
+                    </div>
+
+                    <div class="content-card relative group cursor-pointer bg-white border-2 border-transparent ring-1 ring-slate-200 hover:ring-brand-300 hover:shadow-md rounded-xl p-2 transition-all" onclick="toggleCardSelection(this)">
+                        <div class="absolute top-4 right-4 z-10 w-6 h-6 rounded-full bg-slate-900/30 border border-white/50 backdrop-blur-sm flex items-center justify-center transition-colors check-icon">
+                            <i data-lucide="check" class="w-3.5 h-3.5 text-white opacity-0"></i>
+                        </div>
+                        
+                        <div class="relative aspect-video rounded-lg overflow-hidden mb-3">
+                            <img src="https://images.unsplash.com/photo-1526379095098-d400fd0bfce8?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Thumbnail" class="w-full h-full object-cover">
+                            <div class="absolute bottom-1.5 right-1.5 bg-black/80 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm">
+                                12:05
+                            </div>
+                        </div>
+                        <h4 class="text-sm font-semibold text-slate-800 line-clamp-2 leading-snug px-1">Understanding Big O Notation</h4>
+                    </div>
+
+                    <div class="content-card relative group cursor-pointer bg-white border-2 border-transparent ring-1 ring-slate-200 hover:ring-brand-300 hover:shadow-md rounded-xl p-2 transition-all" onclick="toggleCardSelection(this)">
+                        <div class="absolute top-4 right-4 z-10 w-6 h-6 rounded-full bg-slate-900/30 border border-white/50 backdrop-blur-sm flex items-center justify-center transition-colors check-icon">
+                            <i data-lucide="check" class="w-3.5 h-3.5 text-white opacity-0"></i>
+                        </div>
+                        <div class="relative aspect-video rounded-lg overflow-hidden mb-3">
+                            <img src="https://images.unsplash.com/photo-1619410283995-43d9134e7656?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Thumbnail" class="w-full h-full object-cover">
+                            <div class="absolute bottom-1.5 right-1.5 bg-black/80 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm">
+                                08:30
+                            </div>
+                        </div>
+                        <h4 class="text-sm font-semibold text-slate-800 line-clamp-2 leading-snug px-1">Introduction to Express.js</h4>
+                    </div>
+
+                </div>
+
+                <div id="modal-grid-playlists" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 hidden">
+                    
+                    <div class="content-card relative group cursor-pointer bg-white border-2 border-transparent ring-1 ring-slate-200 hover:ring-brand-300 hover:shadow-md rounded-xl p-2 transition-all" onclick="toggleCardSelection(this)">
+                        
+                        <div class="absolute top-4 right-4 z-20 w-6 h-6 rounded-full bg-slate-900/30 border border-white/50 backdrop-blur-sm flex items-center justify-center transition-colors check-icon">
+                            <i data-lucide="check" class="w-3.5 h-3.5 text-white opacity-0"></i>
+                        </div>
+                        
+                        <div class="relative aspect-video mb-3 mt-2 mx-1">
+                            <div class="absolute -top-2 left-2 right-2 h-full bg-slate-200 rounded-lg border border-slate-300/50"></div>
+                            <div class="absolute -top-1 left-1 right-1 h-full bg-slate-300 rounded-lg border border-slate-400/50"></div>
+                            <div class="relative w-full h-full rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-white">
+                                <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Thumbnail" class="w-full h-full object-cover opacity-90">
+                                
+                                <div class="absolute inset-0 bg-slate-900/20 flex items-center justify-center">
+                                    <i data-lucide="layers" class="w-8 h-8 text-white drop-shadow-md"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="px-1">
+                            <h4 class="text-sm font-semibold text-slate-800 line-clamp-1">System Design Guide</h4>
+                            <p class="text-xs text-slate-500 mt-1 font-medium flex items-center gap-1.5">
+                                <i data-lucide="video" class="w-3 h-3"></i> 12 
+                                <span class="text-slate-300">•</span> 
+                                <i data-lucide="file-text" class="w-3 h-3"></i> 4
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="content-card relative group cursor-pointer bg-white border-2 border-transparent ring-1 ring-slate-200 hover:ring-brand-300 hover:shadow-md rounded-xl p-2 transition-all" onclick="toggleCardSelection(this)">
+                        <div class="absolute top-4 right-4 z-20 w-6 h-6 rounded-full bg-slate-900/30 border border-white/50 backdrop-blur-sm flex items-center justify-center transition-colors check-icon">
+                            <i data-lucide="check" class="w-3.5 h-3.5 text-white opacity-0"></i>
+                        </div>
+                        <div class="relative aspect-video mb-3 mt-2 mx-1">
+                            <div class="absolute -top-2 left-2 right-2 h-full bg-slate-200 rounded-lg border border-slate-300/50"></div>
+                            <div class="absolute -top-1 left-1 right-1 h-full bg-slate-300 rounded-lg border border-slate-400/50"></div>
+                            <div class="relative w-full h-full rounded-lg overflow-hidden border border-slate-200 shadow-sm bg-white">
+                                <img src="https://images.unsplash.com/photo-1550439062-609e1531270e?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Thumbnail" class="w-full h-full object-cover opacity-90">
+                                <div class="absolute inset-0 bg-slate-900/20 flex items-center justify-center">
+                                    <i data-lucide="layers" class="w-8 h-8 text-white drop-shadow-md"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="px-1">
+                            <h4 class="text-sm font-semibold text-slate-800 line-clamp-1">Python for Beginners</h4>
+                            <p class="text-xs text-slate-500 mt-1 font-medium flex items-center gap-1.5">
+                                <i data-lucide="video" class="w-3 h-3"></i> 8 
+                                <span class="text-slate-300">•</span> 
+                                <i data-lucide="file-text" class="w-3 h-3"></i> 2
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="px-6 py-4 border-t border-slate-100 bg-white flex items-center justify-between shrink-0 rounded-b-2xl">
+                <div class="text-sm font-medium text-slate-600">
+                    <span id="selected-count" class="font-bold text-brand-600">1</span> item selected
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="closeShareModal()" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors">
+                        Cancel
+                    </button>
+                    <button onclick="closeShareModal()" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 transition-all shadow-sm shadow-brand-500/20 flex items-center gap-2">
+                        <i data-lucide="send" class="w-4 h-4"></i> Send
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // --- Main Layout Tabs ---
+        function switchTab(tabId) {
+            const views = {
+                friends: document.getElementById('view-friends'),
+                find: document.getElementById('view-find'),
+                requests: document.getElementById('view-requests')
+            };
+            const buttons = {
+                friends: document.getElementById('tab-btn-friends'),
+                find: document.getElementById('tab-btn-find'),
+                requests: document.getElementById('tab-btn-requests')
+            };
+
+            Object.values(views).forEach(view => {
+                view.classList.add('hidden');
+                view.classList.remove('flex'); 
+            });
+
+            Object.values(buttons).forEach(btn => {
+                btn.className = "tab-btn px-5 py-1.5 text-sm font-medium rounded-full text-slate-600 hover:text-slate-900 transition-all duration-200 flex items-center gap-2";
+            });
+
+            if (tabId === 'friends') {
+                views[tabId].classList.remove('hidden');
+                views[tabId].classList.add('flex');
+            } else {
+                views[tabId].classList.remove('hidden');
+            }
+
+            buttons[tabId].className = "tab-btn active-tab px-5 py-1.5 text-sm font-medium rounded-full bg-white text-slate-900 shadow-sm transition-all duration-200 flex items-center gap-2";
+        }
+
+
+        // --- Share Modal Logic ---
+        const modal = document.getElementById('share-modal');
+        let selectedItemsCount = 1; // Assuming the first is pre-selected for demo
+
+        function openShareModal(defaultTab) {
+            switchModalTab(defaultTab);
+            modal.classList.add('modal-enter');
+        }
+
+        function closeShareModal() {
+            modal.classList.remove('modal-enter');
+        }
+
+        function switchModalTab(tabId) {
+            const grids = {
+                videos: document.getElementById('modal-grid-videos'),
+                playlists: document.getElementById('modal-grid-playlists')
+            };
+            const buttons = {
+                videos: document.getElementById('modal-tab-videos'),
+                playlists: document.getElementById('modal-tab-playlists')
+            };
+
+            // Hide all grids
+            Object.values(grids).forEach(grid => grid.classList.add('hidden'));
+            
+            // Reset button styles
+            Object.values(buttons).forEach(btn => {
+                btn.className = "px-4 py-1.5 text-sm font-medium rounded-md text-slate-600 hover:text-slate-900 transition-all w-24";
+            });
+
+            // Activate specific tab
+            grids[tabId].classList.remove('hidden');
+            buttons[tabId].className = "px-4 py-1.5 text-sm font-medium rounded-md bg-white text-slate-900 shadow-sm transition-all w-24";
+        }
+
+        // Toggle Selection visually on the cards
+        function toggleCardSelection(card) {
+            const isSelected = card.classList.contains('border-brand-500');
+            const checkIconContainer = card.querySelector('.check-icon');
+            const checkIconSVG = checkIconContainer.querySelector('i');
+
+            if (isSelected) {
+                // Deselect
+                card.classList.remove('bg-brand-50', 'border-brand-500');
+                card.classList.add('bg-white', 'border-transparent', 'ring-1', 'ring-slate-200');
+                
+                checkIconContainer.classList.remove('bg-brand-500', 'border-transparent');
+                checkIconContainer.classList.add('bg-slate-900/30', 'border-white/50');
+                checkIconSVG.classList.add('opacity-0');
+                
+                selectedItemsCount = Math.max(0, selectedItemsCount - 1);
+            } else {
+                // Select
+                card.classList.add('bg-brand-50', 'border-brand-500');
+                card.classList.remove('bg-white', 'border-transparent', 'ring-1', 'ring-slate-200');
+                
+                checkIconContainer.classList.add('bg-brand-500', 'border-transparent');
+                checkIconContainer.classList.remove('bg-slate-900/30', 'border-white/50');
+                checkIconSVG.classList.remove('opacity-0');
+                
+                selectedItemsCount++;
+            }
+
+            // Update footer count
+            document.getElementById('selected-count').innerText = selectedItemsCount;
+        }
+    </script>
+</body>
+</html>

@@ -15,111 +15,40 @@ import {
     Filler,
 } from 'chart.js';
 import { Bar, Line } from 'react-chartjs-2';
+import { Play, Video, List, Clock, Search, Plus, Check, TrendingUp } from 'lucide-react';
 
 ChartJS.register(BarElement, LineElement, PointElement, CategoryScale, LinearScale, Tooltip, Legend, Filler);
 
-
-/* ─── SVG Icons (match HTML design exactly) ─── */
-const IconVideo = ({ size = 18, style }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
-        <polygon points="23 7 16 12 23 17 23 7" /><rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
-    </svg>
-);
-const IconBook = ({ size = 18, style }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
-        <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z" />
-        <path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z" />
-    </svg>
-);
-const IconClock = ({ size = 18, style }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
-        <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
-    </svg>
-);
-const IconList = ({ size = 18, style }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
-        <line x1="8" y1="6" x2="21" y2="6" />
-        <line x1="8" y1="12" x2="21" y2="12" />
-        <line x1="8" y1="18" x2="21" y2="18" />
-        <line x1="3" y1="6" x2="3.01" y2="6" />
-        <line x1="3" y1="12" x2="3.01" y2="12" />
-        <line x1="3" y1="18" x2="3.01" y2="18" />
-    </svg>
-);
-const IconSearch = () => (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-    </svg>
-);
-const IconPlus = ({ size = 14 }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-        <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
-    </svg>
-);
-const IconPlay = ({ size = 15, fill = '#111' }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill={fill}>
-        <path d="M8 5v14l11-7z" />
-    </svg>
-);
-const IconListLines = ({ size = 14 }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <line x1="4" y1="6" x2="20" y2="6" />
-        <line x1="4" y1="12" x2="20" y2="12" />
-        <line x1="4" y1="18" x2="14" y2="18" />
-    </svg>
-);
-const IconCheck = ({ size = 10 }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
-        <polyline points="22 4 12 14.01 9 11.01" />
-    </svg>
-);
-const IconArrowUp = ({ size = 10 }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-        <polyline points="18 15 12 9 6 15" />
-    </svg>
-);
-
-/* ─── Chart helpers ─── */
-const WEEKLY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+/* ─── Chart helpers (Light Theme) ─── */
 const CHART_COMMON_OPTIONS = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
         legend: { display: false },
         tooltip: {
-            backgroundColor: 'rgba(12,14,21,0.9)',
-            titleColor: '#F0F2F8',
-            bodyColor: '#8B909E',
-            borderColor: 'rgba(255,255,255,0.08)',
+            backgroundColor: '#ffffff',
+            titleColor: '#0f172a',
+            bodyColor: '#475569',
+            borderColor: '#e2e8f0',
             borderWidth: 1,
             padding: 10,
             cornerRadius: 8,
+            boxPadding: 4,
         },
     },
     scales: {
         x: {
-            grid: { color: 'rgba(255,255,255,0.06)', drawBorder: false },
-            ticks: { color: '#8B909E', font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 } },
+            grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false },
+            ticks: { color: '#64748b', font: { family: "'Inter', sans-serif", size: 11 } },
             border: { display: false },
         },
         y: {
-            grid: { color: 'rgba(255,255,255,0.06)', drawBorder: false },
-            ticks: { color: '#8B909E', font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 } },
+            grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false },
+            ticks: { color: '#64748b', font: { family: "'Inter', sans-serif", size: 11 } },
             border: { display: false },
         },
     },
 };
-
-// chart data is built dynamically from activity_logs in state
 
 const ACTIVITY_CHART_OPTIONS = {
     ...CHART_COMMON_OPTIONS,
@@ -129,9 +58,9 @@ const ACTIVITY_CHART_OPTIONS = {
             display: true,
             position: 'top',
             labels: {
-                color: '#8B909E', boxWidth: 10, boxHeight: 10, borderRadius: 3,
+                color: '#64748b', boxWidth: 10, boxHeight: 10, borderRadius: 3,
                 usePointStyle: false, padding: 14,
-                font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 },
+                font: { family: "'Inter', sans-serif", size: 11 },
             },
         },
     },
@@ -189,10 +118,8 @@ function formatProgress(seconds) {
 export default function Dashboard() {
     const { user, profile } = useAuth();
     const navigate = useNavigate();
-
     const [loading, setLoading] = useState(true);
 
-    // Real data states
     const [videoCount, setVideoCount] = useState(0);
     const [playlistCount, setPlaylistCount] = useState(0);
     const [completedPlaylists, setCompletedPlaylists] = useState([]);
@@ -210,43 +137,22 @@ export default function Dashboard() {
 
     const fetchDashboardData = async () => {
         try {
-            // ── 1. Basic counts ──
             const [videosCountRes, playlistsCountRes, profileRes] = await Promise.all([
-                supabase
-                    .from('videos')
-                    .select('id', { count: 'exact', head: true })
-                    .eq('user_id', user.id),
-                supabase
-                    .from('playlists')
-                    .select('id', { count: 'exact', head: true })
-                    .eq('user_id', user.id),
-                supabase
-                    .from('profiles')
-                    .select('total_watch_seconds')
-                    .eq('id', user.id)
-                    .single(),
+                supabase.from('videos').select('id', { count: 'exact', head: true }).eq('user_id', user.id),
+                supabase.from('playlists').select('id', { count: 'exact', head: true }).eq('user_id', user.id),
+                supabase.from('profiles').select('total_watch_seconds').eq('id', user.id).single(),
             ]);
             setVideoCount(videosCountRes.count || 0);
             setPlaylistCount(playlistsCountRes.count || 0);
             setTotalWatchSeconds(profileRes.data?.total_watch_seconds || 0);
 
-            // ── Weekly activity from activity_logs and completed videos ──
             const sevenDaysAgo = new Date();
             sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
             const fromDate = sevenDaysAgo.toISOString().slice(0, 10);
 
             const [logsRes, recentCompletedRes] = await Promise.all([
-                supabase
-                    .from('activity_logs')
-                    .select('seconds_watched, session_date')
-                    .eq('user_id', user.id)
-                    .gte('session_date', fromDate),
-                supabase
-                    .from('videos')
-                    .select('updated_at')
-                    .eq('user_id', user.id)
-                    .eq('is_completed', true)
-                    .gte('updated_at', fromDate)
+                supabase.from('activity_logs').select('seconds_watched, session_date').eq('user_id', user.id).gte('session_date', fromDate),
+                supabase.from('videos').select('updated_at').eq('user_id', user.id).eq('is_completed', true).gte('updated_at', fromDate)
             ]);
 
             const logs = logsRes.data || [];
@@ -258,15 +164,10 @@ export default function Dashboard() {
                     d.setDate(d.getDate() - (6 - i));
                     return d.toISOString().slice(0, 10);
                 });
-                const labels = days.map(d =>
-                    new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short' })
-                );
+                const labels = days.map(d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short' }));
 
-                // 1. Time Spent Learning (Hours)
                 const hoursPerDay = days.map(d =>
-                    Number((logs
-                        .filter(l => l.session_date === d)
-                        .reduce((sum, l) => sum + l.seconds_watched, 0) / 3600).toFixed(2))
+                    Number((logs.filter(l => l.session_date === d).reduce((sum, l) => sum + l.seconds_watched, 0) / 3600).toFixed(2))
                 );
                 
                 setTimeSpentChartData({
@@ -285,152 +186,68 @@ export default function Dashboard() {
                     }],
                 });
 
-                // 2. Weekly Activity (Videos/Readings max completion)
-                const vidsPerDay = days.map(d => 
-                    recentVids.filter(v => v.updated_at.startsWith(d)).length
-                );
-                const readingsPerDay = days.map(() => 0); // Placeholder until reading completion logic is fully built
+                const vidsPerDay = days.map(d => recentVids.filter(v => v.updated_at.startsWith(d)).length);
+                const readingsPerDay = days.map(() => 0);
                 
                 setActivityChartData({
                     labels,
                     datasets: [
-                        {
-                            label: 'Videos',
-                            data: vidsPerDay,
-                            backgroundColor: 'rgba(249,115,22,0.75)',
-                            borderRadius: 6,
-                            borderSkipped: false,
-                        },
-                        {
-                            label: 'Readings',
-                            data: readingsPerDay,
-                            backgroundColor: 'rgba(249,115,22,0.35)',
-                            borderRadius: 6,
-                            borderSkipped: false,
-                        },
+                        { label: 'Videos', data: vidsPerDay, backgroundColor: 'rgba(249,115,22,0.75)', borderRadius: 6 },
+                        { label: 'Readings', data: readingsPerDay, backgroundColor: 'rgba(249,115,22,0.25)', borderRadius: 6 },
                     ],
                 });
             }
 
-            // ── 2. Completed videos count ──
-            const { count: completedVids } = await supabase
-                .from('videos')
-                .select('id', { count: 'exact', head: true })
-                .eq('user_id', user.id)
-                .eq('is_completed', true);
+            const { count: completedVids } = await supabase.from('videos').select('id', { count: 'exact', head: true }).eq('user_id', user.id).eq('is_completed', true);
             setCompletedVideoCount(completedVids || 0);
 
-            // ── 3. "Continue where you left" ──
-            // Find the most recently updated in-progress video that belongs to a playlist
-            const { data: inProgressVideos } = await supabase
-                .from('videos')
-                .select('id, title, description, url, source, progress_seconds, duration_seconds')
-                .eq('user_id', user.id)
-                .eq('is_completed', false)
-                .gt('progress_seconds', 0)
-                .order('updated_at', { ascending: false })
-                .limit(10);
+            const { data: inProgressVideos } = await supabase.from('videos').select('id, title, description, url, source, progress_seconds, duration_seconds')
+                .eq('user_id', user.id).eq('is_completed', false).gt('progress_seconds', 0).order('updated_at', { ascending: false }).limit(10);
 
             if (inProgressVideos && inProgressVideos.length > 0) {
-                // Find which playlist this video belongs to (if any)
                 const videoIds = inProgressVideos.map(v => v.id);
-                const { data: pvRows } = await supabase
-                    .from('playlist_videos')
-                    .select(`
-                        video_id,
-                        playlist:playlists (
-                            id,
-                            title,
-                            playlist_videos (
-                                video:videos (
-                                    progress_seconds,
-                                    duration_seconds,
-                                    is_completed
-                                )
-                            )
-                        )
-                    `)
-                    .in('video_id', videoIds)
-                    .limit(10);
+                const { data: pvRows } = await supabase.from('playlist_videos').select('video_id, playlist:playlists (id, title, playlist_videos(video:videos(progress_seconds, duration_seconds, is_completed)))').in('video_id', videoIds).limit(10);
 
-                // Pick the first video that is in a playlist
                 let matched = null;
                 for (const vid of inProgressVideos) {
                     const pvRow = pvRows?.find(r => r.video_id === vid.id);
-                    if (pvRow?.playlist) {
-                        matched = { video: vid, playlist: pvRow.playlist };
-                        break;
-                    }
+                    if (pvRow?.playlist) { matched = { video: vid, playlist: pvRow.playlist }; break; }
                 }
 
-                // If found in a playlist, compute that playlist's progress
                 if (matched) {
-                    const allVids = (matched.playlist.playlist_videos || [])
-                        .map(pv => pv.video)
-                        .filter(Boolean);
+                    const allVids = (matched.playlist.playlist_videos || []).map(pv => pv.video).filter(Boolean);
                     let sumP = 0;
                     allVids.forEach(v => {
-                        if (v.duration_seconds > 0 && v.progress_seconds > 0) {
-                            sumP += (v.progress_seconds / v.duration_seconds) * 100;
-                        }
+                        if (v.duration_seconds > 0 && v.progress_seconds > 0) sumP += (v.progress_seconds / v.duration_seconds) * 100;
                     });
                     const overallProgress = allVids.length > 0 ? sumP / allVids.length : 0;
                     setContinueVideo({
-                        video: matched.video,
-                        playlist: matched.playlist,
-                        playlistProgress: Math.round(overallProgress),
-                        totalVideoCount: allVids.length,
-                        remainingSeconds: matched.video.duration_seconds > matched.video.progress_seconds
-                            ? matched.video.duration_seconds - matched.video.progress_seconds
-                            : 0,
+                        video: matched.video, playlist: matched.playlist, playlistProgress: Math.round(overallProgress),
+                        totalVideoCount: allVids.length, remainingSeconds: matched.video.duration_seconds > matched.video.progress_seconds ? matched.video.duration_seconds - matched.video.progress_seconds : 0,
                     });
                 } else {
-                    // No playlist found — just use the first in-progress standalone video
                     const vid = inProgressVideos[0];
                     setContinueVideo({
-                        video: vid,
-                        playlist: null,
-                        playlistProgress: Math.round((vid.progress_seconds / (vid.duration_seconds || 1)) * 100),
-                        totalVideoCount: null,
-                        remainingSeconds: vid.duration_seconds > vid.progress_seconds
-                            ? vid.duration_seconds - vid.progress_seconds
-                            : 0,
+                        video: vid, playlist: null, playlistProgress: Math.round((vid.progress_seconds / (vid.duration_seconds || 1)) * 100),
+                        totalVideoCount: null, remainingSeconds: vid.duration_seconds > vid.progress_seconds ? vid.duration_seconds - vid.progress_seconds : 0,
                     });
                 }
             }
 
-            // ── 4. Completed playlists ──
-            const { data: allPlaylists } = await supabase
-                .from('playlists')
-                .select(`
-                    id,
-                    title,
-                    created_at,
-                    playlist_videos (
-                        video:videos (
-                            is_completed,
-                            duration_seconds,
-                            url,
-                            source
-                        )
-                    )
-                `)
-                .eq('user_id', user.id)
-                .order('created_at', { ascending: false });
+            const { data: allPlaylists } = await supabase.from('playlists')
+                .select('id, title, created_at, playlist_videos(video:videos(is_completed, duration_seconds, url, source))')
+                .eq('user_id', user.id).order('created_at', { ascending: false });
 
             if (allPlaylists) {
-                const completed = allPlaylists
-                    .map(pl => {
-                        const vids = (pl.playlist_videos || []).map(pv => pv.video).filter(Boolean);
-                        const totalVids = vids.length;
-                        const completedCount = vids.filter(v => v.is_completed).length;
-                        const isCompleted = totalVids > 0 && completedCount === totalVids;
-                        const totalDuration = vids.reduce((sum, v) => sum + (v.duration_seconds || 0), 0);
-                        const firstVid = vids[0] || null;
-                        return { ...pl, totalVids, completedCount, isCompleted, totalDuration, firstVid };
-                    })
-                    .filter(pl => pl.isCompleted)
-                    .slice(0, 4);
+                const completed = allPlaylists.map(pl => {
+                    const vids = (pl.playlist_videos || []).map(pv => pv.video).filter(Boolean);
+                    const totalVids = vids.length;
+                    const completedCount = vids.filter(v => v.is_completed).length;
+                    const isCompleted = totalVids > 0 && completedCount === totalVids;
+                    const totalDuration = vids.reduce((sum, v) => sum + (v.duration_seconds || 0), 0);
+                    const firstVid = vids[0] || null;
+                    return { ...pl, totalVids, completedCount, isCompleted, totalDuration, firstVid };
+                }).filter(pl => pl.isCompleted).slice(0, 4);
                 setCompletedPlaylists(completed);
             }
 
@@ -445,7 +262,7 @@ export default function Dashboard() {
         return (
             <Layout>
                 <div className="flex items-center justify-center h-64">
-                    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#F97316]" />
+                    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-brand-500" />
                 </div>
             </Layout>
         );
@@ -455,483 +272,313 @@ export default function Dashboard() {
 
     return (
         <Layout>
-            {/* ── TOPBAR ── */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28 }}>
-                <div>
-                    <h1 style={{
-                        fontFamily: 'var(--font-heading-dashboard)',
-                        fontSize: 22, fontWeight: 700,
-                        color: 'var(--dash-text-primary)',
-                        letterSpacing: '-0.3px', margin: 0,
-                    }}>
-                        {getGreeting()}, {firstName} 👋
-                    </h1>
-                    <p style={{ fontSize: 13, color: 'var(--dash-text-secondary)', marginTop: 2 }}>
-                        Here's your learning overview for today.
-                    </p>
+            <div className="max-w-6xl mx-auto space-y-8 p-6 md:p-8 pb-12">
+                
+                {/* ── TOPBAR ── */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h1 className="font-display text-2xl font-bold text-ui-900 tracking-tight">
+                            {getGreeting()}, {firstName} 👋
+                        </h1>
+                        <p className="text-sm text-ui-500 mt-1">
+                            Here's your learning overview for today.
+                        </p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        <Link to="/dashboard/videos" className="flex items-center gap-2 px-4 py-2 bg-white border border-ui-200 hover:bg-ui-50 text-ui-700 text-sm font-semibold rounded-lg shadow-sm transition-colors">
+                            <Search className="w-4 h-4" /> Search
+                        </Link>
+                        <button onClick={() => navigate('/dashboard/videos')} className="flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-lg shadow-sm shadow-brand-500/20 transition-transform transform hover:-translate-y-0.5">
+                            <Plus className="w-4 h-4" /> Add Video
+                        </button>
+                    </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <Link
-                        to="/dashboard/videos"
-                        className="dash-btn dash-btn-ghost"
-                        style={{ textDecoration: 'none' }}
-                    >
-                        <IconSearch /> Search
-                    </Link>
-                    <button
-                        className="dash-btn dash-btn-primary"
-                        onClick={() => navigate('/dashboard/videos')}
-                    >
-                        <IconPlus /> Add Video
-                    </button>
-                </div>
-            </div>
 
-            {/* ── HERO ── */}
-            {continueVideo ? (
-                <div className="dash-hero-card">
-                    <div className="dash-hero-accent-bar" />
-                    <div className="dash-hero-inner">
-                        {/* Tag row */}
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
-                            <div className="dash-hero-tag">
-                                <IconClock size={11} />
-                                Continue where you left
-                            </div>
-                            {continueVideo.remainingSeconds > 0 && (
-                                <div style={{
-                                    display: 'flex', alignItems: 'center', gap: 6,
-                                    background: 'var(--dash-bg-elevated)', border: '1px solid var(--dash-border)',
-                                    color: 'var(--dash-text-secondary)', fontSize: 12, fontWeight: 500,
-                                    padding: '5px 12px', borderRadius: 10,
-                                }}>
-                                    <IconClock size={13} style={{ color: 'var(--orange)' }} />
-                                    {formatProgress(continueVideo.remainingSeconds)} remaining
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Body */}
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 32, alignItems: 'end' }}>
-                            <div>
-                                <div style={{
-                                    fontSize: 11, fontWeight: 600, letterSpacing: '0.6px',
-                                    textTransform: 'uppercase', color: 'var(--dash-text-muted)', marginBottom: 5,
-                                }}>
-                                    {continueVideo.playlist ? 'Continue where you left' : 'In progress'}
-                                </div>
-                                <div style={{
-                                    fontFamily: 'var(--font-heading-dashboard)',
-                                    fontSize: 21, fontWeight: 700,
-                                    color: 'var(--dash-text-primary)',
-                                    letterSpacing: '-0.3px', lineHeight: 1.25, marginBottom: 6,
-                                }}>
-                                    {continueVideo.playlist?.title || continueVideo.video.title}
-                                </div>
-                                <div style={{ fontSize: 13, color: 'var(--dash-text-secondary)', marginBottom: 18 }}>
-                                    {continueVideo.playlist ? (
-                                        <>Currently on: <span style={{ color: 'var(--orange)', fontWeight: 600 }}>{continueVideo.video.title}</span></>
-                                    ) : (
-                                        continueVideo.video.description || 'Continue watching this video'
+                {/* ── HERO (Dark Theme Preserved as requested) ── */}
+                {continueVideo ? (
+                    <div className="relative overflow-hidden rounded-2xl bg-ui-900 shadow-xl border border-ui-800">
+                        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-500 via-brand-400 to-transparent"></div>
+                        <div className="absolute -top-32 -right-32 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                        <div className="absolute -bottom-20 left-1/4 w-64 h-64 bg-brand-500/5 rounded-full blur-2xl pointer-events-none"></div>
+                        
+                        <div className="relative z-10 p-6 sm:p-8 flex flex-col md:flex-row gap-8 items-start md:items-center justify-between">
+                            <div className="flex-1">
+                                <div className="flex items-center gap-2 mb-6">
+                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-brand-500/10 text-brand-400 text-[10px] font-bold uppercase tracking-wider rounded-full border border-brand-500/20">
+                                        <Clock className="w-3 h-3" /> Continue where you left
+                                    </span>
+                                    {continueVideo.remainingSeconds > 0 && (
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/5 text-ui-300 text-[11px] font-medium rounded-full border border-white/10">
+                                            <Clock className="w-3 h-3 text-brand-400" /> {formatProgress(continueVideo.remainingSeconds)} remaining
+                                        </span>
                                     )}
                                 </div>
 
-                                {/* Meta chips */}
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20 }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: 'var(--dash-text-secondary)' }}>
-                                        <IconVideo size={13} style={{ color: 'var(--orange)', opacity: 0.8 }} />
-                                        <strong style={{ color: 'var(--dash-text-primary)', fontWeight: 600 }}>
-                                            {continueVideo.totalVideoCount
-                                                ? `${continueVideo.totalVideoCount} videos`
-                                                : continueVideo.video.duration_seconds
-                                                    ? formatProgress(continueVideo.video.duration_seconds)
-                                                    : 'Video'}
+                                <div className="text-xs font-bold uppercase tracking-wider text-ui-400 mb-1">
+                                    {continueVideo.playlist ? 'Playlist' : 'In progress'}
+                                </div>
+                                <h2 className="font-display text-2xl sm:text-3xl font-bold text-white leading-tight mb-2">
+                                    {continueVideo.playlist?.title || continueVideo.video.title}
+                                </h2>
+                                <p className="text-sm text-ui-300 mb-6 line-clamp-2 max-w-2xl">
+                                    {continueVideo.playlist ? (
+                                        <>Currently on: <span className="text-brand-400 font-semibold">{continueVideo.video.title}</span></>
+                                    ) : (
+                                        continueVideo.video.description || 'Continue watching this video'
+                                    )}
+                                </p>
+
+                                <div className="flex flex-wrap items-center gap-4 mb-6">
+                                    <div className="flex items-center gap-2 text-xs text-ui-400">
+                                        <Video className="w-4 h-4 text-brand-400" />
+                                        <strong className="text-white">
+                                            {continueVideo.totalVideoCount ? `${continueVideo.totalVideoCount} videos` : continueVideo.video.duration_seconds ? formatProgress(continueVideo.video.duration_seconds) : 'Video'}
                                         </strong>
                                     </div>
                                     {continueVideo.video.progress_seconds > 0 && (
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: 'var(--dash-text-secondary)' }}>
-                                            <IconClock size={13} style={{ color: 'var(--orange)', opacity: 0.8 }} />
+                                        <div className="flex items-center gap-2 text-xs text-ui-400">
+                                            <Clock className="w-4 h-4 text-brand-400" />
                                             Watched {formatProgress(continueVideo.video.progress_seconds)} so far
                                         </div>
                                     )}
                                 </div>
 
-                                {/* Progress */}
-                                <div style={{ marginBottom: 22 }}>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--dash-text-secondary)', marginBottom: 7 }}>
+                                <div className="mb-8 max-w-md">
+                                    <div className="flex justify-between text-xs text-ui-400 mb-2">
                                         <span>{continueVideo.playlist ? 'Playlist Progress' : 'Video Progress'}</span>
-                                        <strong style={{ color: 'var(--orange)', fontWeight: 700, fontSize: 13 }}>
-                                            {continueVideo.playlistProgress}%
-                                        </strong>
+                                        <strong className="text-brand-400">{continueVideo.playlistProgress}%</strong>
                                     </div>
-                                    <div className="dash-progress-bar">
-                                        <div className="dash-progress-bar-fill" style={{ width: `${continueVideo.playlistProgress}%` }} />
+                                    <div className="h-1.5 bg-ui-800 rounded-full overflow-hidden">
+                                        <div className="h-full bg-gradient-to-r from-brand-600 to-brand-400 rounded-full animate-fill-bar" style={{ width: `${continueVideo.playlistProgress}%` }}></div>
                                     </div>
                                 </div>
 
-                                {/* Actions */}
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                                    {continueVideo.playlist ? (
-                                        <Link
-                                            to={`/player/${continueVideo.playlist.id}`}
-                                            className="dash-btn dash-btn-primary"
-                                            style={{ padding: '11px 22px', fontSize: 14, textDecoration: 'none' }}
-                                        >
-                                            <IconPlay size={15} fill="white" />
-                                            Resume Learning
-                                        </Link>
-                                    ) : (
-                                        <Link
-                                            to={`/video/${continueVideo.video.id}`}
-                                            className="dash-btn dash-btn-primary"
-                                            style={{ padding: '11px 22px', fontSize: 14, textDecoration: 'none' }}
-                                        >
-                                            <IconPlay size={15} fill="white" />
-                                            Resume Video
-                                        </Link>
-                                    )}
+                                <div className="flex flex-wrap items-center gap-3">
+                                    <Link to={continueVideo.playlist ? `/player/${continueVideo.playlist.id}` : `/video/${continueVideo.video.id}`} className="flex items-center gap-2 px-6 py-3 bg-brand-600 hover:bg-brand-500 text-white font-semibold rounded-xl transition-all shadow-lg shadow-brand-500/20 hover:-translate-y-0.5">
+                                        <Play className="w-4 h-4 fill-white" /> Resume {continueVideo.playlist ? 'Learning' : 'Video'}
+                                    </Link>
                                     {continueVideo.playlist && (
-                                        <Link
-                                            to={`/playlist/${continueVideo.playlist.id}`}
-                                            className="dash-btn dash-btn-ghost"
-                                            style={{ textDecoration: 'none' }}
-                                        >
-                                            <IconListLines size={14} />
-                                            View Playlist
+                                        <Link to={`/playlist/${continueVideo.playlist.id}`} className="flex items-center gap-2 px-6 py-3 bg-white/5 hover:bg-white/10 text-white border border-white/10 font-medium rounded-xl transition-colors">
+                                            <List className="w-4 h-4" /> View Playlist
                                         </Link>
                                     )}
                                 </div>
                             </div>
 
-                            {/* Thumbnail */}
-                            <div style={{ width: 200, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-                                <div className="dash-hero-thumbnail">
+                            <div className="w-full md:w-64 shrink-0 flex flex-col items-center gap-4">
+                                <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-ui-800 border border-ui-700 shadow-2xl group">
                                     {ytId ? (
-                                        <img
-                                            src={`https://img.youtube.com/vi/${ytId}/hqdefault.jpg`}
-                                            alt={continueVideo.video.title}
-                                            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.7 }}
-                                        />
+                                        <img src={`https://img.youtube.com/vi/${ytId}/hqdefault.jpg`} alt={continueVideo.video.title} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-300" />
                                     ) : (
-                                        <div style={{
-                                            position: 'absolute', inset: 0,
-                                            background: 'linear-gradient(135deg, rgba(249,115,22,0.15) 0%, rgba(249,115,22,0.05) 100%)',
-                                        }} />
+                                        <div className="absolute inset-0 bg-gradient-to-br from-brand-900 to-ui-900"></div>
                                     )}
-                                    {continueVideo.playlist ? (
-                                        <Link
-                                            to={`/player/${continueVideo.playlist.id}`}
-                                            className="dash-hero-play-btn"
-                                            style={{ position: 'relative', zIndex: 1 }}
-                                        >
-                                            <IconPlay size={17} fill="#111" />
+                                    <div className="absolute inset-0 flex items-center justify-center">
+                                        <Link to={continueVideo.playlist ? `/player/${continueVideo.playlist.id}` : `/video/${continueVideo.video.id}`} className="w-12 h-12 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-xl transform transition-transform group-hover:scale-110">
+                                            <Play className="w-5 h-5 ml-1 text-brand-600 fill-brand-600" />
                                         </Link>
-                                    ) : (
-                                        <Link
-                                            to={`/video/${continueVideo.video.id}`}
-                                            className="dash-hero-play-btn"
-                                            style={{ position: 'relative', zIndex: 1 }}
-                                        >
-                                            <IconPlay size={17} fill="#111" />
-                                        </Link>
-                                    )}
+                                    </div>
                                 </div>
-                                <div style={{ fontSize: 11.5, color: 'var(--dash-text-secondary)', textAlign: 'center', lineHeight: 1.4 }}>
-                                    <strong style={{ color: 'var(--dash-text-primary)', display: 'block', fontSize: 12 }}>
-                                        {continueVideo.video.title.length > 30
-                                            ? continueVideo.video.title.slice(0, 30) + '…'
-                                            : continueVideo.video.title}
-                                    </strong>
+                                <div className="text-center text-xs text-ui-400">
+                                    <span className="block text-ui-200 font-semibold mb-0.5 line-clamp-1">{continueVideo.video.title}</span>
                                     {continueVideo.playlistProgress}% completed
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            ) : (
-                /* ── Empty hero: no in-progress video ── */
-                <div className="dash-hero-card" style={{ marginBottom: 20 }}>
-                    <div className="dash-hero-accent-bar" />
-                    <div className="dash-hero-inner" style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-                        <div style={{ flex: 1 }}>
-                            <div className="dash-hero-tag" style={{ marginBottom: 16 }}>
-                                <IconClock size={11} />
-                                Continue where you left
-                            </div>
-                            <div style={{
-                                fontFamily: 'var(--font-heading-dashboard)',
-                                fontSize: 20, fontWeight: 700,
-                                color: 'var(--dash-text-primary)', marginBottom: 8,
-                            }}>
-                                Nothing in progress yet
-                            </div>
-                            <div style={{ fontSize: 13, color: 'var(--dash-text-secondary)', marginBottom: 20 }}>
-                                Start watching a video or playlist and your progress will appear here.
-                            </div>
-                            <div style={{ display: 'flex', gap: 10 }}>
-                                <Link
-                                    to="/dashboard/playlists"
-                                    className="dash-btn dash-btn-primary"
-                                    style={{ textDecoration: 'none', padding: '11px 22px', fontSize: 14 }}
-                                >
-                                    <IconPlay size={15} fill="white" /> Browse Playlists
+                ) : (
+                    <div className="relative overflow-hidden rounded-2xl bg-ui-900 shadow-xl border border-ui-800 p-8 flex items-center gap-8">
+                        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-500 via-brand-400 to-transparent"></div>
+                        <div className="flex-1">
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-brand-500/10 text-brand-400 text-[10px] font-bold uppercase tracking-wider rounded-full border border-brand-500/20 mb-4">
+                                <Clock className="w-3 h-3" /> Continue where you left
+                            </span>
+                            <h2 className="font-display text-2xl font-bold text-white mb-2">Nothing in progress yet</h2>
+                            <p className="text-ui-400 text-sm mb-6">Start watching a video or playlist and your progress will appear here.</p>
+                            <div className="flex gap-3">
+                                <Link to="/dashboard/playlists" className="flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-semibold rounded-lg shadow-lg shadow-brand-500/20 transition-all hover:-translate-y-0.5">
+                                    <Play className="w-4 h-4 fill-white" /> Browse Playlists
                                 </Link>
-                                <Link
-                                    to="/dashboard/videos"
-                                    className="dash-btn dash-btn-ghost"
-                                    style={{ textDecoration: 'none' }}
-                                >
-                                    <IconVideo size={14} /> My Videos
+                                <Link to="/dashboard/videos" className="flex items-center gap-2 px-5 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 text-white font-medium rounded-lg transition-colors">
+                                    <Video className="w-4 h-4" /> My Videos
                                 </Link>
                             </div>
                         </div>
-                        <div className="dash-hero-thumbnail" style={{ flexShrink: 0 }}>
-                            <div style={{
-                                position: 'absolute', inset: 0,
-                                background: 'linear-gradient(135deg, rgba(249,115,22,0.15) 0%, rgba(249,115,22,0.05) 100%)',
-                            }} />
-                            <div style={{ color: 'var(--dash-text-muted)', position: 'relative', zIndex: 1 }}>
-                                <IconVideo size={32} />
-                            </div>
+                        <div className="hidden md:flex w-48 h-32 rounded-xl bg-ui-800 border border-ui-700 items-center justify-center text-ui-600">
+                            <Video className="w-12 h-12" />
                         </div>
                     </div>
-                </div>
-            )}
+                )}
 
-            {/* ── STAT CARDS ── */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14, marginBottom: 20 }}>
-                {/* Videos Saved */}
-                <div className="dash-stat-card">
-                    <div className="dash-stat-icon">
-                        <IconVideo size={18} style={{ color: 'var(--orange)' }} />
-                    </div>
-                    <div style={{ fontFamily: 'var(--font-heading-dashboard)', fontSize: 26, fontWeight: 700, color: 'var(--dash-text-primary)', letterSpacing: '-0.5px', lineHeight: 1, marginBottom: 5 }}>
-                        {videoCount}
-                    </div>
-                    <div style={{ fontSize: 12, color: 'var(--dash-text-secondary)', fontWeight: 500, marginBottom: 10 }}>Videos Saved</div>
-                    <span className="dash-stat-change">
-                        <IconArrowUp size={10} /> in your library
-                    </span>
-                </div>
-
-                {/* Videos Completed */}
-                <div className="dash-stat-card">
-                    <div className="dash-stat-icon">
-                        <IconCheck size={18} />
-                    </div>
-                    <div style={{ fontFamily: 'var(--font-heading-dashboard)', fontSize: 26, fontWeight: 700, color: 'var(--dash-text-primary)', letterSpacing: '-0.5px', lineHeight: 1, marginBottom: 5 }}>
-                        {completedVideoCount}
-                    </div>
-                    <div style={{ fontSize: 12, color: 'var(--dash-text-secondary)', fontWeight: 500, marginBottom: 10 }}>Videos Completed</div>
-                    <span className="dash-stat-change">
-                        <IconArrowUp size={10} />
-                        {videoCount > 0 ? `${Math.round((completedVideoCount / videoCount) * 100)}% done` : 'Start learning'}
-                    </span>
-                </div>
-
-                {/* Total Playlists */}
-                <div className="dash-stat-card">
-                    <div className="dash-stat-icon">
-                        <IconList size={18} style={{ color: 'var(--orange)' }} />
-                    </div>
-                    <div style={{ fontFamily: 'var(--font-heading-dashboard)', fontSize: 26, fontWeight: 700, color: 'var(--dash-text-primary)', letterSpacing: '-0.5px', lineHeight: 1, marginBottom: 5 }}>
-                        {playlistCount}
-                    </div>
-                    <div style={{ fontSize: 12, color: 'var(--dash-text-secondary)', fontWeight: 500, marginBottom: 10 }}>Total Playlists</div>
-                    <span className="dash-stat-change">
-                        <IconArrowUp size={10} />
-                        {completedPlaylists.length > 0 ? `${completedPlaylists.length} completed` : 'Keep learning'}
-                    </span>
-                </div>
-
-                {/* Hours Learned */}
-                <div className="dash-stat-card">
-                    <div className="dash-stat-icon">
-                        <IconClock size={18} style={{ color: 'var(--orange)' }} />
-                    </div>
-                    <div style={{ fontFamily: 'var(--font-heading-dashboard)', fontSize: 26, fontWeight: 700, color: 'var(--dash-text-primary)', letterSpacing: '-0.5px', lineHeight: 1, marginBottom: 5 }}>
-                        {totalWatchSeconds >= 3600
-                            ? `${Math.floor(totalWatchSeconds / 3600)}h`
-                            : totalWatchSeconds > 0
-                                ? `${Math.floor(totalWatchSeconds / 60)}m`
-                                : '—'}
-                    </div>
-                    <div style={{ fontSize: 12, color: 'var(--dash-text-secondary)', fontWeight: 500, marginBottom: 10 }}>Hours Learned</div>
-                    {totalWatchSeconds > 0 ? (
-                        <span className="dash-stat-change">
-                            <IconArrowUp size={10} /> {Math.floor(totalWatchSeconds / 60)} min total
-                        </span>
-                    ) : (
-                        <span style={{
-                            display: 'inline-flex', alignItems: 'center', gap: 4,
-                            fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 6,
-                            background: 'var(--dash-bg-elevated)', color: 'var(--dash-text-muted)',
-                        }}>
-                            Watch to track
-                        </span>
-                    )}
-                </div>
-            </div>
-
-            {/* ── CHARTS + RIGHT COLUMN ── */}
-            <div className="dash-content-grid" style={{ marginBottom: 20 }}>
-                {/* LEFT */}
-                <div>
-                    {/* Charts row */}
-                    <div className="dash-content-grid-full" style={{ marginBottom: 20 }}>
-                        <div className="dash-card">
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-                                <span className="dash-section-title">Weekly Activity</span>
-                                <span style={{ fontSize: 11, color: 'var(--dash-text-muted)' }}>Last 7 days</span>
-                            </div>
-                            <div className="dash-chart-wrap">
-                                {activityChartData ? (
-                                    <Bar data={activityChartData} options={ACTIVITY_CHART_OPTIONS} />
-                                ) : (
-                                    <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--dash-text-muted)', fontSize: 13 }}>
-                                        No completions yet — finish a lesson to see your chart!
-                                    </div>
-                                )}
-                            </div>
+                {/* ── STAT CARDS ── */}
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="bg-white rounded-xl border border-ui-200 p-5 shadow-sm hover:shadow-md hover:border-ui-300 transition-all group">
+                        <div className="w-10 h-10 rounded-lg bg-brand-50 flex items-center justify-center text-brand-600 mb-4 group-hover:scale-110 transition-transform">
+                            <Video className="w-5 h-5" />
                         </div>
-                        <div className="dash-card">
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-                                <span className="dash-section-title">Time Spent Learning</span>
-                                <span style={{ fontSize: 11, color: 'var(--dash-text-muted)' }}>Last 7 days</span>
-                            </div>
-                            <div className="dash-chart-wrap">
-                                {timeSpentChartData ? (
-                                    <TimeSpentChart dataDef={timeSpentChartData} />
-                                ) : (
-                                    <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--dash-text-muted)', fontSize: 13 }}>
-                                        No activity yet — start watching to track time!
-                                    </div>
-                                )}
-                            </div>
+                        <div className="font-display text-2xl font-bold text-ui-900 mb-1">{videoCount}</div>
+                        <div className="text-xs font-medium text-ui-500 mb-3">Videos Saved</div>
+                        <div className="inline-flex items-center gap-1 text-[10px] font-bold bg-ui-50 text-ui-600 px-2 py-1 rounded-md">
+                            <TrendingUp className="w-3 h-3 text-brand-500" /> in your library
                         </div>
                     </div>
 
-                    {/* Completed Playlists */}
-                    <div className="dash-card">
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-                            <span className="dash-section-title">Completed Playlists</span>
-                            <Link to="/dashboard/playlists" className="dash-section-link" style={{ textDecoration: 'none' }}>
-                                View all →
-                            </Link>
+                    <div className="bg-white rounded-xl border border-ui-200 p-5 shadow-sm hover:shadow-md hover:border-ui-300 transition-all group">
+                        <div className="w-10 h-10 rounded-lg bg-green-50 flex items-center justify-center text-green-600 mb-4 group-hover:scale-110 transition-transform">
+                            <Check className="w-5 h-5" />
                         </div>
+                        <div className="font-display text-2xl font-bold text-ui-900 mb-1">{completedVideoCount}</div>
+                        <div className="text-xs font-medium text-ui-500 mb-3">Videos Completed</div>
+                        <div className="inline-flex items-center gap-1 text-[10px] font-bold bg-ui-50 text-ui-600 px-2 py-1 rounded-md">
+                            <TrendingUp className="w-3 h-3 text-green-500" /> {videoCount > 0 ? `${Math.round((completedVideoCount / videoCount) * 100)}% done` : 'Start learning'}
+                        </div>
+                    </div>
 
-                        {completedPlaylists.length === 0 ? (
-                            <div style={{ textAlign: 'center', padding: '32px 0' }}>
-                                <div style={{ fontSize: 32, marginBottom: 10 }}>🎯</div>
-                                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--dash-text-primary)', marginBottom: 4 }}>
-                                    No completed playlists yet
-                                </div>
-                                <div style={{ fontSize: 12, color: 'var(--dash-text-secondary)' }}>
-                                    Finish all videos in a playlist to see it here.
-                                </div>
+                    <div className="bg-white rounded-xl border border-ui-200 p-5 shadow-sm hover:shadow-md hover:border-ui-300 transition-all group">
+                        <div className="w-10 h-10 rounded-lg bg-brand-50 flex items-center justify-center text-brand-600 mb-4 group-hover:scale-110 transition-transform">
+                            <List className="w-5 h-5" />
+                        </div>
+                        <div className="font-display text-2xl font-bold text-ui-900 mb-1">{playlistCount}</div>
+                        <div className="text-xs font-medium text-ui-500 mb-3">Total Playlists</div>
+                        <div className="inline-flex items-center gap-1 text-[10px] font-bold bg-ui-50 text-ui-600 px-2 py-1 rounded-md">
+                            <TrendingUp className="w-3 h-3 text-brand-500" /> {completedPlaylists.length > 0 ? `${completedPlaylists.length} completed` : 'Keep learning'}
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-xl border border-ui-200 p-5 shadow-sm hover:shadow-md hover:border-ui-300 transition-all group">
+                        <div className="w-10 h-10 rounded-lg bg-brand-50 flex items-center justify-center text-brand-600 mb-4 group-hover:scale-110 transition-transform">
+                            <Clock className="w-5 h-5" />
+                        </div>
+                        <div className="font-display text-2xl font-bold text-ui-900 mb-1">
+                            {totalWatchSeconds >= 3600 ? `${Math.floor(totalWatchSeconds / 3600)}h` : totalWatchSeconds > 0 ? `${Math.floor(totalWatchSeconds / 60)}m` : '—'}
+                        </div>
+                        <div className="text-xs font-medium text-ui-500 mb-3">Hours Learned</div>
+                        {totalWatchSeconds > 0 ? (
+                            <div className="inline-flex items-center gap-1 text-[10px] font-bold bg-ui-50 text-ui-600 px-2 py-1 rounded-md">
+                                <TrendingUp className="w-3 h-3 text-brand-500" /> {Math.floor(totalWatchSeconds / 60)} min total
                             </div>
                         ) : (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                                {completedPlaylists.map(pl => (
-                                    <Link
-                                        key={pl.id}
-                                        to={`/playlist/${pl.id}`}
-                                        className="dash-completed-item"
-                                        style={{ textDecoration: 'none' }}
-                                    >
-                                        <div className="dash-completed-thumb" style={{ overflow: 'hidden', padding: 0 }}>
-                                            {pl.firstVid && pl.firstVid.source === 'youtube' && extractYoutubeId(pl.firstVid.url) ? (
-                                                <img 
-                                                    src={`https://img.youtube.com/vi/${extractYoutubeId(pl.firstVid.url)}/mqdefault.jpg`} 
-                                                    alt={pl.title} 
-                                                    style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
-                                                />
-                                            ) : (
-                                                <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--dash-bg-elevated)', color: 'var(--dash-text-muted)' }}>
-                                                    <IconList size={18} />
+                            <div className="inline-flex items-center gap-1 text-[10px] font-bold bg-ui-50 text-ui-500 px-2 py-1 rounded-md">
+                                Watch to track
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {/* ── CHARTS & RIGHT COLUMN ── */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div className="lg:col-span-2 space-y-6">
+                        
+                        {/* Charts */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="bg-white border border-ui-200 rounded-xl p-5 shadow-sm">
+                                <div className="flex items-center justify-between mb-4">
+                                    <h3 className="font-bold text-ui-900 text-sm">Weekly Activity</h3>
+                                    <span className="text-[10px] font-medium text-ui-500 uppercase tracking-wider">Last 7 Days</span>
+                                </div>
+                                <div className="h-48">
+                                    {activityChartData ? (
+                                        <Bar data={activityChartData} options={ACTIVITY_CHART_OPTIONS} />
+                                    ) : (
+                                        <div className="h-full flex items-center justify-center text-ui-400 text-sm">Finish a lesson to see your chart!</div>
+                                    )}
+                                </div>
+                            </div>
+                            
+                            <div className="bg-white border border-ui-200 rounded-xl p-5 shadow-sm">
+                                <div className="flex items-center justify-between mb-4">
+                                    <h3 className="font-bold text-ui-900 text-sm">Time Spent Learning</h3>
+                                    <span className="text-[10px] font-medium text-ui-500 uppercase tracking-wider">Last 7 Days</span>
+                                </div>
+                                <div className="h-48">
+                                    {timeSpentChartData ? (
+                                        <TimeSpentChart dataDef={timeSpentChartData} />
+                                    ) : (
+                                        <div className="h-full flex items-center justify-center text-ui-400 text-sm">Start watching to track time!</div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Completed Playlists */}
+                        <div className="bg-white border border-ui-200 rounded-xl p-5 shadow-sm">
+                            <div className="flex items-center justify-between mb-6">
+                                <h3 className="font-bold text-ui-900 text-sm">Completed Playlists</h3>
+                                <Link to="/dashboard/playlists" className="text-xs font-semibold text-brand-600 hover:text-brand-700">View all &rarr;</Link>
+                            </div>
+
+                            {completedPlaylists.length === 0 ? (
+                                <div className="text-center py-8">
+                                    <div className="text-3xl mb-3">🎯</div>
+                                    <div className="text-sm font-bold text-ui-900 mb-1">No completed playlists yet</div>
+                                    <div className="text-xs text-ui-500">Finish all videos in a playlist to see it here.</div>
+                                </div>
+                            ) : (
+                                <div className="space-y-3">
+                                    {completedPlaylists.map(pl => (
+                                        <Link key={pl.id} to={`/playlist/${pl.id}`} className="flex items-center gap-4 p-3 rounded-xl hover:bg-ui-50 border border-transparent hover:border-ui-200 transition-all group">
+                                            <div className="w-12 h-12 rounded-lg bg-ui-100 flex-shrink-0 overflow-hidden border border-ui-200 flex items-center justify-center text-ui-400">
+                                                {pl.firstVid && pl.firstVid.source === 'youtube' && extractYoutubeId(pl.firstVid.url) ? (
+                                                    <img src={`https://img.youtube.com/vi/${extractYoutubeId(pl.firstVid.url)}/mqdefault.jpg`} alt={pl.title} className="w-full h-full object-cover" />
+                                                ) : (
+                                                    <List className="w-5 h-5" />
+                                                )}
+                                            </div>
+                                            <div className="flex-1 min-w-0">
+                                                <h4 className="text-sm font-bold text-ui-900 truncate mb-1 group-hover:text-brand-600 transition-colors">{pl.title}</h4>
+                                                <div className="text-xs text-ui-500 flex items-center gap-2">
+                                                    <span>{pl.totalVids} video{pl.totalVids !== 1 ? 's' : ''}</span>
+                                                    <span>•</span>
+                                                    <span>{new Date(pl.created_at).toLocaleDateString()}</span>
                                                 </div>
-                                            )}
-                                        </div>
-                                        <div style={{ flex: 1, minWidth: 0 }}>
-                                            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--dash-text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginBottom: 2 }}>
-                                                {pl.title}
                                             </div>
-                                            <div style={{ fontSize: 11.5, color: 'var(--dash-text-secondary)' }}>
-                                                {pl.totalVids} video{pl.totalVids !== 1 ? 's' : ''}
-                                                {pl.totalDuration > 0 ? ` · ${formatProgress(pl.totalDuration)}` : ''}
-                                                {' · Completed '}
-                                                {new Date(pl.created_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                                            <div className="hidden sm:flex items-center gap-1 text-xs font-bold text-green-600 bg-green-50 px-2 py-1 rounded-md border border-green-100">
+                                                <Check className="w-3 h-3" /> 100%
                                             </div>
-                                        </div>
-                                        <span className="dash-completed-badge">
-                                            <IconCheck size={10} /> 100%
-                                        </span>
-                                    </Link>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                </div>
-
-                {/* RIGHT COLUMN — Recent Activity placeholder */}
-                <div>
-                    <div className="dash-card">
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-                            <span className="dash-section-title">Recent Activity</span>
-                            <span style={{ fontSize: 11, color: 'var(--dash-text-muted)', fontStyle: 'italic' }}>Coming soon</span>
+                                        </Link>
+                                    ))}
+                                </div>
+                            )}
                         </div>
+                    </div>
 
-                        {/* Show in-progress video as a recent activity item if available */}
-                        {continueVideo ? (
-                            <div className="dash-activity-timeline">
-                                <div style={{ position: 'relative' }}>
-                                    <div className="dash-timeline-dot" />
-                                    <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--dash-text-muted)', marginBottom: 3 }}>
-                                        In progress
+                    <div className="lg:col-span-1">
+                        <div className="bg-white border border-ui-200 rounded-xl p-5 shadow-sm h-full">
+                            <div className="flex items-center justify-between mb-6">
+                                <h3 className="font-bold text-ui-900 text-sm">Recent Activity</h3>
+                            </div>
+                            
+                            {continueVideo ? (
+                                <div className="relative pl-5 border-l-2 border-ui-100 space-y-6">
+                                    <div className="relative">
+                                        <div className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full bg-white border-2 border-brand-500 ring-4 ring-brand-50"></div>
+                                        <div className="text-[10px] font-bold text-ui-400 uppercase tracking-wider mb-1">In progress</div>
+                                        <div className="text-sm font-bold text-ui-900 leading-snug mb-1">{continueVideo.video.title}</div>
+                                        <div className="text-xs text-ui-500 flex items-center gap-1.5">
+                                            <Video className="w-3 h-3 text-brand-500" />
+                                            {continueVideo.playlist?.title || 'Standalone video'} · {continueVideo.playlistProgress}% done
+                                        </div>
                                     </div>
-                                    <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--dash-text-primary)', lineHeight: 1.4 }}>
-                                        {continueVideo.video.title.length > 45
-                                            ? continueVideo.video.title.slice(0, 45) + '…'
-                                            : continueVideo.video.title}
-                                    </div>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, color: 'var(--dash-text-secondary)', marginTop: 3 }}>
-                                        <IconVideo size={11} style={{ color: 'var(--orange)' }} />
-                                        {continueVideo.playlist?.title || 'Standalone video'} · {continueVideo.playlistProgress}% done
-                                    </div>
-                                </div>
 
-                                {/* Placeholder upcoming items */}
-                                {[
-                                    { time: 'Earlier today', title: 'Activity log coming soon', sub: 'Track your full history' },
-                                    { time: 'This week', title: 'Session tracking', sub: 'Per-day breakdown coming soon' },
-                                ].map((item, i) => (
-                                    <div key={i} style={{ position: 'relative', opacity: 0.4 }}>
-                                        <div className="dash-timeline-dot dash-timeline-dot-action" />
-                                        <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--dash-text-muted)', marginBottom: 3 }}>
-                                            {item.time}
+                                    {[ { time: 'Earlier today', title: 'Activity log coming soon', sub: 'Track your full history' }, { time: 'This week', title: 'Session tracking', sub: 'Per-day breakdown coming soon' } ].map((item, i) => (
+                                        <div key={i} className="relative opacity-50">
+                                            <div className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full bg-ui-200 border-2 border-white ring-2 ring-ui-100"></div>
+                                            <div className="text-[10px] font-bold text-ui-400 uppercase tracking-wider mb-1">{item.time}</div>
+                                            <div className="text-sm font-bold text-ui-900 leading-snug mb-1">{item.title}</div>
+                                            <div className="text-xs text-ui-500">{item.sub}</div>
                                         </div>
-                                        <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--dash-text-primary)', lineHeight: 1.4 }}>
-                                            {item.title}
-                                        </div>
-                                        <div style={{ fontSize: 11.5, color: 'var(--dash-text-secondary)', marginTop: 3 }}>
-                                            {item.sub}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        ) : (
-                            <div style={{ textAlign: 'center', padding: '32px 0' }}>
-                                <div style={{ fontSize: 32, marginBottom: 10 }}>📋</div>
-                                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--dash-text-primary)', marginBottom: 4 }}>
-                                    No activity yet
+                                    ))}
                                 </div>
-                                <div style={{ fontSize: 12, color: 'var(--dash-text-secondary)' }}>
-                                    Your learning history will appear here once you start watching.
+                            ) : (
+                                <div className="text-center py-12">
+                                    <div className="text-3xl mb-3">📋</div>
+                                    <div className="text-sm font-bold text-ui-900 mb-1">No activity yet</div>
+                                    <div className="text-xs text-ui-500">Your history will appear here.</div>
                                 </div>
-                            </div>
-                        )}
+                            )}
+                        </div>
                     </div>
                 </div>
+
             </div>
         </Layout>
     );

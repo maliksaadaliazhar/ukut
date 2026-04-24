@@ -1,0 +1,1 @@
+CREATE TABLE public.activity_feed ( id uuid default uuid_generate_v4() primary key, sender_id uuid references auth.users not null, receiver_id uuid references auth.users not null, action_type text not null check (action_type in ('share_video', 'share_playlist')), entity_id uuid not null, created_at timestamp with time zone default timezone('utc'::text, now()) not null );

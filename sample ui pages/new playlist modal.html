@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UKut | Create Playlist Modal (Light Theme)</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        },
+                        brand: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            500: '#f97316',
+                            600: '#ea580c',
+                            700: '#c2410c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .bg-grid-pattern {
+            background-image: 
+                linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased h-screen w-screen flex items-center justify-center p-4 bg-grid-pattern">
+
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+        
+        <div class="w-full max-w-[700px] bg-white border border-slate-200 rounded-2xl shadow-xl flex flex-col overflow-hidden">
+            
+            <div class="px-6 py-5 flex items-center justify-between border-b border-slate-100 bg-white">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center border border-brand-100 shadow-sm">
+                        <i data-lucide="folder" class="w-4 h-4"></i>
+                    </div>
+                    <h2 class="font-display text-xl font-bold text-slate-900 tracking-tight">Create Playlist</h2>
+                </div>
+                <button class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors border border-slate-100">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-3 border-b border-slate-100 bg-slate-50/50">
+                <button onclick="switchTab('empty')" id="tab-empty" class="tab-btn py-4 text-sm font-semibold transition-all bg-white text-brand-600 border-b-2 border-brand-500">
+                    Create Empty
+                </button>
+                <button onclick="switchTab('paste')" id="tab-paste" class="tab-btn py-4 text-sm font-medium transition-all text-slate-500 hover:text-slate-800 border-b-2 border-transparent hover:bg-slate-50">
+                    Paste YouTube Link
+                </button>
+                <button onclick="switchTab('search')" id="tab-search" class="tab-btn py-4 text-sm font-medium transition-all text-slate-500 hover:text-slate-800 border-b-2 border-transparent hover:bg-slate-50">
+                    Search YouTube
+                </button>
+            </div>
+
+            <div class="p-6 h-[260px] bg-white">
+                
+                <div id="view-empty" class="tab-content flex flex-col space-y-6">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 tracking-wider uppercase mb-2">Playlist Title</label>
+                        <div class="relative shadow-sm rounded-xl">
+                            <input type="text" placeholder="e.g. Study Mix" class="w-full bg-white border border-brand-500 rounded-xl px-4 py-3.5 text-slate-900 font-medium placeholder:text-slate-400 focus:outline-none ring-4 ring-brand-500/10 transition-all">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 tracking-wider uppercase mb-2">Description (Optional)</label>
+                        <div class="relative shadow-sm rounded-xl">
+                            <input type="text" placeholder="What's this playlist about?" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3.5 text-slate-900 font-medium placeholder:text-slate-400 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-paste" class="tab-content hidden flex flex-col">
+                    <label class="block text-xs font-bold text-slate-400 tracking-wider uppercase mb-2">YouTube Playlist URL</label>
+                    <div class="relative shadow-sm rounded-xl">
+                        <i data-lucide="link" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+                        <input type="text" placeholder="https://youtube.com/playlist?list=..." class="w-full bg-white border border-slate-200 rounded-xl pl-12 pr-4 py-3.5 text-slate-900 font-medium placeholder:text-slate-400 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all">
+                    </div>
+                </div>
+
+                <div id="view-search" class="tab-content hidden flex flex-col h-full">
+                    <div class="relative shadow-sm rounded-xl">
+                        <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-500"></i>
+                        <input type="text" placeholder="Search for playlists..." value="|" class="w-full bg-white border border-brand-500 rounded-xl pl-12 pr-4 py-3.5 text-slate-900 font-medium placeholder:text-slate-400 focus:outline-none ring-4 ring-brand-500/10 transition-all">
+                    </div>
+                    
+                    <div class="flex-1 flex items-center justify-center">
+                        <p class="text-slate-500 text-sm font-medium">Start typing to search YouTube</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="px-6 py-5 border-t border-slate-100 flex items-center justify-end gap-4 bg-slate-50/50 rounded-b-2xl">
+                <button class="text-sm font-semibold text-slate-600 hover:text-slate-900 px-4 py-2 transition-colors">
+                    Cancel
+                </button>
+                
+                <button id="action-btn" class="px-6 py-2.5 rounded-xl text-sm font-semibold transition-all bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200 shadow-sm">
+                    Create Playlist
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        function switchTab(tabId) {
+            const tabs = ['empty', 'paste', 'search'];
+            
+            tabs.forEach(id => {
+                const btn = document.getElementById(`tab-${id}`);
+                const view = document.getElementById(`view-${id}`);
+                
+                // Reset to inactive state (Light Mode styling)
+                btn.className = "tab-btn py-4 text-sm font-medium transition-all text-slate-500 hover:text-slate-800 border-b-2 border-transparent hover:bg-slate-50";
+                
+                view.classList.add('hidden');
+                view.classList.remove('flex');
+            });
+
+            // Set active state (Light Mode styling)
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            activeBtn.className = "tab-btn py-4 text-sm font-semibold transition-all bg-white text-brand-600 border-b-2 border-brand-500";
+            
+            const activeView = document.getElementById(`view-${tabId}`);
+            activeView.classList.remove('hidden');
+            activeView.classList.add('flex');
+
+            // Update Footer Button state
+            const actionBtn = document.getElementById('action-btn');
+            
+            // Standardizing disabled vs active states for the Light Theme
+            const disabledClass = "px-6 py-2.5 rounded-xl text-sm font-semibold transition-all bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200 shadow-sm";
+            const activeClass = "px-6 py-2.5 rounded-xl text-sm font-semibold transition-all bg-brand-600 hover:bg-brand-700 text-white shadow-sm shadow-brand-500/20";
+
+            if (tabId === 'empty') {
+                actionBtn.innerText = "Create Playlist";
+                actionBtn.className = disabledClass;
+            } 
+            else if (tabId === 'paste') {
+                actionBtn.innerText = "Import 0 Videos";
+                actionBtn.className = disabledClass;
+            } 
+            else if (tabId === 'search') {
+                actionBtn.innerText = "Import 0 Videos";
+                actionBtn.className = activeClass;
+            }
+        }
+    </script>
+</body>
+</html>

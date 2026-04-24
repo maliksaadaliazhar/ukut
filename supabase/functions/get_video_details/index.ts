@@ -43,7 +43,7 @@ serve(async (req) => {
     const YOUTUBE_API_KEY = Deno.env.get('YOUTUBE_API_KEY');
     if (!YOUTUBE_API_KEY) throw new Error('YOUTUBE_API_KEY is not configured.');
 
-    const url = `https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${videoId}&key=${YOUTUBE_API_KEY}`;
+    const url = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${videoId}&key=${YOUTUBE_API_KEY}`;
     
     const response = await fetch(url);
     const result = await response.json();
@@ -60,10 +60,24 @@ serve(async (req) => {
     }
 
     const snippet = result.items[0].snippet;
+    const contentDetails = result.items[0].contentDetails;
+    
+    let duration_seconds = 0;
+    if (contentDetails?.duration) {
+      const match = contentDetails.duration.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+      if (match) {
+        const hours = parseInt(match[1] || '0', 10);
+        const mins = parseInt(match[2] || '0', 10);
+        const secs = parseInt(match[3] || '0', 10);
+        duration_seconds = hours * 3600 + mins * 60 + secs;
+      }
+    }
+
     const finalData = {
       title: snippet.title,
       description: snippet.description,
       thumbnail: snippet.thumbnails?.high?.url || snippet.thumbnails?.default?.url,
+      duration_seconds
     };
 
     // Store in cache

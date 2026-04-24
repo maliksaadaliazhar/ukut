@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trees & Binary Search Trees — UKut</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50:  '#fff7ed',
+                            100: '#ffedd5',
+                            200: '#fed7aa',
+                            400: '#fb923c',
+                            500: '#f97316',
+                            600: '#ea580c',
+                            700: '#c2410c',
+                        }
+                    },
+                    animation: {
+                        'pulse-glow': 'pulseGlow 3s cubic-bezier(0.4,0,0.6,1) infinite',
+                        'float':      'float 6s ease-in-out infinite',
+                        'fill-bar':   'fillBar 1.8s ease-out forwards',
+                    },
+                    keyframes: {
+                        pulseGlow: {
+                            '0%,100%': { opacity: '0.4', transform: 'scale(1)' },
+                            '50%':     { opacity: '0.8', transform: 'scale(1.05)' },
+                        },
+                        float: {
+                            '0%,100%': { transform: 'translateY(0)' },
+                            '50%':     { transform: 'translateY(-8px)' },
+                        },
+                        fillBar: {
+                            '0%':   { width: '0%' },
+                            '100%': { width: '72%' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f8fafc; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .glass-panel {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.55);
+        }
+        .bg-grid-pattern {
+            background-image:
+                linear-gradient(to right,  rgba(15,23,42,0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15,23,42,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased overflow-x-hidden">
+
+    <!-- Ambient Glows -->
+    <div class="fixed top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-brand-500/10 blur-[120px] pointer-events-none z-[-1]"></div>
+    <div class="fixed bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-blue-500/5 blur-[120px] pointer-events-none z-[-1]"></div>
+
+    <!-- ─── Navbar ─── -->
+    <nav class="fixed top-0 left-0 right-0 z-50 px-6 py-4 transition-all duration-300" id="navbar">
+        <div class="max-w-6xl mx-auto glass-panel rounded-full px-6 py-3 flex items-center justify-between shadow-sm">
+            <a href="#" class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white font-display font-bold text-lg leading-none shadow-md shadow-brand-500/20">U</div>
+                <span class="font-display font-bold text-xl tracking-tight text-slate-900">UKut</span>
+            </a>
+            <div class="flex items-center gap-4">
+                <a href="#" class="hidden md:block text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">Sign In</a>
+                <a href="#" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-5 py-2.5 rounded-full transition-all transform hover:scale-105 hover:shadow-lg shadow-slate-900/20">
+                    Get Started Free
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ─── Page badge strip ─── -->
+    <div class="pt-24 pb-6 bg-grid-pattern">
+        <div class="max-w-6xl mx-auto px-6 pt-4">
+            <div data-aos="fade-down" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm text-xs font-medium text-slate-500">
+                <i data-lucide="video" class="w-3.5 h-3.5 text-brand-500"></i>
+                Shared Video
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── Main Two-Column Layout ─── -->
+    <main class="pb-16 bg-grid-pattern">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="flex flex-col lg:flex-row gap-7 items-start">
+
+                <!-- ══ LEFT COLUMN: Player + Title + Description ══ -->
+                <div class="flex-1 min-w-0">
+
+                    <!-- Player -->
+                    <div data-aos="fade-up" class="relative bg-slate-900 rounded-2xl overflow-hidden shadow-2xl shadow-slate-300/40 mb-5">
+                        <div class="aspect-video w-full">
+                            <iframe
+                                class="w-full h-full"
+                                src="https://www.youtube.com/embed/oSWTXtMglKE?rel=0&modestbranding=1"
+                                title="Trees & Binary Search Trees"
+                                frameborder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                    </div>
+
+                    <!-- Title + meta pills -->
+                    <div data-aos="fade-up" data-aos-delay="60" class="mb-4">
+                        <h1 class="font-display text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight mb-3">
+                            Trees &amp; Binary Search Trees
+                        </h1>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="inline-flex items-center gap-1.5 text-xs text-slate-500 bg-white border border-slate-200 px-3 py-1 rounded-full shadow-sm">
+                                <i data-lucide="clock" class="w-3 h-3 text-brand-500"></i>
+                                52:10
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 text-xs text-slate-500 bg-white border border-slate-200 px-3 py-1 rounded-full shadow-sm">
+                                <i data-lucide="eye" class="w-3 h-3 text-brand-500"></i>
+                                1.4k views
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div data-aos="fade-up" data-aos-delay="80" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <h2 class="font-display font-bold text-sm text-slate-900 mb-3">About this video</h2>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-3">
+                            In this lesson, we explore tree data structures from the ground up — starting with the concept of nodes and edges, building up to binary trees, and culminating in binary search trees (BSTs). You'll learn how to insert, search, and delete nodes, and understand the time complexity implications of balanced vs. unbalanced trees.
+                        </p>
+                        <p class="text-slate-500 text-sm leading-relaxed">
+                            By the end of this video you'll be comfortable implementing a BST in code and reasoning about tree traversal algorithms — pre-order, in-order, and post-order — with real worked examples.
+                        </p>
+                    </div>
+
+                </div>
+                <!-- ══ END LEFT ══ -->
+
+                <!-- ══ RIGHT COLUMN: Sidebar ══ -->
+                <div class="w-full lg:w-[320px] xl:w-[340px] shrink-0 space-y-4">
+
+                    <!-- Shared By -->
+                    <div data-aos="fade-left" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-4">Shared by</p>
+                        <div class="flex items-center gap-3 mb-5">
+                            <img src="https://i.pravatar.cc/150?img=33" alt="Creator" class="w-12 h-12 rounded-full border-2 border-white shadow-sm ring-2 ring-slate-100">
+                            <div>
+                                <p class="font-display font-bold text-sm text-slate-900">Marcus T.</p>
+                                <p class="text-xs text-slate-400 mt-0.5">Self-taught Developer</p>
+                            </div>
+                        </div>
+                        <!-- Add to Library -->
+                        <button class="w-full flex items-center justify-center gap-2 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition-all transform hover:-translate-y-0.5 hover:shadow-lg shadow-slate-900/10">
+                            <i data-lucide="library" class="w-4 h-4"></i>
+                            Add to My Library
+                        </button>
+                    </div>
+
+                    <!-- About UKut + Features -->
+                    <div data-aos="fade-left" data-aos-delay="80" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-44 h-44 bg-brand-500/5 rounded-full blur-2xl -mr-12 -mt-12 pointer-events-none"></div>
+
+                        <div class="relative z-10">
+                            <!-- UKut header -->
+                            <div class="flex items-center gap-2 mb-1">
+                                <div class="w-6 h-6 rounded-md bg-brand-600 flex items-center justify-center text-white font-display font-bold text-xs leading-none shadow-sm">U</div>
+                                <span class="font-display font-bold text-sm text-slate-900">UKut</span>
+                            </div>
+                            <p class="text-xs text-slate-500 leading-relaxed mb-5 mt-1">
+                                The syllabus for YouTube. Turn scattered videos into structured courses — with reading materials, progress tracking, and collaboration.
+                            </p>
+
+                            <!-- 3 Feature rows -->
+                            <div class="space-y-2.5 mb-5">
+
+                                <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 group hover:border-brand-100 hover:bg-brand-50/40 transition-colors cursor-default">
+                                    <div class="w-8 h-8 rounded-lg bg-white border border-slate-200 group-hover:border-brand-100 group-hover:bg-brand-50 flex items-center justify-center text-slate-500 group-hover:text-brand-600 transition-colors shrink-0 shadow-sm">
+                                        <i data-lucide="eye-off" class="w-4 h-4"></i>
+                                    </div>
+                                    <div class="min-w-0 pt-0.5">
+                                        <p class="text-xs font-semibold text-slate-800">Distraction-Free</p>
+                                        <p class="text-[11px] text-slate-500 leading-relaxed mt-0.5">No recommendations. No rabbit holes.</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 group hover:border-brand-100 hover:bg-brand-50/40 transition-colors cursor-default">
+                                    <div class="w-8 h-8 rounded-lg bg-white border border-slate-200 group-hover:border-brand-100 group-hover:bg-brand-50 flex items-center justify-center text-slate-500 group-hover:text-brand-600 transition-colors shrink-0 shadow-sm">
+                                        <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+                                    </div>
+                                    <div class="min-w-0 pt-0.5">
+                                        <p class="text-xs font-semibold text-slate-800">Visual Progress</p>
+                                        <p class="text-[11px] text-slate-500 leading-relaxed mt-0.5">Never lose your place again.</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 group hover:border-brand-100 hover:bg-brand-50/40 transition-colors cursor-default">
+                                    <div class="w-8 h-8 rounded-lg bg-white border border-slate-200 group-hover:border-brand-100 group-hover:bg-brand-50 flex items-center justify-center text-slate-500 group-hover:text-brand-600 transition-colors shrink-0 shadow-sm">
+                                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                                    </div>
+                                    <div class="min-w-0 pt-0.5">
+                                        <p class="text-xs font-semibold text-slate-800">Share & Collaborate</p>
+                                        <p class="text-[11px] text-slate-500 leading-relaxed mt-0.5">Build syllabi and share with the world.</p>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Get Started CTA -->
+                            <a href="#" class="w-full flex items-center justify-center gap-2 py-3 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl transition-all transform hover:-translate-y-0.5 hover:shadow-lg hover:shadow-brand-500/25">
+                                Get Started Free
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </a>
+                            <p class="text-center text-[11px] text-slate-400 mt-2">No credit card required.</p>
+                        </div>
+                    </div>
+
+                    <!-- Progress Teaser (dark card) -->
+                    <div data-aos="fade-left" data-aos-delay="160" class="bg-slate-900 rounded-2xl border border-slate-800 p-5 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-40 h-40 bg-brand-500/10 rounded-full blur-2xl -mr-12 -mt-12 pointer-events-none"></div>
+                        <div class="relative z-10">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-3">Your Progress</p>
+                            <div class="mb-1.5 flex justify-between text-xs font-medium">
+                                <span class="text-slate-400">This video</span>
+                                <span class="text-brand-400">Sign in to track</span>
+                            </div>
+                            <div class="h-2 w-full bg-slate-800 rounded-full overflow-hidden mb-4">
+                                <div class="h-full bg-gradient-to-r from-brand-600 to-brand-400 rounded-full w-0 animate-fill-bar"></div>
+                            </div>
+                            <a href="#" class="w-full flex items-center justify-center gap-2 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-600 text-white text-xs font-semibold rounded-xl transition-all">
+                                <i data-lucide="log-in" class="w-3.5 h-3.5 text-brand-400"></i>
+                                Sign In to Track Progress
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+                <!-- ══ END RIGHT ══ -->
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ─── Mini Feature Strip ─── -->
+    <section class="py-16 border-t border-slate-200 bg-white">
+        <div class="max-w-6xl mx-auto px-6">
+
+            <div data-aos="fade-up" class="text-center mb-12">
+                <span class="text-brand-600 font-semibold tracking-wide text-xs uppercase mb-2 block">Why UKut?</span>
+                <h2 class="font-display text-2xl md:text-3xl font-bold text-slate-900">Turn YouTube into your university.</h2>
+                <p class="text-slate-500 text-sm mt-2 max-w-md mx-auto">We took the best educational content in the world and gave it the structure of a premium university course.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                <!-- Card 1 -->
+                <div data-aos="fade-up" data-aos-delay="0" class="bg-slate-50 rounded-2xl p-7 border border-slate-200 hover:shadow-md hover:border-slate-300 transition-all group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-brand-50 rounded-full blur-2xl -mr-10 -mt-10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="relative z-10">
+                        <div class="w-11 h-11 bg-white rounded-xl border border-slate-200 flex items-center justify-center text-slate-600 group-hover:text-brand-600 group-hover:border-brand-100 group-hover:bg-brand-50 transition-colors mb-5 shadow-sm">
+                            <i data-lucide="eye-off" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-base text-slate-900 mb-2">Distraction-Free Learning</h3>
+                        <p class="text-slate-500 text-sm leading-relaxed">We strip away the algorithm, recommendations, and comments — leaving only the knowledge.</p>
+                    </div>
+                </div>
+
+                <!-- Card 2 (dark) -->
+                <div data-aos="fade-up" data-aos-delay="100" class="bg-slate-900 rounded-2xl p-7 border border-slate-800 hover:border-slate-700 transition-all group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-brand-500/10 rounded-full blur-2xl -mr-10 -mt-10"></div>
+                    <div class="relative z-10">
+                        <div class="w-11 h-11 bg-slate-800 rounded-xl border border-slate-700 flex items-center justify-center text-brand-400 mb-5 shadow-sm">
+                            <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-base text-white mb-2">Visual Progress Tracking</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">Watch your progress bar fill up as you complete videos. Know where you left off, always.</p>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div data-aos="fade-up" data-aos-delay="200" class="bg-slate-50 rounded-2xl p-7 border border-slate-200 hover:shadow-md hover:border-slate-300 transition-all group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-brand-50 rounded-full blur-2xl -mr-10 -mt-10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="relative z-10">
+                        <div class="w-11 h-11 bg-white rounded-xl border border-slate-200 flex items-center justify-center text-slate-600 group-hover:text-brand-600 group-hover:border-brand-100 group-hover:bg-brand-50 transition-colors mb-5 shadow-sm">
+                            <i data-lucide="share-2" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-base text-slate-900 mb-2">Share Your Syllabus</h3>
+                        <p class="text-slate-500 text-sm leading-relaxed">Every syllabus gets a unique link. Share with friends, a study group, or the whole internet.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom CTA -->
+            <div data-aos="fade-up" data-aos-delay="150" class="text-center mt-10">
+                <a href="#" class="inline-flex items-center gap-2 px-8 py-3.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl transition-all transform hover:-translate-y-0.5 hover:shadow-xl hover:shadow-brand-500/25">
+                    Start Learning for Free
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+                <p class="text-xs text-slate-400 mt-3">No credit card required. Build your first syllabus today.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ─── Footer ─── -->
+    <footer class="bg-slate-950 py-12 border-t border-slate-900">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 rounded-md bg-brand-600 flex items-center justify-center text-white font-display font-bold text-xs">U</div>
+                    <span class="font-display font-bold text-lg tracking-tight text-white">UKut</span>
+                </div>
+                <div class="flex items-center gap-6 text-sm text-slate-400">
+                    <a href="#" class="hover:text-white transition-colors">Features</a>
+                    <a href="#" class="hover:text-white transition-colors">Pricing</a>
+                    <a href="#" class="hover:text-white transition-colors">FAQ</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms</a>
+                    <a href="#" class="hover:text-white transition-colors">Privacy</a>
+                </div>
+                <div class="flex items-center gap-4 text-slate-500">
+                    <a href="#" class="hover:text-white transition-colors"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                    <a href="#" class="hover:text-white transition-colors"><i data-lucide="github" class="w-5 h-5"></i></a>
+                    <a href="#" class="hover:text-white transition-colors"><i data-lucide="linkedin" class="w-5 h-5"></i></a>
+                </div>
+            </div>
+            <div class="mt-8 text-center md:text-left text-xs text-slate-600">
+                &copy; 2024 UKut Learning Platform. Not affiliated with YouTube or Google LLC.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+        AOS.init({ duration: 700, easing: 'ease-out-cubic', once: true, offset: 40 });
+
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('py-2'); navbar.classList.remove('py-4');
+            } else {
+                navbar.classList.add('py-4'); navbar.classList.remove('py-2');
+            }
+        });
+    </script>
+</body>
+</html>

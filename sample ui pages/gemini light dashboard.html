@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UKut | Dashboard</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        },
+                        brand: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            500: '#f97316',
+                            600: '#ea580c',
+                            700: '#c2410c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .bg-grid-pattern {
+            background-image: 
+                linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* Custom scrollbar for an app-like feel */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen selection:bg-brand-500 selection:text-white bg-grid-pattern pb-12">
+
+    <header class="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white font-display font-bold text-lg leading-none shadow-sm">
+                    U
+                </div>
+                <span class="font-display font-bold text-xl tracking-tight text-slate-900">UKut</span>
+            </div>
+            
+            <div class="w-9 h-9 rounded-full bg-slate-200 border border-slate-300 flex items-center justify-center font-display font-bold text-sm text-slate-600 shadow-sm cursor-pointer hover:border-brand-300 transition-colors">
+                MT
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 pt-8">
+        
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+            <div>
+                <h1 class="font-display text-3xl font-bold text-slate-900">Good evening, Malik 👋</h1>
+                <p class="text-slate-500 mt-1">Here's your learning overview for today.</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="relative shadow-sm rounded-xl hidden sm:block">
+                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                    <input type="text" placeholder="Search" class="w-48 pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-all">
+                </div>
+                <button class="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2 rounded-xl text-sm font-semibold transition-all shadow-sm shadow-brand-500/20 flex items-center gap-2">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Add Video
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-8 relative group">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand-500 to-brand-300"></div>
+            <div class="absolute -top-24 -right-24 w-64 h-64 bg-brand-50 rounded-full blur-3xl opacity-50 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"></div>
+
+            <div class="p-6 md:p-8 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 relative z-10">
+                
+                <div class="flex-1 w-full">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-brand-50 border border-brand-100 text-brand-700 text-xs font-bold uppercase tracking-wider rounded-full">
+                            <i data-lucide="clock" class="w-3.5 h-3.5"></i> Continue where you left
+                        </div>
+                        <div class="lg:hidden inline-flex items-center gap-1.5 px-3 py-1 bg-slate-50 border border-slate-200 text-slate-600 text-xs font-semibold rounded-full">
+                            <i data-lucide="timer" class="w-3.5 h-3.5"></i> 4 min remaining
+                        </div>
+                    </div>
+                    
+                    <h2 class="font-display text-2xl md:text-3xl font-bold text-slate-900 mb-2">Short Tutorials</h2>
+                    <p class="text-sm text-slate-600 mb-6 flex items-center gap-1 flex-wrap">
+                        Currently on: <span class="font-semibold text-slate-900">Google Antigravity + Claude Code 🚀 AI Coding Tips (Adding App Auth)</span>
+                    </p>
+
+                    <div class="flex items-center gap-6 text-sm font-medium text-slate-500 mb-4">
+                        <span class="flex items-center gap-1.5"><i data-lucide="video" class="w-4 h-4 text-slate-400"></i> 3 videos</span>
+                        <span class="flex items-center gap-1.5"><i data-lucide="eye" class="w-4 h-4 text-slate-400"></i> Watched 30 min so far</span>
+                    </div>
+
+                    <div class="mb-8">
+                        <div class="flex justify-between text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                            <span>Playlist Progress</span>
+                            <span class="text-brand-600">29%</span>
+                        </div>
+                        <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-brand-500 rounded-full w-[29%]"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <button class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-sm shadow-brand-500/20 flex items-center gap-2">
+                            <i data-lucide="play" class="w-4 h-4 fill-current"></i> Resume Learning
+                        </button>
+                        <button class="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-6 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-sm flex items-center gap-2">
+                            <i data-lucide="list" class="w-4 h-4"></i> View Playlist
+                        </button>
+                    </div>
+                </div>
+
+                <div class="hidden lg:flex flex-col items-center gap-3 shrink-0">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-50 border border-slate-200 text-slate-600 text-xs font-semibold rounded-full self-end mb-1">
+                        <i data-lucide="timer" class="w-3.5 h-3.5"></i> 4 min remaining
+                    </div>
+                    
+                    <div class="relative w-64 aspect-video rounded-xl overflow-hidden border border-slate-200 shadow-sm group-hover:shadow-md transition-shadow cursor-pointer">
+                        <img src="https://images.unsplash.com/photo-1618477247222-ac60c6218a55?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Video Thumbnail" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
+                            <div class="w-12 h-12 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center text-slate-900 shadow-lg transform group-hover:scale-110 transition-transform">
+                                <i data-lucide="play" class="w-5 h-5 ml-1 fill-current"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center w-64">
+                        <p class="text-xs font-semibold text-slate-900 truncate">Google Antigravity + Claude Code...</p>
+                        <p class="text-[10px] text-slate-500 mt-0.5">29% completed</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                <div class="w-10 h-10 bg-brand-50 text-brand-600 rounded-xl flex items-center justify-center border border-brand-100 mb-4">
+                    <i data-lucide="video" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-display text-3xl font-bold text-slate-900 mb-1">213</h3>
+                <p class="text-sm font-medium text-slate-500 mb-3">Videos Saved</p>
+                <div class="inline-flex items-center gap-1 bg-brand-50 text-brand-700 text-xs font-bold px-2 py-1 rounded border border-brand-100">
+                    <i data-lucide="chevron-up" class="w-3 h-3"></i> in your library
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                <div class="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center border border-blue-100 mb-4">
+                    <i data-lucide="check-circle" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-display text-3xl font-bold text-slate-900 mb-1">18</h3>
+                <p class="text-sm font-medium text-slate-500 mb-3">Videos Completed</p>
+                <div class="inline-flex items-center gap-1 bg-brand-50 text-brand-700 text-xs font-bold px-2 py-1 rounded border border-brand-100">
+                    <i data-lucide="chevron-up" class="w-3 h-3"></i> 8% done
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                <div class="w-10 h-10 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center border border-purple-100 mb-4">
+                    <i data-lucide="list" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-display text-3xl font-bold text-slate-900 mb-1">14</h3>
+                <p class="text-sm font-medium text-slate-500 mb-3">Total Playlists</p>
+                <div class="inline-flex items-center gap-1 bg-brand-50 text-brand-700 text-xs font-bold px-2 py-1 rounded border border-brand-100">
+                    <i data-lucide="chevron-up" class="w-3 h-3"></i> 2 completed
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                <div class="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center border border-emerald-100 mb-4">
+                    <i data-lucide="clock" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-display text-3xl font-bold text-slate-900 mb-1">5h</h3>
+                <p class="text-sm font-medium text-slate-500 mb-3">Hours Learned</p>
+                <div class="inline-flex items-center gap-1 bg-brand-50 text-brand-700 text-xs font-bold px-2 py-1 rounded border border-brand-100">
+                    <i data-lucide="chevron-up" class="w-3 h-3"></i> 335 min total
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <div class="lg:col-span-2 space-y-6">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="font-display font-bold text-slate-900">Weekly Activity</h3>
+                            <span class="text-xs text-slate-400 font-medium uppercase tracking-wider">Last 7 days</span>
+                        </div>
+                        
+                        <div class="flex-1 flex items-end justify-between gap-2 pt-4 relative h-40 border-b border-slate-100 pb-2">
+                            <div class="absolute w-full h-full flex flex-col justify-between top-0 left-0 pointer-events-none opacity-50 z-0">
+                                <div class="border-t border-slate-100 w-full h-0"></div>
+                                <div class="border-t border-slate-100 w-full h-0"></div>
+                                <div class="border-t border-slate-100 w-full h-0"></div>
+                                <div class="border-t border-slate-100 w-full h-0"></div>
+                            </div>
+                            
+                            <div class="absolute -top-2 right-0 flex items-center gap-3 text-xs font-medium text-slate-500 z-10 bg-white pl-2">
+                                <span class="flex items-center gap-1"><div class="w-2 h-2 rounded-sm bg-brand-500"></div> Videos</span>
+                                <span class="flex items-center gap-1"><div class="w-2 h-2 rounded-sm bg-brand-200"></div> Readings</span>
+                            </div>
+
+                            <div class="w-full flex flex-col items-center justify-end h-full z-10 group"><div class="w-6 bg-brand-500 rounded-t-md h-0 transition-all"></div><span class="text-[10px] text-slate-400 mt-2">Fri</span></div>
+                            <div class="w-full flex flex-col items-center justify-end h-full z-10 group"><div class="w-6 bg-brand-500 rounded-t-md h-0 transition-all"></div><span class="text-[10px] text-slate-400 mt-2">Sat</span></div>
+                            <div class="w-full flex flex-col items-center justify-end h-full z-10 group"><div class="w-6 bg-brand-500 rounded-t-md h-0 transition-all"></div><span class="text-[10px] text-slate-400 mt-2">Sun</span></div>
+                            <div class="w-full flex flex-col items-center justify-end h-full z-10 group"><div class="w-6 bg-brand-500 rounded-t-md h-0 transition-all"></div><span class="text-[10px] text-slate-400 mt-2">Mon</span></div>
+                            <div class="w-full flex flex-col items-center justify-end h-full z-10 group"><div class="w-6 bg-brand-500 rounded-t-md h-[80%] hover:bg-brand-600 transition-colors shadow-sm cursor-pointer"></div><span class="text-[10px] text-slate-900 font-bold mt-2">Tue</span></div>
+                            <div class="w-full flex flex-col items-center justify-end h-full z-10 group"><div class="w-6 bg-brand-500 rounded-t-md h-0 transition-all"></div><span class="text-[10px] text-slate-400 mt-2">Wed</span></div>
+                            <div class="w-full flex flex-col items-center justify-end h-full z-10 group"><div class="w-6 bg-brand-500 rounded-t-md h-0 transition-all"></div><span class="text-[10px] text-slate-400 mt-2">Thu</span></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="font-display font-bold text-slate-900">Time Spent Learning</h3>
+                            <span class="text-xs text-slate-400 font-medium uppercase tracking-wider">Last 7 days</span>
+                        </div>
+                        
+                        <div class="flex-1 relative h-40 border-b border-slate-100 pb-2">
+                            <div class="absolute w-full h-full flex flex-col justify-between top-0 left-6 pointer-events-none opacity-50 z-0">
+                                <div class="border-t border-slate-100 w-full h-0"></div>
+                                <div class="border-t border-slate-100 w-full h-0"></div>
+                                <div class="border-t border-slate-100 w-full h-0"></div>
+                                <div class="border-t border-slate-100 w-full h-0"></div>
+                            </div>
+                            
+                            <div class="absolute left-0 top-0 h-full flex flex-col justify-between text-[10px] text-slate-400 pb-6">
+                                <span>1.2</span>
+                                <span>0.8</span>
+                                <span>0.4</span>
+                                <span>0</span>
+                            </div>
+
+                            <svg class="absolute top-0 left-8 w-[calc(100%-2rem)] h-[calc(100%-1.5rem)] overflow-visible z-10" preserveAspectRatio="none" viewBox="0 0 100 100">
+                                <defs>
+                                    <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#f97316" stop-opacity="0.2"/>
+                                        <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M 0 100 L 16 100 L 32 100 L 48 100 L 64 20 L 80 100 L 100 5 L 100 100 Z" fill="url(#lineGrad)"></path>
+                                <path d="M 0 100 L 16 100 L 32 100 L 48 100 L 64 20 L 80 100 L 100 5" fill="none" stroke="#f97316" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+                                <circle cx="0" cy="100" r="3" fill="white" stroke="#f97316" stroke-width="2"/>
+                                <circle cx="16" cy="100" r="3" fill="white" stroke="#f97316" stroke-width="2"/>
+                                <circle cx="32" cy="100" r="3" fill="white" stroke="#f97316" stroke-width="2"/>
+                                <circle cx="48" cy="100" r="3" fill="white" stroke="#f97316" stroke-width="2"/>
+                                <circle cx="64" cy="20" r="3" fill="white" stroke="#f97316" stroke-width="2"/>
+                                <circle cx="80" cy="100" r="3" fill="white" stroke="#f97316" stroke-width="2"/>
+                                <circle cx="100" cy="5" r="4" fill="#f97316"/>
+                            </svg>
+
+                            <div class="absolute bottom-0 left-8 w-[calc(100%-2rem)] flex justify-between text-[10px] text-slate-400">
+                                <span>Fri</span><span>Sat</span><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-green-50 rounded-full blur-3xl opacity-60 pointer-events-none -mr-20 -mt-20"></div>
+
+                    <div class="flex items-center justify-between mb-6 relative z-10">
+                        <div>
+                            <h3 class="font-display font-bold text-2xl text-slate-900">Completed Playlists</h3>
+                            <p class="text-sm text-slate-500 mt-0.5">Your trophies of knowledge.</p>
+                        </div>
+                        <a href="#" class="text-sm font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1 transition-colors">
+                            View all <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 relative z-10">
+                        
+                        <div class="group relative bg-white border border-slate-200 hover:border-green-300 rounded-xl p-4 flex gap-4 items-center shadow-sm hover:shadow-md transition-all cursor-pointer overflow-hidden">
+                            <div class="absolute left-0 top-0 bottom-0 w-1 bg-green-500"></div>
+                            
+                            <div class="relative w-20 h-20 rounded-lg shrink-0 border border-slate-100 bg-slate-50 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1596496181848-3091d4878b24?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="Math Notes" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity">
+                                
+                                <div class="absolute inset-0 bg-green-900/40 flex items-center justify-center backdrop-blur-[1px]">
+                                    <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-md">
+                                        <i data-lucide="check" class="w-5 h-5 text-green-500 stroke-[3]"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <h4 class="font-bold text-slate-900 truncate text-base">Right now k map</h4>
+                                </div>
+                                <p class="text-xs text-slate-500 mb-2 font-medium">3 videos • 52 min</p>
+                                
+                                <div class="flex items-center justify-between">
+                                    <div class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-green-600 bg-green-50 px-2 py-0.5 rounded border border-green-100">
+                                        Completed Apr 2026
+                                    </div>
+                                    <span class="text-xs font-semibold text-brand-600 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all flex items-center gap-1">
+                                        Review <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="group relative bg-white border border-slate-200 hover:border-green-300 rounded-xl p-4 flex gap-4 items-center shadow-sm hover:shadow-md transition-all cursor-pointer overflow-hidden">
+                            <div class="absolute left-0 top-0 bottom-0 w-1 bg-green-500"></div>
+                            
+                            <div class="relative w-20 h-20 rounded-lg shrink-0 border border-slate-100 bg-slate-50 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="Lecture" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity">
+                                
+                                <div class="absolute inset-0 bg-green-900/40 flex items-center justify-center backdrop-blur-[1px]">
+                                    <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-md">
+                                        <i data-lucide="check" class="w-5 h-5 text-green-500 stroke-[3]"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <h4 class="font-bold text-slate-900 truncate text-base">Pakistan And Counting</h4>
+                                </div>
+                                <p class="text-xs text-slate-500 mb-2 font-medium">1 video • 2 min</p>
+                                
+                                <div class="flex items-center justify-between">
+                                    <div class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-green-600 bg-green-50 px-2 py-0.5 rounded border border-green-100">
+                                        Completed Mar 2026
+                                    </div>
+                                    <span class="text-xs font-semibold text-brand-600 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all flex items-center gap-1">
+                                        Review <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="lg:col-span-1">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-full flex flex-col">
+                    <div class="flex items-center justify-between mb-8">
+                        <h3 class="font-display font-bold text-slate-900">Recent Activity</h3>
+                        <span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-1 rounded font-bold uppercase tracking-wider">Coming soon</span>
+                    </div>
+
+                    <div class="relative border-l-2 border-slate-100 ml-3 space-y-8 pb-4">
+                        
+                        <div class="relative pl-6">
+                            <div class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-white border-4 border-brand-500 ring-2 ring-white"></div>
+                            
+                            <div class="text-xs font-bold text-brand-600 uppercase tracking-wider mb-1">In progress</div>
+                            <h4 class="text-sm font-bold text-slate-900 leading-tight mb-2">Google Antigravity + Claude Code 🚀 AI Coding...</h4>
+                            <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                                <i data-lucide="video" class="w-3.5 h-3.5"></i> Short Tutorials • 29% done
+                            </div>
+                        </div>
+
+                        <div class="relative pl-6 opacity-60">
+                            <div class="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full bg-slate-300 ring-4 ring-white"></div>
+                            
+                            <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Earlier today</div>
+                            <h4 class="text-sm font-semibold text-slate-700 leading-tight mb-1">Activity log coming soon</h4>
+                            <p class="text-xs text-slate-500">Track your full history</p>
+                        </div>
+
+                        <div class="relative pl-6 opacity-60">
+                            <div class="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full bg-slate-300 ring-4 ring-white"></div>
+                            
+                            <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">This week</div>
+                            <h4 class="text-sm font-semibold text-slate-700 leading-tight mb-1">Session tracking</h4>
+                            <p class="text-xs text-slate-500">Per-day breakdown coming soon</p>
+                        </div>
+
+                    </div>
+                    
+                    <div class="mt-auto pt-6 border-t border-slate-100">
+                        <button class="w-full py-2.5 text-sm font-semibold text-slate-500 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 rounded-xl transition-colors border border-slate-200">
+                            View full history
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>

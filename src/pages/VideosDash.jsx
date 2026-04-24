@@ -1,18 +1,14 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import Layout from '../components/Layout';
-import { Plus, Video, Trash2, Link as LinkIcon, Loader2, Play, Search, SlidersHorizontal, X, Edit3, Share2, CheckSquare, Square, FolderPlus } from 'lucide-react';
-import Button from '../components/ui/Button';
-import Input from '../components/ui/Input';
+import { Plus, Play, Trash2, Search, ListVideo, Users, LayoutGrid, List, ChevronDown, Share2, ListPlus, CheckSquare, RotateCcw, CheckCircle2, Clock } from 'lucide-react';
 import AddVideoModal from '../components/AddVideoModal';
-import EditModal from '../components/EditModal';
+import AddVideoToPlaylistModal from '../components/AddVideoToPlaylistModal';
 import ShareModal from '../components/ShareModal';
-import ProgressBar from '../components/ui/ProgressBar';
 import BatchToolbar from '../components/BatchToolbar';
 import ConfirmModal from '../components/ConfirmModal';
-import CreateBatchPlaylistModal from '../components/CreateBatchPlaylistModal';
+import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 export default function VideosDash() {
@@ -20,22 +16,18 @@ export default function VideosDash() {
     const navigate = useNavigate();
     const [videos, setVideos] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [isAdding, setIsAdding] = useState(false);
-    const [searchQuery, setSearchQuery] = useState('');
-    const [editEntity, setEditEntity] = useState(null);
-    const [shareEntity, setShareEntity] = useState(null);
-    const [shareEntities, setShareEntities] = useState(null);
 
-    // Batch Selection State
+    const [isAdding, setIsAdding] = useState(false);
+    const [playlistAddEntity, setPlaylistAddEntity] = useState(null); // single or batch array
+    const [shareEntity, setShareEntity] = useState(null);
+
     const [isSelectionMode, setIsSelectionMode] = useState(false);
     const [selectedItems, setSelectedItems] = useState(new Set());
     const [showBatchDelete, setShowBatchDelete] = useState(false);
-    const [showBatchCreatePlaylist, setShowBatchCreatePlaylist] = useState(false);
 
-    // Filters
-    const [filterType, setFilterType] = useState('all'); // all, mine, shared
-    const [friendFilter, setFriendFilter] = useState('all');
-    const [sharedProfiles, setSharedProfiles] = useState([]);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [filterType, setFilterType] = useState('all'); // all, mine, playlists, shared, in-progress
+    const [sortBy, setSortBy] = useState('newest');
 
     useEffect(() => {
         if (user?.id) fetchVideos();
@@ -45,29 +37,15 @@ export default function VideosDash() {
         try {
             const { data, error } = await supabase
                 .from('videos')
-                .select('*')
+                .select(`
+                    *,
+                    playlist_videos(playlist_id)
+                `)
                 .eq('user_id', user.id)
                 .order('created_at', { ascending: false });
 
             if (error) throw error;
-            
-            const vids = data || [];
-            
-            // Extract unique shared_by IDs
-            const sharerIds = [...new Set(vids.filter(v => v.is_shared && v.shared_by).map(v => v.shared_by))];
-            
-            if (sharerIds.length > 0) {
-                const { data: profilesData } = await supabase
-                    .from('profiles')
-                    .select('id, username')
-                    .in('id', sharerIds);
-                
-                if (profilesData) {
-                    setSharedProfiles(profilesData);
-                }
-            }
-
-            setVideos(vids);
+            setVideos(data || []);
         } catch (error) {
             console.error('Error fetching videos:', error.message);
         } finally {
@@ -75,34 +53,18 @@ export default function VideosDash() {
         }
     };
 
-    const extractYoutubeId = (url) => {
-        const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-        const match = url.match(regExp);
-        return (match && match[2].length === 11) ? match[2] : null;
-    };
-
     const handleAddVideo = async (videoData) => {
         try {
             const { data, error } = await supabase
                 .from('videos')
-                .insert([
-                    {
-                        user_id: user.id,
-                        title: videoData.title,
-                        description: videoData.description || null,
-                        thumbnail: videoData.thumbnail || null,
-                        url: videoData.url,
-                        source: videoData.source,
-                        is_shared: false
-                    }
-                ])
-                .select();
+                .insert([{ ...videoData, user_id: user.id }])
+                .select()
+                .single();
 
             if (error) throw error;
-
-            setVideos([data[0], ...videos]);
+            setVideos([data, ...videos]);
             setIsAdding(false);
-            toast.success('Video added to your library!');
+            toast.success('Video added successfully!');
         } catch (error) {
             console.error('Error adding video:', error.message);
             toast.error(error.message || 'Failed to add video');
@@ -111,56 +73,14 @@ export default function VideosDash() {
 
     const performDelete = async (id) => {
         try {
-            const { error } = await supabase
-                .from('videos')
-                .delete()
-                .eq('id', id);
-
+            const { error } = await supabase.from('videos').delete().eq('id', id);
             if (error) throw error;
             setVideos(prev => prev.filter(v => v.id !== id));
-            toast.success('Video deleted successfully.');
+            toast.success('Video deleted.');
         } catch (error) {
             console.error('Error deleting video:', error.message);
             toast.error('Failed to delete video.');
         }
-    };
-
-    const handleDelete = (id) => {
-        toast.custom((t) => (
-            <div className={`${t.visible ? 'animate-in fade-in duration-200' : 'animate-out fade-out duration-75'} fixed w-screen h-screen top-0 left-0 flex items-center justify-center bg-black/80 backdrop-blur-sm z-[9999] pointer-events-auto`}>
-                <div onClick={(e) => e.stopPropagation()} className={`${t.visible ? 'animate-in zoom-in-95 slide-in-from-bottom-5 duration-200' : 'animate-out zoom-out-95 slide-out-to-bottom-5 duration-75'} w-full max-w-[500px] bg-[#161821] border border-[rgba(255,255,255,0.06)] rounded-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.8)] p-6 relative`}>
-                    <div className="flex justify-between items-start mb-4">
-                        <h3 className="text-xl font-bold text-[#F0F0F0] tracking-tight">Delete video</h3>
-                        <button
-                            onClick={() => toast.remove(t.id)}
-                            className="text-[#4E5263] hover:text-white transition-colors p-1 -mr-2 -mt-2 rounded-md hover:bg-white/5"
-                        >
-                            <X className="w-5 h-5" />
-                        </button>
-                    </div>
-                    <p className="text-[#8B8FA3] text-base mb-8 leading-relaxed">
-                        Are you sure you want to delete this video? This action cannot be undone.
-                    </p>
-                    <div className="flex justify-end gap-3 mt-2">
-                        <button
-                            onClick={() => toast.remove(t.id)}
-                            className="px-5 py-2.5 rounded-xl text-[15px] font-medium text-[#F0F0F0] bg-[#1c1e2a] border border-[rgba(255,255,255,0.06)] hover:bg-[#22253a] active:scale-95 transition-all cursor-pointer"
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            onClick={() => {
-                                toast.remove(t.id);
-                                performDelete(id);
-                            }}
-                            className="px-5 py-2.5 rounded-xl text-[15px] font-medium text-white bg-red-500 hover:bg-red-400 active:scale-95 transition-all outline-none cursor-pointer"
-                        >
-                            Delete
-                        </button>
-                    </div>
-                </div>
-            </div>
-        ), { duration: Infinity, id: `delete-${id}` });
     };
 
     const toggleSelectionMode = () => {
@@ -170,354 +90,291 @@ export default function VideosDash() {
 
     const toggleItemSelection = (id) => {
         const newSet = new Set(selectedItems);
-        if (newSet.has(id)) {
-            newSet.delete(id);
-        } else {
-            newSet.add(id);
-        }
+        if (newSet.has(id)) newSet.delete(id);
+        else newSet.add(id);
         setSelectedItems(newSet);
     };
 
     const handleBatchDeleteConfirm = async () => {
         try {
-            const { error } = await supabase
-                .from('videos')
-                .delete()
-                .in('id', Array.from(selectedItems));
+            const { error } = await supabase.from('videos').delete().in('id', Array.from(selectedItems));
             if (error) throw error;
-            
             setVideos(prev => prev.filter(v => !selectedItems.has(v.id)));
             toast.success(`Deleted ${selectedItems.size} videos.`);
             toggleSelectionMode();
+            setShowBatchDelete(false);
         } catch (error) {
             console.error('Error batch deleting videos:', error.message);
             toast.error('Failed to delete videos.');
+            setShowBatchDelete(false);
         }
     };
 
-    const handleCreateBatchPlaylist = async (title, description) => {
-        try {
-            const { data: newPlaylist, error: playlistError } = await supabase
-                .from('playlists')
-                .insert([{
-                    user_id: user.id,
-                    title,
-                    description: description || null,
-                    is_shared: false
-                }])
-                .select()
-                .single();
-
-            if (playlistError) throw playlistError;
-
-            const videosToLink = Array.from(selectedItems);
-            const linkingToInsert = videosToLink.map((videoId, index) => ({
-                playlist_id: newPlaylist.id,
-                video_id: videoId,
-                position: index
-            }));
-
-            const { error: linkingError } = await supabase
-                .from('playlist_videos')
-                .insert(linkingToInsert);
-
-            if (linkingError) throw linkingError;
-
-            toast.success('Playlist created out of selected videos!');
-            toggleSelectionMode();
-            navigate(`/playlist/${newPlaylist.id}`);
-        } catch (error) {
-            console.error('Error creating batch playlist:', error.message);
-            toast.error('Failed to create playlist.');
-        }
-    };
-
-    const handlePlayVideo = (video) => {
-        navigate(`/video/${video.id}`);
+    const extractYoutubeId = (url) => {
+        if (!url) return null;
+        const match = url.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/);
+        return match && match[2].length === 11 ? match[2] : null;
     };
 
     const filteredVideos = videos.filter(v => {
-        const matchesSearch = v.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                              v.url.toLowerCase().includes(searchQuery.toLowerCase());
-                              
-        if (!matchesSearch) return false;
+        if (searchQuery && !v.title.toLowerCase().includes(searchQuery.toLowerCase())) return false;
         
-        if (filterType === 'mine' && v.is_shared) return false;
-        if (filterType === 'shared' && !v.is_shared) return false;
-        
-        if (filterType === 'shared' && friendFilter !== 'all') {
-            if (v.shared_by !== friendFilter) return false;
-        }
+        if (filterType === 'mine') return !v.is_shared;
+        if (filterType === 'playlists') return v.playlist_videos && v.playlist_videos.length > 0;
+        if (filterType === 'shared') return v.is_shared;
+        if (filterType === 'in-progress') return !v.is_completed && v.progress_seconds > 0;
         
         return true;
+    }).sort((a, b) => {
+        if (sortBy === 'newest') return new Date(b.created_at) - new Date(a.created_at);
+        if (sortBy === 'oldest') return new Date(a.created_at) - new Date(b.created_at);
+        if (sortBy === 'az') return a.title.localeCompare(b.title);
+        return 0;
     });
 
     return (
         <Layout>
-            <div className="flex flex-col gap-8">
-                {/* Header Section */}
-                <div className="flex justify-between items-end">
-                    <div>
-                        <h1 className="text-3xl font-bold text-[#F0F0F0] mb-2 tracking-tight">Your Video Library</h1>
-                        <p className="text-[#8B8FA3]">Upload, browse, and play your personal collection of videos.</p>
-                    </div>
-                    <div className="flex gap-3">
-                        <Button
-                            onClick={toggleSelectionMode}
-                            variant={isSelectionMode ? "secondary" : "ghost"}
-                            className={isSelectionMode ? "bg-[rgba(244,132,95,0.15)] text-[#F4845F]" : "text-[#8B8FA3] hover:text-[#F0F0F0] hover:bg-white/5"}
-                        >
-                            {isSelectionMode ? 'Cancel' : 'Select'}
-                        </Button>
-                        <Button
+            <div className="px-4 md:px-8 pb-24 max-w-[1600px] mx-auto relative z-10 pt-8">
+                {/* Header Row: Search & Actions */}
+                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
+                    <h1 className="font-display text-2xl md:text-3xl font-bold text-slate-900 hidden lg:block">My Library</h1>
+                    
+                    <div className="flex-1 flex items-center gap-3 w-full md:max-w-2xl lg:ml-8">
+                        <div className="relative flex-1 group">
+                            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-brand-500 transition-colors" />
+                            <input 
+                                type="text" 
+                                placeholder="Search videos..." 
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="w-full pl-11 pr-12 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all shadow-sm text-sm md:text-base"
+                            />
+                        </div>
+                        <button 
                             onClick={() => setIsAdding(true)}
-                            leftIcon={<Plus className="w-5 h-5" />}
+                            className="hidden md:flex shrink-0 px-5 py-3 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl items-center gap-2 transition-all shadow-sm shadow-brand-500/20 hover:-translate-y-0.5"
                         >
-                            Add Video
-                        </Button>
+                            <Plus className="w-4 h-4" /> Add Video
+                        </button>
                     </div>
                 </div>
 
-                {/* Add Video Modal */}
-                <AddVideoModal
-                    isOpen={isAdding}
-                    onClose={() => setIsAdding(false)}
-                    onAddVideo={handleAddVideo}
-                />
-
-                {/* Search and Filters Row */}
-                <div className="flex flex-col xl:flex-row gap-4 items-start xl:items-center w-full">
-                    <div className="relative flex-1 w-full xl:max-w-[450px]">
-                        <Input
-                            type="text"
-                            icon={Search}
-                            placeholder="Search videos..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                        />
-                    </div>
-                    
-                    <div className="flex flex-nowrap items-center gap-2 bg-[#161821] p-1.5 rounded-2xl border border-[rgba(255,255,255,0.06)] shrink-0 overflow-x-auto w-full xl:w-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                {/* Filters & View Controls Row */}
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
+                    {/* Filter Chips */}
+                    <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar w-full sm:w-auto pb-2 sm:pb-0">
                         <button 
-                            onClick={() => { setFilterType('all'); setFriendFilter('all'); }}
-                            className={`px-4 py-2 text-sm font-medium rounded-xl transition-all whitespace-nowrap ${filterType === 'all' ? 'bg-[rgba(244,132,95,0.15)] text-[#F4845F]' : 'text-[#8B8FA3] hover:text-[#F0F0F0] hover:bg-[rgba(255,255,255,0.04)]'}`}
+                            onClick={() => setFilterType('all')}
+                            className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors shadow-sm ${filterType === 'all' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300'}`}
                         >
-                            All
+                            All Videos
                         </button>
                         <button 
-                            onClick={() => { setFilterType('mine'); setFriendFilter('all'); }}
-                            className={`px-4 py-2 text-sm font-medium rounded-xl transition-all whitespace-nowrap ${filterType === 'mine' ? 'bg-[rgba(244,132,95,0.15)] text-[#F4845F]' : 'text-[#8B8FA3] hover:text-[#F0F0F0] hover:bg-[rgba(255,255,255,0.04)]'}`}
+                            onClick={() => setFilterType('mine')}
+                            className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors ${filterType === 'mine' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300'}`}
                         >
                             My Videos
                         </button>
                         <button 
-                            onClick={() => setFilterType('shared')}
-                            className={`px-4 py-2 text-sm font-medium rounded-xl transition-all whitespace-nowrap ${filterType === 'shared' ? 'bg-[rgba(244,132,95,0.15)] text-[#F4845F]' : 'text-[#8B8FA3] hover:text-[#F0F0F0] hover:bg-[rgba(255,255,255,0.04)]'}`}
+                            onClick={() => setFilterType('playlists')}
+                            className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5 ${filterType === 'playlists' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300'}`}
                         >
-                            Shared with me
+                            <ListVideo className={`w-4 h-4 ${filterType === 'playlists' ? 'text-white' : 'text-slate-400'}`} /> Playlists
                         </button>
-                        
-                        {filterType === 'shared' && sharedProfiles.length > 0 && (
-                            <>
-                                <div className="w-px h-6 bg-[rgba(255,255,255,0.1)] mx-1 shrink-0"></div>
-                                <select 
-                                    className="bg-transparent text-[#e6e6e6] text-sm font-medium px-2 py-1 outline-none cursor-pointer shrink-0"
-                                    value={friendFilter}
-                                    onChange={(e) => setFriendFilter(e.target.value)}
-                                >
-                                    <option value="all" className="bg-[#1c1e2a]">All Friends</option>
-                                    {sharedProfiles.map(p => (
-                                        <option key={p.id} value={p.id} className="bg-[#1c1e2a]">@{p.username}</option>
-                                    ))}
-                                </select>
-                            </>
-                        )}
+                        <button 
+                            onClick={() => setFilterType('shared')}
+                            className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5 ${filterType === 'shared' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300'}`}
+                        >
+                            <Users className={`w-4 h-4 ${filterType === 'shared' ? 'text-white' : 'text-slate-400'}`} /> Shared
+                        </button>
+                        <div className="w-px h-6 bg-slate-200 mx-1 hidden md:block"></div>
+                        <button 
+                            onClick={() => setFilterType('in-progress')}
+                            className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors hidden lg:block ${filterType === 'in-progress' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300'}`}
+                        >
+                            In Progress
+                        </button>
+                    </div>
+
+                    {/* Controls */}
+                    <div className="flex items-center gap-3 shrink-0 ml-auto sm:ml-0">
+                        <button 
+                            onClick={toggleSelectionMode}
+                            className={`flex items-center gap-2 px-3 py-2 border rounded-lg text-sm font-medium transition-colors ${isSelectionMode ? 'bg-brand-50 border-brand-200 text-brand-600' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+                        >
+                            <CheckSquare className="w-4 h-4" /> {isSelectionMode ? 'Cancel' : 'Select'}
+                        </button>
+                        <div className="w-px h-6 bg-slate-200"></div>
+                        <div className="relative group">
+                            <select 
+                                value={sortBy}
+                                onChange={(e) => setSortBy(e.target.value)}
+                                className="pl-3 pr-8 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors appearance-none outline-none cursor-pointer"
+                            >
+                                <option value="newest">Sort: Newest</option>
+                                <option value="oldest">Sort: Oldest</option>
+                                <option value="az">Sort: A-Z</option>
+                            </select>
+                            <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                        </div>
+                        <div className="flex bg-slate-100 p-1 rounded-lg border border-slate-200">
+                            <button className="p-1.5 bg-white rounded shadow-sm text-slate-900"><LayoutGrid className="w-4 h-4" /></button>
+                            <button className="p-1.5 text-slate-500 hover:text-slate-900 transition-colors"><List className="w-4 h-4" /></button>
+                        </div>
                     </div>
                 </div>
 
-                {/* Video Grid */}
+                {/* Grid Layout */}
                 {loading ? (
                     <div className="flex items-center justify-center h-64">
-                        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#F4845F]"></div>
-                    </div>
-                ) : videos.length === 0 ? (
-                    <div className="border border-dashed border-[rgba(255,255,255,0.06)] rounded-2xl p-12 flex flex-col items-center justify-center text-center bg-[#161821]/50">
-                        <div className="w-16 h-16 bg-[#1c1e2a] rounded-full flex items-center justify-center mb-4">
-                            <Video className="w-8 h-8 text-[#4E5263]" />
-                        </div>
-                        <h3 className="text-xl font-semibold text-[#F0F0F0] mb-2">No videos yet</h3>
-                        <p className="text-[#8B8FA3] max-w-sm mb-6">You haven't added any videos to your library. Add your first video to get started.</p>
-                        <Button
-                            onClick={() => setIsAdding(true)}
-                            variant="ghost"
-                            className="text-[#F4845F] hover:bg-[rgba(244,132,95,0.1)] font-medium px-6"
-                        >
-                            Add a Video
-                        </Button>
+                        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-brand-500"></div>
                     </div>
                 ) : filteredVideos.length === 0 ? (
-                    <div className="text-center py-12">
-                        <p className="text-[#8B8FA3]">No videos match your filters.</p>
+                    <div className="border border-dashed border-slate-200 rounded-2xl p-12 flex flex-col items-center justify-center text-center bg-white shadow-sm">
+                        <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4">
+                            <Play className="w-8 h-8 text-slate-400 ml-1" />
+                        </div>
+                        <h3 className="text-xl font-bold text-slate-900 mb-2">No videos found</h3>
+                        <p className="text-slate-500 max-w-sm mb-6">You don't have any videos matching these filters.</p>
+                        <button
+                            onClick={() => setIsAdding(true)}
+                            className="px-6 py-2.5 bg-brand-50 text-brand-600 font-semibold rounded-lg hover:bg-brand-100 transition-colors"
+                        >
+                            Add Video
+                        </button>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                         {filteredVideos.map((video) => {
-                            const youtubeId = extractYoutubeId(video.url);
-
+                            const isSelected = selectedItems.has(video.id);
+                            const ytId = video.source === 'youtube' ? extractYoutubeId(video.url) : null;
+                            const isCompleted = video.is_completed;
+                            const progressPercent = video.duration_seconds ? (video.progress_seconds / video.duration_seconds) * 100 : 0;
+                            const hasPlaylist = video.playlist_videos && video.playlist_videos.length > 0;
+                            
                             return (
-                                <div
-                                    key={video.id}
-                                    onClick={() => {
-                                        if (isSelectionMode) {
-                                            toggleItemSelection(video.id);
-                                        } else {
-                                            handlePlayVideo(video);
-                                        }
-                                    }}
-                                    className={`group bg-[#161821] border ${isSelectionMode && selectedItems.has(video.id) ? 'border-[#F4845F]' : 'border-[rgba(255,255,255,0.06)]'} rounded-2xl overflow-hidden transition-all duration-200 ease-out hover:-translate-y-1 hover:scale-[1.02] hover:shadow-[0_12px_40px_rgba(0,0,0,0.4)] cursor-pointer`}
+                                <article 
+                                    key={video.id} 
+                                    onClick={() => isSelectionMode ? toggleItemSelection(video.id) : navigate(`/video/${video.id}`)}
+                                    className={`group bg-white rounded-2xl border ${isSelected ? 'border-brand-500 ring-2 ring-brand-500/20 shadow-md' : 'border-slate-200'} overflow-hidden hover:shadow-xl hover:shadow-slate-200/50 hover:border-brand-200 transition-all duration-300 relative flex flex-col h-full cursor-pointer`}
                                 >
-                                    <div className="aspect-video bg-[#0c0d10] relative overflow-hidden flex items-center justify-center border-b border-[rgba(255,255,255,0.06)]">
-                                        {/* Selection Checkbox Overlay */}
-                                        {isSelectionMode && (
-                                            <div className="absolute top-3 left-3 z-20">
-                                                <div className={`p-1 rounded-md bg-black/40 backdrop-blur-sm border ${selectedItems.has(video.id) ? 'border-[#F4845F] text-[#F4845F]' : 'border-[rgba(255,255,255,0.2)] text-white/50 hover:text-white'}`}>
-                                                    {selectedItems.has(video.id) ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}
-                                                </div>
+                                    {/* Selection Checkbox */}
+                                    {(isSelectionMode || isSelected) && (
+                                        <div className="absolute top-3 left-3 z-20 transition-opacity">
+                                            <div className={`w-6 h-6 backdrop-blur rounded-md shadow-sm border-2 flex items-center justify-center transition-colors ${isSelected ? 'bg-brand-500 border-brand-500 text-white' : 'bg-white/90 border-slate-300 text-transparent hover:border-brand-400'}`}>
+                                                {isSelected && <CheckSquare className="w-4 h-4 opacity-100" />}
                                             </div>
-                                        )}
-
-                                        {video.thumbnail ? (
-                                            <img
-                                                src={video.thumbnail}
-                                                alt={video.title}
-                                                className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-200"
-                                            />
-                                        ) : video.source === 'youtube' && youtubeId ? (
-                                            <img
-                                                src={`https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`}
-                                                alt={video.title}
-                                                className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-200"
-                                            />
+                                        </div>
+                                    )}
+                                    
+                                    {/* Thumbnail Area */}
+                                    <div className="relative aspect-video bg-slate-100 overflow-hidden">
+                                        {ytId ? (
+                                            <img src={`https://img.youtube.com/vi/${ytId}/hqdefault.jpg`} alt={video.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" />
                                         ) : (
-                                            <div className="w-full h-full bg-gradient-to-tr from-[#161821] to-[#1c1e2a] flex items-center justify-center">
-                                                <Play className="w-12 h-12 text-[#4E5263] group-hover:text-white/50 transition-colors duration-200" />
+                                            <div className="w-full h-full flex items-center justify-center text-slate-300">
+                                                <Play className="w-12 h-12" />
+                                            </div>
+                                        )}
+                                        
+                                        {/* Badges */}
+                                        <div className="absolute top-3 right-3 flex gap-2 z-10">
+                                            {video.is_shared ? (
+                                                <span className="px-2 py-1 bg-emerald-500/90 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider rounded border border-white/20 flex items-center gap-1">
+                                                    <Users className="w-3 h-3" /> Shared
+                                                </span>
+                                            ) : hasPlaylist ? (
+                                                <span className="px-2 py-1 bg-indigo-500/90 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider rounded border border-white/20 flex items-center gap-1">
+                                                    <ListVideo className="w-3 h-3" /> In Playlist
+                                                </span>
+                                            ) : (
+                                                <span className="px-2 py-1 bg-black/70 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider rounded border border-white/10">My Video</span>
+                                            )}
+                                        </div>
+                                        
+                                        {/* Duration */}
+                                        {video.duration_seconds > 0 && (
+                                            <div className="absolute bottom-2 right-2 px-2 py-1 bg-black/80 backdrop-blur-sm text-white text-xs font-semibold rounded-md z-10">
+                                                {Math.floor(video.duration_seconds / 60)}:{String(video.duration_seconds % 60).padStart(2, '0')}
+                                            </div>
+                                        )}
+                                        
+                                        {/* Progress Bar */}
+                                        {progressPercent > 0 && !isCompleted && (
+                                            <div className="absolute bottom-0 left-0 right-0 h-1 bg-slate-800/50 z-10">
+                                                <div className="h-full bg-brand-500" style={{ width: `${progressPercent}%` }}></div>
                                             </div>
                                         )}
 
-                                        {/* Thumbnail Progress Bar */}
-                                        {video.duration_seconds > 0 && (
-                                            <ProgressBar
-                                                progress={(video.progress_seconds / video.duration_seconds) * 100}
-                                                variant="thumbnail"
-                                            />
+                                        {/* Completed State Overlay */}
+                                        {isCompleted && (
+                                            <div className="absolute top-2 left-2 px-2 py-1 bg-green-500/90 backdrop-blur-sm text-white text-[10px] font-bold uppercase tracking-wider rounded border border-white/20 flex items-center gap-1 z-10 opacity-100 transition-opacity">
+                                                <CheckCircle2 className="w-3 h-3" /> Watched
+                                            </div>
                                         )}
 
-                                        {/* Badges container */}
-                                        <div className={`absolute ${isSelectionMode ? 'top-12' : 'top-3'} left-3 flex flex-col gap-2 transition-all`}>
-                                            {video.is_shared && (
-                                                <div className="bg-[#F4845F]/90 backdrop-blur-md px-2 py-1 rounded-lg text-[10px] font-bold text-white uppercase tracking-wider flex items-center gap-1 shadow-md">
-                                                    <Share2 className="w-3 h-3" /> Shared
+                                        {/* Hover Action Overlay */}
+                                        {!isSelectionMode && (
+                                            <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-3 backdrop-blur-[2px] z-10">
+                                                <button className="w-12 h-12 rounded-full bg-brand-500 text-white flex items-center justify-center hover:scale-110 shadow-lg shadow-brand-500/30 transition-transform duration-200">
+                                                    {isCompleted ? <RotateCcw className="w-5 h-5" /> : <Play className="w-5 h-5 ml-1" />}
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Content Area */}
+                                    <div className={`p-4 flex flex-col flex-1 ${isCompleted ? 'opacity-80 group-hover:opacity-100 transition-opacity' : ''}`}>
+                                        <h3 className="font-display font-bold text-slate-900 text-base leading-tight mb-1 line-clamp-2 group-hover:text-brand-600 transition-colors">
+                                            {video.title}
+                                        </h3>
+                                        <p className="text-sm text-slate-500 line-clamp-1 mb-4" title={video.description || 'No description'}>
+                                            {video.description || 'No description provided.'}
+                                        </p>
+                                        
+                                        <div className="mt-auto flex items-center justify-between pt-3 border-t border-slate-100">
+                                            <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
+                                                <Clock className="w-3 h-3" /> {new Date(video.created_at).toLocaleDateString()}
+                                            </div>
+                                            {/* Quick Actions */}
+                                            {!isSelectionMode && (
+                                                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                    <button onClick={(e) => { e.stopPropagation(); setPlaylistAddEntity([video]); }} className="p-1.5 text-slate-400 hover:text-brand-500 hover:bg-brand-50 rounded-md transition-colors" title="Add to Playlist">
+                                                        <ListPlus className="w-4 h-4" />
+                                                    </button>
+                                                    <button onClick={(e) => { e.stopPropagation(); setShareEntity(video); }} className="p-1.5 text-slate-400 hover:text-blue-500 hover:bg-blue-50 rounded-md transition-colors" title="Share">
+                                                        <Share2 className="w-4 h-4" />
+                                                    </button>
+                                                    <button onClick={(e) => { e.stopPropagation(); performDelete(video.id); }} className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors" title="Delete">
+                                                        <Trash2 className="w-4 h-4" />
+                                                    </button>
                                                 </div>
                                             )}
                                         </div>
                                     </div>
-
-                                    {/* Content Area */}
-                                    <div className="p-4">
-                                        <h3 className="text-[#F0F0F0] font-medium line-clamp-1 mb-1" title={video.title}>
-                                            {video.title}
-                                        </h3>
-                                        <p className="text-[#4E5263] text-xs truncate mb-4" title={video.description || 'No description'}>
-                                            {video.description || 'No description provided.'}
-                                        </p>
-
-                                        <div className="flex justify-between items-center pt-3 border-t border-[rgba(255,255,255,0.04)]">
-                                            <span className="text-xs text-[#4E5263]">
-                                                {new Date(video.created_at).toLocaleDateString()}
-                                            </span>
-                                            <div className="flex items-center gap-1 relative z-10">
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    onClick={(e) => { e.stopPropagation(); setShareEntity(video); }}
-                                                    className="w-8 h-8 hover:bg-[rgba(244,132,95,0.1)] text-[#4E5263] hover:text-[#F4845F]"
-                                                    title="Share video"
-                                                >
-                                                    <Share2 className="w-4 h-4" />
-                                                </Button>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    onClick={(e) => { e.stopPropagation(); setEditEntity(video); }}
-                                                    className="w-8 h-8 hover:bg-[rgba(244,132,95,0.1)] text-[#4E5263] hover:text-[#F4845F]"
-                                                    title="Edit video"
-                                                >
-                                                    <Edit3 className="w-4 h-4" />
-                                                </Button>
-                                                <Button
-                                                    variant="ghostDanger"
-                                                    size="icon"
-                                                    onClick={(e) => { e.stopPropagation(); handleDelete(video.id); }}
-                                                    className="w-8 h-8"
-                                                    title="Delete video"
-                                                >
-                                                    <Trash2 className="w-4 h-4" />
-                                                </Button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+                                </article>
                             );
                         })}
                     </div>
                 )}
-            </div>
 
-            <EditModal
-                isOpen={!!editEntity}
-                onClose={() => setEditEntity(null)}
-                entity={editEntity}
-                type="video"
-                onSave={(updated) => {
-                    setVideos(videos.map(v => v.id === updated.id ? { ...v, ...updated } : v));
-                }}
-            />
-
-            <ShareModal
-                isOpen={!!shareEntity || !!shareEntities}
-                onClose={() => { setShareEntity(null); setShareEntities(null); }}
-                entity={shareEntity}
-                entities={shareEntities}
-                type="video"
-            />
-
-            {isSelectionMode && (
-                <BatchToolbar 
+                <BatchToolbar
                     selectedCount={selectedItems.size}
-                    onClear={() => setSelectedItems(new Set())}
+                    onClear={() => { setIsSelectionMode(false); setSelectedItems(new Set()); }}
                     actions={[
-                        { label: 'Delete', icon: Trash2, variant: 'danger', show: true, onClick: () => setShowBatchDelete(true) },
-                        { label: 'Share', icon: Share2, variant: 'ghost', show: true, onClick: () => setShareEntities(videos.filter(v => selectedItems.has(v.id))) },
-                        { label: 'Create Playlist', icon: FolderPlus, variant: 'ghost', show: true, onClick: () => setShowBatchCreatePlaylist(true) },
+                        { label: 'Add to Playlist', icon: ListPlus, show: true, onClick: () => {
+                            const selectedVids = videos.filter(v => selectedItems.has(v.id));
+                            setPlaylistAddEntity(selectedVids);
+                        }},
+                        { label: 'Delete', icon: Trash2, show: true, variant: 'danger', onClick: () => setShowBatchDelete(true) }
                     ]}
                 />
-            )}
 
-            <ConfirmModal
-                isOpen={showBatchDelete}
-                onClose={() => setShowBatchDelete(false)}
-                onConfirm={handleBatchDeleteConfirm}
-                title="Delete selected videos?"
-                message="Are you sure you want to delete the selected videos? This action cannot be undone."
-                confirmText="Delete Videos"
-            />
-
-            <CreateBatchPlaylistModal
-                isOpen={showBatchCreatePlaylist}
-                onClose={() => setShowBatchCreatePlaylist(false)}
-                onSave={handleCreateBatchPlaylist}
-                title="Create playlist from selected videos"
-            />
+                <AddVideoModal isOpen={isAdding} onClose={() => setIsAdding(false)} onAddVideo={handleAddVideo} />
+                <ConfirmModal isOpen={showBatchDelete} onClose={() => setShowBatchDelete(false)} onConfirm={handleBatchDeleteConfirm} title="Delete Selected Videos" message={`Are you sure you want to delete ${selectedItems.size} videos from your library?`} confirmText="Delete" isDanger={true} />
+                {playlistAddEntity && <AddVideoToPlaylistModal isOpen={!!playlistAddEntity} onClose={() => { setPlaylistAddEntity(null); setIsSelectionMode(false); setSelectedItems(new Set()); }} videosToImport={playlistAddEntity} />}
+                {shareEntity && <ShareModal isOpen={!!shareEntity} onClose={() => setShareEntity(null)} entity={shareEntity} type="video" />}
+            </div>
         </Layout>
     );
 }

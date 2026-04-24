@@ -15,7 +15,6 @@ export default function AddVideoModal({ isOpen, onClose, onAddVideo }) {
   const [previewData, setPreviewData] = useState(null);
 
   // Debounced Search
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const debouncedSearch = useCallback(
     debounce(async (query) => {
       if (!query.trim()) {
@@ -66,9 +65,17 @@ export default function AddVideoModal({ isOpen, onClose, onAddVideo }) {
   }, [url, activeTab]);
 
   const handleSelectSearchResult = async (video) => {
-    const videoUrl = `https://www.youtube.com/watch?v=${video.id}`;
-    setPreviewData({ ...video, url: videoUrl, videoId: video.id });
-    setActiveTab('link'); // Switch to link preview mode
+    setLoading(true);
+    try {
+      const data = await getVideoDetails(video.id);
+      const videoUrl = `https://www.youtube.com/watch?v=${video.id}`;
+      setPreviewData({ ...data, url: videoUrl, videoId: video.id });
+      setActiveTab('link'); // Switch to link preview mode
+    } catch (err) {
+      toast.error(err.message || "Could not fetch full video details");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSubmit = async () => {
@@ -79,7 +86,8 @@ export default function AddVideoModal({ isOpen, onClose, onAddVideo }) {
       description: previewData.description,
       thumbnail: previewData.thumbnail,
       url: previewData.url,
-      source: 'youtube'
+      source: 'youtube',
+      duration_seconds: previewData.duration_seconds || 0
     });
     setLoading(false);
     onClose();
@@ -97,30 +105,30 @@ export default function AddVideoModal({ isOpen, onClose, onAddVideo }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-[#161821] border border-[rgba(255,255,255,0.06)] rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-[0_16px_64px_rgba(0,0,0,0.5)] overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ui-900/40 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="bg-white border border-ui-200 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-5">
         
         {/* Header */}
-        <div className="flex justify-between items-center p-5 border-b border-[rgba(255,255,255,0.06)]">
-          <h2 className="text-xl font-bold text-[#F0F0F0] flex items-center gap-2">
-            <Video className="w-5 h-5 text-[#F4845F]" />
+        <div className="flex justify-between items-center p-5 border-b border-ui-100">
+          <h2 className="text-xl font-bold text-ui-900 flex items-center gap-2">
+            <Video className="w-5 h-5 text-brand-500" />
             Add YouTube Video
           </h2>
-          <button onClick={() => { onClose(); resetState(); }} className="text-[#4E5263] hover:text-[#F0F0F0] transition-colors p-1 rounded-md hover:bg-white/5 cursor-pointer">
+          <button onClick={() => { onClose(); resetState(); }} className="text-ui-400 hover:text-ui-900 transition-colors p-1 rounded-md hover:bg-ui-50 cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-[rgba(255,255,255,0.06)]">
+        <div className="flex border-b border-ui-100 bg-ui-50/50">
           <button
-            className={`flex-1 py-3 text-sm font-medium transition-colors cursor-pointer ${activeTab === 'link' ? 'text-[#F4845F] border-b-2 border-[#F4845F] bg-[rgba(244,132,95,0.05)]' : 'text-[#8B8FA3] hover:text-[#F0F0F0] hover:bg-white/5'}`}
+            className={`flex-1 py-3 text-sm font-semibold transition-colors cursor-pointer border-b-2 ${activeTab === 'link' ? 'text-brand-600 border-brand-500 bg-white' : 'text-ui-500 border-transparent hover:text-ui-900 hover:bg-ui-100/50'}`}
             onClick={() => setActiveTab('link')}
           >
             Paste Link
           </button>
           <button
-            className={`flex-1 py-3 text-sm font-medium transition-colors cursor-pointer ${activeTab === 'search' ? 'text-[#F4845F] border-b-2 border-[#F4845F] bg-[rgba(244,132,95,0.05)]' : 'text-[#8B8FA3] hover:text-[#F0F0F0] hover:bg-white/5'}`}
+            className={`flex-1 py-3 text-sm font-semibold transition-colors cursor-pointer border-b-2 ${activeTab === 'search' ? 'text-brand-600 border-brand-500 bg-white' : 'text-ui-500 border-transparent hover:text-ui-900 hover:bg-ui-100/50'}`}
             onClick={() => setActiveTab('search')}
           >
             Search YouTube
@@ -142,16 +150,16 @@ export default function AddVideoModal({ isOpen, onClose, onAddVideo }) {
               
               {loading && !previewData && (
                 <div className="flex justify-center py-8">
-                  <Loader2 className="w-8 h-8 text-[#F4845F] animate-spin" />
+                  <Loader2 className="w-8 h-8 text-brand-500 animate-spin" />
                 </div>
               )}
 
               {previewData && (
-                <div className="bg-[#0c0d10] border border-[rgba(255,255,255,0.06)] rounded-xl overflow-hidden animate-in fade-in slide-in-from-bottom-4">
-                  <img src={previewData.thumbnail} alt={previewData.title} className="w-full aspect-video object-cover border-b border-[rgba(255,255,255,0.06)]" />
+                <div className="bg-white border border-ui-200 shadow-sm rounded-xl overflow-hidden animate-in fade-in slide-in-from-bottom-4">
+                  <img src={previewData.thumbnail} alt={previewData.title} className="w-full aspect-video object-cover border-b border-ui-100" />
                   <div className="p-4">
-                    <h3 className="text-[#F0F0F0] font-semibold line-clamp-2">{previewData.title}</h3>
-                    <p className="text-[#4E5263] text-sm mt-1 line-clamp-3">{previewData.description}</p>
+                    <h3 className="text-ui-900 font-bold line-clamp-2">{previewData.title}</h3>
+                    <p className="text-ui-500 text-sm mt-1 line-clamp-3">{previewData.description}</p>
                   </div>
                 </div>
               )}
@@ -170,26 +178,26 @@ export default function AddVideoModal({ isOpen, onClose, onAddVideo }) {
               <div className="space-y-3 mt-4">
                 {loading ? (
                   <div className="flex justify-center py-8">
-                      <Loader2 className="w-8 h-8 text-[#F4845F] animate-spin" />
+                      <Loader2 className="w-8 h-8 text-brand-500 animate-spin" />
                   </div>
                 ) : results.length > 0 ? (
                   results.map((video) => (
                     <div 
                       key={video.id} 
                       onClick={() => handleSelectSearchResult(video)}
-                      className="flex gap-4 p-3 bg-[#0c0d10] border border-[rgba(255,255,255,0.06)] rounded-xl cursor-pointer hover:border-[rgba(244,132,95,0.3)] hover:bg-[#161821] transition-all group"
+                      className="flex gap-4 p-3 bg-white border border-ui-200 rounded-xl cursor-pointer hover:border-brand-300 hover:shadow-md transition-all group"
                     >
-                      <img src={video.thumbnail} alt={video.title} className="w-32 h-20 object-cover rounded-lg bg-black shrink-0" />
+                      <img src={video.thumbnail} alt={video.title} className="w-32 h-20 object-cover rounded-lg bg-ui-100 shrink-0" />
                       <div className="flex-1 min-w-0">
-                        <h4 className="text-[#F0F0F0] font-medium text-sm line-clamp-2 group-hover:text-[#F4845F] transition-colors">{video.title}</h4>
-                        <p className="text-[#4E5263] text-xs mt-1 line-clamp-2">{video.description}</p>
+                        <h4 className="text-ui-900 font-bold text-sm line-clamp-2 group-hover:text-brand-600 transition-colors">{video.title}</h4>
+                        <p className="text-ui-500 text-xs mt-1 line-clamp-2">{video.description}</p>
                       </div>
                     </div>
                   ))
                 ) : searchQuery ? (
-                  <p className="text-center text-[#4E5263] py-8">No results found.</p>
+                  <p className="text-center text-ui-500 py-8">No results found.</p>
                 ) : (
-                   <p className="text-center text-[#4E5263] py-8">Start typing to search YouTube</p>
+                   <p className="text-center text-ui-500 py-8">Start typing to search YouTube</p>
                 )}
               </div>
             </div>
@@ -197,15 +205,15 @@ export default function AddVideoModal({ isOpen, onClose, onAddVideo }) {
         </div>
 
         {/* Footer */}
-        <div className="p-5 border-t border-[rgba(255,255,255,0.06)] flex justify-end gap-3 bg-[#12141b]">
-          <Button variant="ghost" onClick={() => { onClose(); resetState(); }} className="text-[#8B8FA3] hover:text-[#F0F0F0]">
+        <div className="p-5 border-t border-ui-100 flex justify-end gap-3 bg-ui-50/50">
+          <Button variant="ghost" onClick={() => { onClose(); resetState(); }}>
             Cancel
           </Button>
           <Button 
             onClick={handleSubmit} 
             disabled={!previewData || loading}
             isLoading={loading}
-            leftIcon={<Plus className="w-5 h-5" />}
+            leftIcon={<Plus className="w-4 h-4" />}
           >
             Add Video
           </Button>
