@@ -134,8 +134,23 @@ for insert with check (
   )
 );
 
-create policy "Sharers can view shared videos" on public.videos
-for select using (shared_by = auth.uid() and is_shared = true);
+CREATE POLICY "Users can view shared and activity videos" 
+ON public.videos FOR SELECT 
+TO authenticated 
+USING (
+    auth.uid() = user_id OR
+    (shared_by = auth.uid() AND is_shared = true) OR
+    EXISTS (
+        SELECT 1 FROM public.activity_feed af
+        WHERE af.video_id = videos.id 
+        AND (af.receiver_id = auth.uid() OR af.sender_id = auth.uid())
+    ) OR
+    EXISTS (
+        SELECT 1 FROM public.study_group_videos sgv
+        JOIN public.study_group_members sgm ON sgm.group_id = sgv.group_id
+        WHERE sgv.video_id = videos.id AND sgm.user_id = auth.uid()
+    )
+);
 
 -- Playlists Policy
 create policy "Users can manage own playlists" on public.playlists 
@@ -155,8 +170,23 @@ for insert with check (
   )
 );
 
-create policy "Sharers can view shared playlists" on public.playlists
-for select using (shared_by = auth.uid() and is_shared = true);
+CREATE POLICY "Users can view shared and activity playlists" 
+ON public.playlists FOR SELECT 
+TO authenticated 
+USING (
+    auth.uid() = user_id OR
+    (shared_by = auth.uid() AND is_shared = true) OR
+    EXISTS (
+        SELECT 1 FROM public.activity_feed af
+        WHERE af.playlist_id = playlists.id 
+        AND (af.receiver_id = auth.uid() OR af.sender_id = auth.uid())
+    ) OR
+    EXISTS (
+        SELECT 1 FROM public.study_group_playlists sgp
+        JOIN public.study_group_members sgm ON sgm.group_id = sgp.group_id
+        WHERE sgp.playlist_id = playlists.id AND sgm.user_id = auth.uid()
+    )
+);
 
 -- Playlist Videos (Linking Table) Policy
 create policy "Users can manage videos in their own playlists" on public.playlist_videos

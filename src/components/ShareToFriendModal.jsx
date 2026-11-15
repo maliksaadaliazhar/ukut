@@ -109,11 +109,9 @@ export default function ShareToFriendModal({ isOpen, onClose, friend, initialTyp
                         const { error: insErr } = await supabase.from('videos').insert([{
                             user_id: friend.id,
                             title: v.title,
-                            description: v.description,
-                            thumbnail: v.thumbnail,
                             url: v.url,
-                            source: v.source,
-                            duration_seconds: v.duration_seconds,
+                            source: v.source || 'youtube',
+                            duration_seconds: v.duration_seconds || 0,
                             shared_by: user.id,
                             is_shared: true
                         }]);
@@ -169,11 +167,9 @@ export default function ShareToFriendModal({ isOpen, onClose, friend, initialTyp
                                 const videosToInsert = pVideos.map(pv => ({
                                     user_id: friend.id,
                                     title: pv.video.title,
-                                    description: pv.video.description,
-                                    thumbnail: pv.video.thumbnail,
                                     url: pv.video.url,
-                                    source: pv.video.source,
-                                    duration_seconds: pv.video.duration_seconds,
+                                    source: pv.video.source || 'youtube',
+                                    duration_seconds: pv.video.duration_seconds || 0,
                                     shared_by: user.id,
                                     is_shared: true
                                 }));

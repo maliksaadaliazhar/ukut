@@ -352,7 +352,7 @@ export default function FriendsDash() {
         if (!user?.id || !friendId) return;
         setIsLoadingFeed(true);
         try {
-            const [activityRes, chatRes] = await Promise.all([
+            const [activityRes, chatRes, myVideosRes] = await Promise.all([
                 supabase
                     .from('activity_feed')
                     .select(`
@@ -362,6 +362,8 @@ export default function FriendsDash() {
                         message,
                         sender_id,
                         receiver_id,
+                        video_id,
+                        playlist_id,
                         video:video_id(id, title, url, source, duration_seconds),
                         playlist:playlist_id(id, title, description)
                     `)
@@ -378,13 +380,24 @@ export default function FriendsDash() {
                     `)
                     .or(`and(sender_id.eq.${user.id},receiver_id.eq.${friendId}),and(sender_id.eq.${friendId},receiver_id.eq.${user.id})`)
                     .is('group_id', null)
-                    .order('created_at', { ascending: true })
+                    .order('created_at', { ascending: true }),
+                supabase
+                    .from('videos')
+                    .select('id, title, url, source, duration_seconds')
+                    .eq('user_id', user.id)
             ]);
 
-            const rawActivities = (activityRes.data || []).map(a => ({
-                ...a,
-                feedType: 'activity'
-            }));
+            const rawActivities = (activityRes.data || []).map(a => {
+                let vid = a.video;
+                if (!vid && a.entity_type === 'video' && a.video_id) {
+                    vid = (myVideosRes.data || []).find(mv => mv.id === a.video_id);
+                }
+                return {
+                    ...a,
+                    video: vid,
+                    feedType: 'activity'
+                };
+            });
 
             let rawChats = [];
             if (!chatRes.error && chatRes.data) {
@@ -1443,70 +1456,102 @@ CREATE POLICY "Group members can share playlists" ON public.study_group_playlist
                                                                         </p>
                                                                     )}
 
-                                                                    {item.entity_type === 'video' && item.video && (
-                                                                        <div className="bg-white rounded-xl border border-ui-200 overflow-hidden shadow-2xs group">
-                                                                            <div className="relative aspect-video bg-black/5 overflow-hidden">
-                                                                                {extractYoutubeId(item.video.url) ? (
-                                                                                    <img 
-                                                                                        src={`https://img.youtube.com/vi/${extractYoutubeId(item.video.url)}/mqdefault.jpg`} 
-                                                                                        alt={item.video.title}
-                                                                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                                                                    />
-                                                                                ) : (
-                                                                                    <div className="w-full h-full flex items-center justify-center bg-ui-100 text-ui-400">
-                                                                                        <Video className="w-8 h-8" />
+                                                                    {item.entity_type === 'video' && (
+                                                                        item.video ? (
+                                                                            <div className="bg-white rounded-xl border border-ui-200 overflow-hidden shadow-2xs group">
+                                                                                <div className="relative aspect-video bg-black/5 overflow-hidden">
+                                                                                    {extractYoutubeId(item.video.url) ? (
+                                                                                        <img 
+                                                                                            src={`https://img.youtube.com/vi/${extractYoutubeId(item.video.url)}/mqdefault.jpg`} 
+                                                                                            alt={item.video.title}
+                                                                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                                                                        />
+                                                                                    ) : (
+                                                                                        <div className="w-full h-full flex items-center justify-center bg-ui-100 text-ui-400">
+                                                                                            <Video className="w-8 h-8" />
+                                                                                        </div>
+                                                                                    )}
+                                                                                    <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors flex items-center justify-center">
+                                                                                        <div className="w-10 h-10 rounded-full bg-white/90 text-brand-600 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                                                                                            <Play className="w-5 h-5 ml-0.5 fill-current" />
+                                                                                        </div>
                                                                                     </div>
-                                                                                )}
-                                                                                <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors flex items-center justify-center">
-                                                                                    <div className="w-10 h-10 rounded-full bg-white/90 text-brand-600 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                                                                                        <Play className="w-5 h-5 ml-0.5 fill-current" />
+                                                                                </div>
+                                                                                <div className="p-3">
+                                                                                    <h5 className="font-bold text-sm text-ui-900 line-clamp-1 group-hover:text-brand-600 transition-colors">
+                                                                                        {item.video.title}
+                                                                                    </h5>
+                                                                                    <div className="flex items-center justify-between mt-2 pt-2 border-t border-ui-100 text-xs">
+                                                                                        <span className="text-ui-500 capitalize">{item.video.source || 'YouTube'}</span>
+                                                                                        <Link 
+                                                                                            to={`/video/${item.video.id}`}
+                                                                                            className="font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1"
+                                                                                        >
+                                                                                            Watch Now <Play className="w-3 h-3 fill-current" />
+                                                                                        </Link>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
-                                                                            <div className="p-3">
-                                                                                <h5 className="font-bold text-sm text-ui-900 line-clamp-1 group-hover:text-brand-600 transition-colors">
-                                                                                    {item.video.title}
-                                                                                </h5>
-                                                                                <div className="flex items-center justify-between mt-2 pt-2 border-t border-ui-100 text-xs">
-                                                                                    <span className="text-ui-500 capitalize">{item.video.source || 'YouTube'}</span>
+                                                                        ) : (
+                                                                            <div className="bg-white rounded-xl border border-ui-200 p-3.5 shadow-2xs flex items-center gap-3">
+                                                                                <div className="w-9 h-9 rounded-xl bg-brand-50 border border-brand-100 flex items-center justify-center text-brand-600 shrink-0">
+                                                                                    <Video className="w-5 h-5" />
+                                                                                </div>
+                                                                                <div className="min-w-0 flex-1">
+                                                                                    <h5 className="font-bold text-xs text-ui-900 truncate">
+                                                                                        Shared Video
+                                                                                    </h5>
+                                                                                    <p className="text-[11px] text-ui-500 mt-0.5">
+                                                                                        Run friends_sharing_fix.sql in Supabase to sync video details
+                                                                                    </p>
+                                                                                </div>
+                                                                            </div>
+                                                                        )
+                                                                    )}
+
+                                                                    {item.entity_type === 'playlist' && (
+                                                                        item.playlist ? (
+                                                                            <div className="bg-white rounded-xl border border-ui-200 p-4 shadow-2xs group hover:border-ui-300 transition-colors">
+                                                                                <div className="flex items-start gap-3">
+                                                                                    <div className="w-10 h-10 rounded-xl bg-brand-50 border border-brand-100 flex items-center justify-center text-brand-600 shrink-0">
+                                                                                        <Layers className="w-5 h-5" />
+                                                                                    </div>
+                                                                                    <div className="min-w-0 flex-1">
+                                                                                        <span className="text-[10px] font-bold text-brand-600 tracking-wider uppercase">Syllabus Playlist</span>
+                                                                                        <h5 className="font-bold text-sm text-ui-900 truncate group-hover:text-brand-600 transition-colors">
+                                                                                            {item.playlist.title}
+                                                                                        </h5>
+                                                                                        {item.playlist.description && (
+                                                                                            <p className="text-xs text-ui-500 line-clamp-1 mt-0.5">
+                                                                                                {item.playlist.description}
+                                                                                            </p>
+                                                                                        )}
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div className="mt-3 pt-3 border-t border-ui-100 flex items-center justify-end">
                                                                                     <Link 
-                                                                                        to={`/video/${item.video.id}`}
-                                                                                        className="font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1"
+                                                                                        to={`/playlist/${item.playlist.id}`}
+                                                                                        className="text-xs font-bold text-ui-900 hover:text-brand-600 flex items-center gap-1"
                                                                                     >
-                                                                                        Watch Now <Play className="w-3 h-3 fill-current" />
+                                                                                        Open Playlist <ArrowLeft className="w-3 h-3 rotate-180" />
                                                                                     </Link>
                                                                                 </div>
                                                                             </div>
-                                                                        </div>
-                                                                    )}
-
-                                                                    {item.entity_type === 'playlist' && item.playlist && (
-                                                                        <div className="bg-white rounded-xl border border-ui-200 p-4 shadow-2xs group hover:border-ui-300 transition-colors">
-                                                                            <div className="flex items-start gap-3">
-                                                                                <div className="w-10 h-10 rounded-xl bg-brand-50 border border-brand-100 flex items-center justify-center text-brand-600 shrink-0">
+                                                                        ) : (
+                                                                            <div className="bg-white rounded-xl border border-ui-200 p-3.5 shadow-2xs flex items-center gap-3">
+                                                                                <div className="w-9 h-9 rounded-xl bg-brand-50 border border-brand-100 flex items-center justify-center text-brand-600 shrink-0">
                                                                                     <Layers className="w-5 h-5" />
                                                                                 </div>
                                                                                 <div className="min-w-0 flex-1">
-                                                                                    <span className="text-[10px] font-bold text-brand-600 tracking-wider uppercase">Syllabus Playlist</span>
-                                                                                    <h5 className="font-bold text-sm text-ui-900 truncate group-hover:text-brand-600 transition-colors">
-                                                                                        {item.playlist.title}
+                                                                                    <h5 className="font-bold text-xs text-ui-900 truncate">
+                                                                                        Shared Syllabus Playlist
                                                                                     </h5>
-                                                                                    {item.playlist.description && (
-                                                                                        <p className="text-xs text-ui-500 line-clamp-1 mt-0.5">
-                                                                                            {item.playlist.description}
-                                                                                        </p>
-                                                                                    )}
+                                                                                    <p className="text-[11px] text-ui-500 mt-0.5">
+                                                                                        Run friends_sharing_fix.sql in Supabase to sync syllabus details
+                                                                                    </p>
                                                                                 </div>
                                                                             </div>
-                                                                            <div className="mt-3 pt-3 border-t border-ui-100 flex items-center justify-end">
-                                                                                <Link 
-                                                                                    to={`/playlist/${item.playlist.id}`}
-                                                                                    className="text-xs font-bold text-ui-900 hover:text-brand-600 flex items-center gap-1"
-                                                                                >
-                                                                                    Open Playlist <ArrowLeft className="w-3 h-3 rotate-180" />
-                                                                                </Link>
-                                                                            </div>
-                                                                        </div>
+                                                                        )
                                                                     )}
                                                                 </div>
                                                             </div>
