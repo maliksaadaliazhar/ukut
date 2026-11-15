@@ -98,6 +98,17 @@ export default function FriendsDash() {
     }, [user?.id]);
 
     // Active Friend Activity Feed
+    const selectedFriendRef = useRef(selectedFriend);
+    const selectedGroupRef = useRef(selectedGroup);
+
+    useEffect(() => {
+        selectedFriendRef.current = selectedFriend;
+    }, [selectedFriend]);
+
+    useEffect(() => {
+        selectedGroupRef.current = selectedGroup;
+    }, [selectedGroup]);
+
     useEffect(() => {
         if (selectedFriend?.id) {
             fetchActivityFeed(selectedFriend.id);
@@ -132,12 +143,13 @@ export default function FriendsDash() {
         return () => document.removeEventListener('mousedown', handleOutsideClick);
     }, [isMenuOpen, isGroupMenuOpen]);
 
-    // Realtime listener for chat messages
+    // Persistent Realtime listener for chat messages
     useEffect(() => {
         if (!user?.id) return;
 
+        const channelName = `ukut_chat_sync_${user.id}`;
         const channel = supabase
-            .channel('ukut_chat_realtime')
+            .channel(channelName)
             .on(
                 'postgres_changes',
                 { event: 'INSERT', schema: 'public', table: 'chat_messages' },
@@ -145,27 +157,42 @@ export default function FriendsDash() {
                     const newRow = payload.new;
                     if (!newRow) return;
 
+                    const curFriend = selectedFriendRef.current;
+                    const curGroup = selectedGroupRef.current;
+
                     // 1. Friend chat check
                     if (
-                        selectedFriend?.id &&
+                        curFriend?.id &&
                         !newRow.group_id &&
-                        ((newRow.sender_id === selectedFriend.id && newRow.receiver_id === user.id) ||
-                         (newRow.sender_id === user.id && newRow.receiver_id === selectedFriend.id))
+                        ((newRow.sender_id === curFriend.id && newRow.receiver_id === user.id) ||
+                         (newRow.sender_id === user.id && newRow.receiver_id === curFriend.id))
                     ) {
                         setActivityFeed(prev => {
                             if (prev.some(m => m.id === newRow.id)) return prev;
+                            const tempIdx = prev.findIndex(m => 
+                                m.id?.toString().startsWith('temp-') && 
+                                m.sender_id === newRow.sender_id && 
+                                m.message === newRow.message
+                            );
+                            if (tempIdx !== -1) {
+                                const copy = [...prev];
+                                copy[tempIdx] = { ...newRow, feedType: 'chat' };
+                                return copy;
+                            }
                             return [...prev, { ...newRow, feedType: 'chat' }];
                         });
                         setTimeout(() => feedBottomRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
                     }
 
                     // 2. Group chat check
-                    if (selectedGroup?.id && newRow.group_id === selectedGroup.id) {
+                    if (curGroup?.id && newRow.group_id === curGroup.id) {
                         let senderObj = null;
                         if (newRow.sender_id === user.id) {
                             senderObj = {
                                 id: user.id,
                                 username: user.user_metadata?.username || 'You',
+                                first_name: user.user_metadata?.first_name || '',
+                                last_name: user.user_metadata?.last_name || '',
                                 avatar_url: user.user_metadata?.avatar_url || null
                             };
                         } else {
@@ -179,6 +206,16 @@ export default function FriendsDash() {
 
                         setGroupChatMessages(prev => {
                             if (prev.some(m => m.id === newRow.id)) return prev;
+                            const tempIdx = prev.findIndex(m => 
+                                m.id?.toString().startsWith('temp-') && 
+                                m.sender_id === newRow.sender_id && 
+                                m.message === newRow.message
+                            );
+                            if (tempIdx !== -1) {
+                                const copy = [...prev];
+                                copy[tempIdx] = { ...newRow, sender: senderObj };
+                                return copy;
+                            }
                             return [...prev, { ...newRow, sender: senderObj }];
                         });
                         setTimeout(() => groupFeedBottomRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
@@ -190,7 +227,85 @@ export default function FriendsDash() {
         return () => {
             supabase.removeChannel(channel);
         };
-    }, [user?.id, selectedFriend?.id, selectedGroup?.id]);
+    }, [user?.id]);
+
+    // Background polling fallback (guarantees live chat sync without requiring page reload)
+    useEffect(() => {
+        if (!user?.id) return;
+
+        const interval = setInterval(async () => {
+            if (typeof document !== 'undefined' && document.hidden) return;
+
+            const curFriend = selectedFriendRef.current;
+            const curGroup = selectedGroupRef.current;
+
+            // Poll active friend chat
+            if (curFriend?.id) {
+                try {
+                    const { data: newMsgs, error } = await supabase
+                        .from('chat_messages')
+                        .select('id, created_at, message, sender_id, receiver_id')
+                        .or(`and(sender_id.eq.${user.id},receiver_id.eq.${curFriend.id}),and(sender_id.eq.${curFriend.id},receiver_id.eq.${user.id})`)
+                        .is('group_id', null)
+                        .order('created_at', { ascending: false })
+                        .limit(25);
+
+                    if (!error && newMsgs && newMsgs.length > 0) {
+                        setActivityFeed(prev => {
+                            const existingIds = new Set(prev.map(m => m.id));
+                            const missing = newMsgs.filter(m => !existingIds.has(m.id));
+                            if (missing.length === 0) return prev;
+
+                            const incoming = missing.map(m => ({ ...m, feedType: 'chat' }));
+                            const merged = [...prev, ...incoming].sort(
+                                (a, b) => new Date(a.created_at) - new Date(b.created_at)
+                            );
+                            setTimeout(() => feedBottomRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
+                            return merged;
+                        });
+                    }
+                } catch {
+                    // Ignore background polling errors
+                }
+            }
+
+            // Poll active group chat
+            if (curGroup?.id) {
+                try {
+                    const { data: newGroupMsgs, error } = await supabase
+                        .from('chat_messages')
+                        .select(`
+                            id,
+                            created_at,
+                            message,
+                            sender_id,
+                            sender:sender_id (id, username, first_name, last_name, avatar_url)
+                        `)
+                        .eq('group_id', curGroup.id)
+                        .order('created_at', { ascending: false })
+                        .limit(25);
+
+                    if (!error && newGroupMsgs && newGroupMsgs.length > 0) {
+                        setGroupChatMessages(prev => {
+                            const existingIds = new Set(prev.map(m => m.id));
+                            const missing = newGroupMsgs.filter(m => !existingIds.has(m.id));
+                            if (missing.length === 0) return prev;
+
+                            const merged = [...prev, ...missing].sort(
+                                (a, b) => new Date(a.created_at) - new Date(b.created_at)
+                            );
+                            setTimeout(() => groupFeedBottomRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
+                            return merged;
+                        });
+                    }
+                } catch {
+                    // Ignore background polling errors
+                }
+            }
+        }, 3000);
+
+        return () => clearInterval(interval);
+    }, [user?.id]);
 
     // =========================================================================
     // Friends Handlers
@@ -340,7 +455,13 @@ export default function FriendsDash() {
             }
 
             if (data) {
-                setActivityFeed(prev => prev.map(m => m.id === tempId ? { ...data, feedType: 'chat' } : m));
+                setActivityFeed(prev => {
+                    const hasRealtime = prev.some(m => m.id === data.id);
+                    if (hasRealtime) {
+                        return prev.filter(m => m.id !== tempId);
+                    }
+                    return prev.map(m => m.id === tempId ? { ...data, feedType: 'chat' } : m);
+                });
             }
         } catch (err) {
             console.error('Error sending friend message:', err.message);
@@ -670,7 +791,13 @@ export default function FriendsDash() {
             }
 
             if (data) {
-                setGroupChatMessages(prev => prev.map(m => m.id === tempId ? data : m));
+                setGroupChatMessages(prev => {
+                    const hasRealtime = prev.some(m => m.id === data.id);
+                    if (hasRealtime) {
+                        return prev.filter(m => m.id !== tempId);
+                    }
+                    return prev.map(m => m.id === tempId ? data : m);
+                });
             }
         } catch (err) {
             console.error('Error sending group message:', err.message);

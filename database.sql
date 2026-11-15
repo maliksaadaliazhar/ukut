@@ -567,3 +567,8 @@ CREATE POLICY "chat_messages_delete"
 ON public.chat_messages FOR DELETE 
 TO authenticated 
 USING (auth.uid() = sender_id);
+
+-- Enable Realtime publication for chat_messages
+ALTER TABLE public.chat_messages REPLICA IDENTITY FULL;
+ALTER PUBLICATION supabase_realtime ADD TABLE public.chat_messages;
+
