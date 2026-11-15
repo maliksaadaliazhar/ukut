@@ -21,6 +21,7 @@ export default function ShareToGroupModal({
     
     const [selectedIds, setSelectedIds] = useState(new Set());
     const [searchQuery, setSearchQuery] = useState('');
+    const [note, setNote] = useState('');
     const [isLoading, setIsLoading] = useState(true);
     const [isSharing, setIsSharing] = useState(false);
 
@@ -29,6 +30,7 @@ export default function ShareToGroupModal({
             setActiveTab(initialType);
             setSelectedIds(new Set());
             setSearchQuery('');
+            setNote('');
             fetchGroupAndLibrary();
         }
     }, [isOpen, user?.id, group?.id, initialType]);
@@ -117,7 +119,7 @@ export default function ShareToGroupModal({
             if (activeTab === 'videos') {
                 const selectedVideos = videos.filter(v => selectedIds.has(v.id));
 
-                // 1. Fetch group members to also share video copies so they can track progress & notes
+                // 1. Fetch group members to also share video copies so they have full personal playback access
                 const { data: members } = await supabase
                     .from('study_group_members')
                     .select('user_id')
@@ -144,31 +146,52 @@ export default function ShareToGroupModal({
                         console.warn('study_group_videos insert error:', sgvErr.message);
                     }
 
-                    // Copy video for other group members so they have full personal playback access
+                    // Safely copy video for other group members so they have full personal playback access
                     if (members && members.length > 0) {
                         for (const m of members) {
                             if (m.user_id === user.id) continue;
-                            const { data: existing } = await supabase
-                                .from('videos')
-                                .select('id')
-                                .eq('user_id', m.user_id)
-                                .eq('url', v.url)
-                                .limit(1);
+                            try {
+                                const { data: existing } = await supabase
+                                    .from('videos')
+                                    .select('id')
+                                    .eq('user_id', m.user_id)
+                                    .eq('url', v.url)
+                                    .limit(1);
 
-                            if (!existing || existing.length === 0) {
-                                await supabase.from('videos').insert([{
-                                    user_id: m.user_id,
-                                    title: v.title,
-                                    description: v.description,
-                                    thumbnail: v.thumbnail,
-                                    url: v.url,
-                                    source: v.source,
-                                    duration_seconds: v.duration_seconds,
-                                    shared_by: user.id,
-                                    is_shared: true
-                                }]);
+                                if (!existing || existing.length === 0) {
+                                    await supabase.from('videos').insert([{
+                                        user_id: m.user_id,
+                                        title: v.title,
+                                        url: v.url,
+                                        source: v.source || 'youtube',
+                                        duration_seconds: v.duration_seconds || 0,
+                                        shared_by: user.id,
+                                        is_shared: true
+                                    }]);
+                                }
+                            } catch (copyErr) {
+                                console.warn('Member video copy skipped:', copyErr?.message);
                             }
                         }
+                    }
+
+                    // Post to group chat so it appears in the discussion stream immediately!
+                    try {
+                        const chatNote = note.trim() 
+                            ? `🎬 Shared video: "${v.title}"\n${note.trim()}`
+                            : `🎬 Shared video: "${v.title}"`;
+
+                        await supabase
+                            .from('chat_messages')
+                            .insert([
+                                {
+                                    sender_id: user.id,
+                                    group_id: group.id,
+                                    message: chatNote
+                                }
+                            ]);
+                    } catch (chatErr) {
+                        console.warn('Group chat notification skipped:', chatErr?.message);
                     }
 
                     sharedCount++;
@@ -189,6 +212,26 @@ export default function ShareToGroupModal({
                     if (sgpErr && !sgpErr.message?.includes('duplicate')) {
                         console.warn('study_group_playlists insert error:', sgpErr.message);
                     }
+
+                    // Post to group chat so it appears in the discussion stream immediately!
+                    try {
+                        const chatNote = note.trim() 
+                            ? `📚 Shared syllabus: "${p.title}"\n${note.trim()}`
+                            : `📚 Shared syllabus: "${p.title}"`;
+
+                        await supabase
+                            .from('chat_messages')
+                            .insert([
+                                {
+                                    sender_id: user.id,
+                                    group_id: group.id,
+                                    message: chatNote
+                                }
+                            ]);
+                    } catch (chatErr) {
+                        console.warn('Group chat notification skipped:', chatErr?.message);
+                    }
+
                     sharedCount++;
                 }
             }
@@ -436,6 +479,17 @@ export default function ShareToGroupModal({
                             </div>
                         )
                     )}
+                </div>
+
+                {/* Optional Note / Prompt for Group Discussion */}
+                <div className="px-6 py-3 border-t border-ui-100 bg-white shrink-0">
+                    <input 
+                        type="text"
+                        placeholder="Add an optional study prompt or note for the group..."
+                        value={note}
+                        onChange={(e) => setNote(e.target.value)}
+                        className="w-full px-4 py-2 bg-ui-50 border border-ui-200 rounded-xl text-xs focus:outline-none focus:border-brand-500 focus:bg-white focus:ring-1 focus:ring-brand-500 transition-all text-ui-900 placeholder:text-ui-400"
+                    />
                 </div>
 
                 {/* Footer */}

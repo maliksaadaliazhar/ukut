@@ -706,29 +706,46 @@ export default function FriendsDash() {
                 throw playlistsRes.error;
             }
 
-            setGroupMembers(membersRes.data || []);
-            setGroupPlaylists((playlistsRes.data || []).filter(p => p.playlist != null));
-            
-            // Handle videos query gracefully if table not yet migrated
-            if (videosRes.error) {
-                console.warn('study_group_videos query:', videosRes.error.message);
-                setGroupVideos([]);
-            } else {
-                setGroupVideos((videosRes.data || []).filter(v => v.video != null));
-            }
+            const validMembers = membersRes.data || [];
+            const validPlaylists = (playlistsRes.data || []).filter(p => p.playlist != null);
+            const validVideos = (videosRes.data || []).filter(v => v.video != null);
 
-            // Handle chat messages query gracefully
-            if (chatRes.error) {
-                if (chatRes.error.code !== '42P01') {
-                    console.warn('group chat_messages query:', chatRes.error.message);
-                }
-                setGroupChatMessages([]);
-            } else {
-                setGroupChatMessages(chatRes.data || []);
-                setTimeout(() => {
-                    groupFeedBottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-                }, 100);
-            }
+            setGroupMembers(validMembers);
+            setGroupPlaylists(validPlaylists);
+            setGroupVideos(validVideos);
+
+            // Construct unified Discussion Stream with text chat, shared videos, and shared syllabi
+            const videoFeedItems = validVideos.map(v => ({
+                id: `sgv-${v.id}`,
+                created_at: v.added_at,
+                feedType: 'video',
+                sender_id: v.shared_by,
+                sender: v.sharer,
+                video: v.video
+            }));
+
+            const playlistFeedItems = validPlaylists.map(p => ({
+                id: `sgp-${p.id}`,
+                created_at: p.added_at,
+                feedType: 'playlist',
+                sender_id: p.shared_by,
+                sender: p.sharer,
+                playlist: p.playlist
+            }));
+
+            const rawChatItems = (chatRes.data || []).map(c => ({
+                ...c,
+                feedType: 'chat'
+            }));
+
+            const mergedGroupDiscussion = [...videoFeedItems, ...playlistFeedItems, ...rawChatItems].sort(
+                (a, b) => new Date(a.created_at) - new Date(b.created_at)
+            );
+
+            setGroupChatMessages(mergedGroupDiscussion);
+            setTimeout(() => {
+                groupFeedBottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
         } catch (err) {
             console.error('Error fetching group details:', err.message);
         } finally {
@@ -1914,7 +1931,128 @@ CREATE POLICY "Group members can share playlists" ON public.study_group_playlist
 
                                                                 {groupChatMessages.map((item) => {
                                                                     const isMe = item.sender_id === user.id;
+                                                                    const senderName = isMe 
+                                                                        ? 'You' 
+                                                                        : (item.sender?.first_name ? `${item.sender.first_name} ${item.sender.last_name || ''}`.trim() : item.sender?.username || 'Member');
+                                                                    const senderHandle = isMe ? '' : `@${item.sender?.username || 'member'}`;
 
+                                                                    // 1. Shared Video Feed Item
+                                                                    if (item.feedType === 'video' && item.video) {
+                                                                        return (
+                                                                            <div key={item.id} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
+                                                                                <div className="flex items-center gap-2 mb-1.5 px-1 text-xs text-ui-400">
+                                                                                    {!isMe && (
+                                                                                        <div className="w-5 h-5 rounded-full overflow-hidden border border-ui-200 shrink-0">
+                                                                                            {renderAvatar(item.sender)}
+                                                                                        </div>
+                                                                                    )}
+                                                                                    <span className="font-semibold text-ui-700">{senderName}</span>
+                                                                                    {senderHandle && <span>{senderHandle}</span>}
+                                                                                    <span>•</span>
+                                                                                    <span className="text-brand-600 font-medium">shared a video</span>
+                                                                                    <span>•</span>
+                                                                                    <span>{formatTimestamp(item.created_at)}</span>
+                                                                                </div>
+
+                                                                                <div className={`max-w-md w-full rounded-2xl p-4 shadow-xs border transition-all ${
+                                                                                    isMe 
+                                                                                        ? 'bg-brand-50/70 border-brand-200 text-ui-900 rounded-tr-xs' 
+                                                                                        : 'bg-white border-ui-200 text-ui-900 rounded-tl-xs'
+                                                                                }`}>
+                                                                                    <div className="bg-white rounded-xl border border-ui-200 overflow-hidden shadow-2xs group">
+                                                                                        <div className="relative aspect-video bg-black/5 overflow-hidden">
+                                                                                            {extractYoutubeId(item.video.url) ? (
+                                                                                                <img 
+                                                                                                    src={`https://img.youtube.com/vi/${extractYoutubeId(item.video.url)}/mqdefault.jpg`} 
+                                                                                                    alt={item.video.title}
+                                                                                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                                                                                />
+                                                                                            ) : (
+                                                                                                <div className="w-full h-full flex items-center justify-center bg-ui-100 text-ui-400">
+                                                                                                    <Video className="w-8 h-8" />
+                                                                                                </div>
+                                                                                            )}
+                                                                                            <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors flex items-center justify-center">
+                                                                                                <div className="w-10 h-10 rounded-full bg-white/90 text-brand-600 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                                                                                                    <Play className="w-5 h-5 ml-0.5 fill-current" />
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div className="p-3">
+                                                                                            <h5 className="font-bold text-sm text-ui-900 line-clamp-1 group-hover:text-brand-600 transition-colors">
+                                                                                                {item.video.title}
+                                                                                            </h5>
+                                                                                            <div className="flex items-center justify-between mt-2 pt-2 border-t border-ui-100 text-xs">
+                                                                                                <span className="text-ui-500 capitalize">{item.video.source || 'YouTube'}</span>
+                                                                                                <Link 
+                                                                                                    to={`/video/${item.video.id}`}
+                                                                                                    className="font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1"
+                                                                                                >
+                                                                                                    Watch Now <Play className="w-3 h-3 fill-current" />
+                                                                                                </Link>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        );
+                                                                    }
+
+                                                                    // 2. Shared Playlist / Syllabus Feed Item
+                                                                    if (item.feedType === 'playlist' && item.playlist) {
+                                                                        return (
+                                                                            <div key={item.id} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
+                                                                                <div className="flex items-center gap-2 mb-1.5 px-1 text-xs text-ui-400">
+                                                                                    {!isMe && (
+                                                                                        <div className="w-5 h-5 rounded-full overflow-hidden border border-ui-200 shrink-0">
+                                                                                            {renderAvatar(item.sender)}
+                                                                                        </div>
+                                                                                    )}
+                                                                                    <span className="font-semibold text-ui-700">{senderName}</span>
+                                                                                    {senderHandle && <span>{senderHandle}</span>}
+                                                                                    <span>•</span>
+                                                                                    <span className="text-brand-600 font-medium">shared a syllabus</span>
+                                                                                    <span>•</span>
+                                                                                    <span>{formatTimestamp(item.created_at)}</span>
+                                                                                </div>
+
+                                                                                <div className={`max-w-md w-full rounded-2xl p-4 shadow-xs border transition-all ${
+                                                                                    isMe 
+                                                                                        ? 'bg-brand-50/70 border-brand-200 text-ui-900 rounded-tr-xs' 
+                                                                                        : 'bg-white border-ui-200 text-ui-900 rounded-tl-xs'
+                                                                                }`}>
+                                                                                    <div className="bg-white rounded-xl border border-ui-200 p-4 shadow-2xs group hover:border-ui-300 transition-colors">
+                                                                                        <div className="flex items-start gap-3">
+                                                                                            <div className="w-10 h-10 rounded-xl bg-brand-50 border border-brand-100 flex items-center justify-center text-brand-600 shrink-0">
+                                                                                                <Layers className="w-5 h-5" />
+                                                                                            </div>
+                                                                                            <div className="min-w-0 flex-1">
+                                                                                                <span className="text-[10px] font-bold text-brand-600 tracking-wider uppercase">Syllabus Playlist</span>
+                                                                                                <h5 className="font-bold text-sm text-ui-900 truncate group-hover:text-brand-600 transition-colors">
+                                                                                                    {item.playlist.title}
+                                                                                                </h5>
+                                                                                                {item.playlist.description && (
+                                                                                                    <p className="text-xs text-ui-500 line-clamp-1 mt-0.5">
+                                                                                                        {item.playlist.description}
+                                                                                                    </p>
+                                                                                                )}
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div className="mt-3 pt-3 border-t border-ui-100 flex items-center justify-end">
+                                                                                            <Link 
+                                                                                                to={`/playlist/${item.playlist.id}`}
+                                                                                                className="text-xs font-bold text-ui-900 hover:text-brand-600 flex items-center gap-1"
+                                                                                            >
+                                                                                                Open Playlist <ArrowLeft className="w-3 h-3 rotate-180" />
+                                                                                            </Link>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        );
+                                                                    }
+
+                                                                    // 3. Regular Chat Message
                                                                     if (isMe) {
                                                                         return (
                                                                             <div key={item.id} className="flex flex-col items-end">
@@ -1938,9 +2076,9 @@ CREATE POLICY "Group members can share playlists" ON public.study_group_playlist
                                                                             <div className="flex flex-col items-start max-w-md">
                                                                                 <div className="flex items-center gap-2 mb-1 text-[11px] text-ui-400">
                                                                                     <span className="font-bold text-ui-800">
-                                                                                        {item.sender?.first_name ? `${item.sender.first_name} ${item.sender.last_name || ''}` : item.sender?.username || 'Member'}
+                                                                                        {senderName}
                                                                                     </span>
-                                                                                    <span>@{item.sender?.username || 'member'}</span>
+                                                                                    <span>{senderHandle}</span>
                                                                                     <span>•</span>
                                                                                     <span>{formatTimestamp(item.created_at)}</span>
                                                                                 </div>

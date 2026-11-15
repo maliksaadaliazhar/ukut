@@ -40,7 +40,9 @@ export default function VideoPlayer() {
             const next = !prev;
             try {
                 localStorage.setItem('ukut_player_sidebar_open', String(next));
-            } catch {}
+            } catch {
+                // Ignore storage errors
+            }
             return next;
         });
     };
@@ -65,7 +67,11 @@ export default function VideoPlayer() {
         setSavingNotes(true);
         if (notesTimeoutRef.current) clearTimeout(notesTimeoutRef.current);
         notesTimeoutRef.current = setTimeout(async () => {
-            try { await supabase.from('videos').update({ notes: val }).eq('id', video.id); } catch(e) {}
+            try { 
+                await supabase.from('videos').update({ notes: val }).eq('id', video.id); 
+            } catch {
+                // Ignore background notes save error
+            }
             setSavingNotes(false);
         }, 1000);
     };
@@ -76,14 +82,22 @@ export default function VideoPlayer() {
         const updatedBookmarks = [...bookmarks, newBookmark].sort((a,b) => a.time - b.time);
         setBookmarks(updatedBookmarks);
         setNewBookmarkLabel('');
-        try { await supabase.from('videos').update({ bookmarks: updatedBookmarks }).eq('id', video.id); } catch(e) {}
+        try { 
+            await supabase.from('videos').update({ bookmarks: updatedBookmarks }).eq('id', video.id); 
+        } catch {
+            // Ignore bookmarks update error
+        }
     };
 
     const handleDeleteBookmark = async (e, idToDelete) => {
         e.stopPropagation();
         const updatedBookmarks = bookmarks.filter(b => b.id !== idToDelete);
         setBookmarks(updatedBookmarks);
-        try { await supabase.from('videos').update({ bookmarks: updatedBookmarks }).eq('id', video.id); } catch(err) {}
+        try { 
+            await supabase.from('videos').update({ bookmarks: updatedBookmarks }).eq('id', video.id); 
+        } catch {
+            // Ignore bookmark deletion error
+        }
     };
 
     const formatTime = (seconds) => {
@@ -102,7 +116,7 @@ export default function VideoPlayer() {
     const playerRef = useRef(null);
     const [playedSeconds, setPlayedSeconds] = useState(0);
     const playedSecondsRef = useRef(0);
-    const [isReady, setIsReady] = useState(false);
+    const [, setIsReady] = useState(false);
     const progressIntervalRef = useRef(null);
 
     const userId = user?.id;
@@ -118,7 +132,7 @@ export default function VideoPlayer() {
         setPlayedSeconds(0); 
         try {
             const [currentRes, allRes] = await Promise.all([
-                supabase.from('videos').select('*').eq('id', id).eq('user_id', userId).single(),
+                supabase.from('videos').select('*').eq('id', id).single(),
                 supabase.from('videos').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
             ]);
 
@@ -279,7 +293,7 @@ export default function VideoPlayer() {
                         setPlayedSeconds(currentProgress);
                         playedSecondsRef.current = currentProgress;
                     }
-                } catch (e) {
+                } catch {
                     // Ignore errors if player unloads during interval
                 }
             }
@@ -302,7 +316,9 @@ export default function VideoPlayer() {
             try {
                 const duration = await player.getDuration();
                 if (duration > 0) handleDuration(duration);
-            } catch (e) {}
+            } catch {
+                // Ignore duration read error
+            }
         }
         
         if (video?.progress_seconds > 0 && !isCompleted) {
@@ -696,10 +712,12 @@ export default function VideoPlayer() {
                                             >
                                                 <button 
                                                     onClick={() => {
-                                                       try {
-                                                           if (video.source === 'youtube') playerRef.current.seekTo(bm.time, true);
-                                                           else playerRef.current.seekTo(bm.time, 'seconds');
-                                                       } catch(e){}
+                                                        try {
+                                                            if (video.source === 'youtube') playerRef.current.seekTo(bm.time, true);
+                                                            else playerRef.current.seekTo(bm.time, 'seconds');
+                                                        } catch {
+                                                            // Ignore seek error
+                                                        }
                                                     }}
                                                     className="flex-1 flex items-center justify-between min-w-0 px-2 cursor-pointer outline-none"
                                                 >
