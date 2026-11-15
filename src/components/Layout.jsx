@@ -1,13 +1,30 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { LayoutDashboard, Library, PlaySquare, Youtube, Users, Search, Bell, Sun, ChevronDown, Menu, X } from 'lucide-react';
+import { LayoutDashboard, Library, PlaySquare, Youtube, Users, Search, Bell, Sun, ChevronDown, Menu, X, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 
 export default function Layout({ children }) {
     const { signOut, user, profile } = useAuth();
     const location = useLocation();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
+    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
+        try {
+            return localStorage.getItem('ukut_sidebar_collapsed') === 'true';
+        } catch {
+            return false;
+        }
+    });
+
+    const toggleSidebar = () => {
+        setIsSidebarCollapsed(prev => {
+            const next = !prev;
+            try {
+                localStorage.setItem('ukut_sidebar_collapsed', String(next));
+            } catch {}
+            return next;
+        });
+    };
 
     // Close mobile menu on route change
     useEffect(() => {
@@ -49,7 +66,7 @@ export default function Layout({ children }) {
                 </Link>
                 <button
                     onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                    className="p-2 text-ui-500 hover:text-brand-600 rounded-md transition-colors"
+                    className="p-2 text-ui-500 hover:text-brand-600 rounded-md transition-colors cursor-pointer"
                 >
                     {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
                 </button>
@@ -65,76 +82,86 @@ export default function Layout({ children }) {
 
             {/* ================= SIDEBAR ================= */}
             <aside className={`
-                fixed top-0 bottom-0 left-0 w-64 bg-white border-r border-ui-200 flex flex-col flex-shrink-0 z-50 transition-transform duration-300 ease-in-out
-                ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}
+                fixed top-0 bottom-0 left-0 bg-white border-r border-ui-200 flex flex-col flex-shrink-0 z-50 transition-all duration-300 ease-in-out
+                ${isMobileMenuOpen ? 'translate-x-0 w-64' : '-translate-x-full w-64'}
                 md:translate-x-0 md:static md:z-20
+                ${isSidebarCollapsed ? 'md:w-0 md:border-r-0 md:overflow-hidden' : 'md:w-64'}
             `}>
-                {/* Logo */}
-                <div className="h-16 flex items-center px-6 border-b border-ui-100 shrink-0">
-                    <Link to="/dashboard" className="flex items-center gap-2 text-brand-500 font-bold text-xl tracking-tight">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-brand-500">
-                            <rect x="2" y="4" width="20" height="16" rx="4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-                            <path d="M10 9L15 12L10 15V9Z" fill="currentColor"/>
-                        </svg>
-                        UKut
-                    </Link>
-                </div>
-
-                {/* Navigation */}
-                <nav className="flex-1 overflow-y-auto py-6 px-4 space-y-1">
-                    <p className="px-3 text-xs font-semibold text-ui-400 uppercase tracking-wider mb-2">Learning Area</p>
-                    
-                    {navigation.map((item) => {
-                        const isActive = location.pathname === item.href;
-                        return (
-                            <Link
-                                key={item.name}
-                                to={item.href}
-                                className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors ${
-                                    isActive 
-                                        ? 'bg-brand-50 text-brand-600' 
-                                        : 'text-ui-600 hover:bg-ui-50 hover:text-ui-900'
-                                }`}
-                            >
-                                <item.icon className="w-5 h-5" />
-                                {item.name}
-                            </Link>
-                        );
-                    })}
-
-                    <div className="pt-6 pb-2">
-                        <p className="px-3 text-xs font-semibold text-ui-400 uppercase tracking-wider mb-2">Social</p>
+                <div className="w-64 h-full flex flex-col">
+                    {/* Logo & Collapse Button */}
+                    <div className="h-16 flex items-center justify-between px-6 border-b border-ui-100 shrink-0">
+                        <Link to="/dashboard" className="flex items-center gap-2 text-brand-500 font-bold text-xl tracking-tight">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-brand-500">
+                                <rect x="2" y="4" width="20" height="16" rx="4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                <path d="M10 9L15 12L10 15V9Z" fill="currentColor"/>
+                            </svg>
+                            UKut
+                        </Link>
+                        <button
+                            onClick={toggleSidebar}
+                            className="hidden md:flex p-1.5 text-ui-400 hover:text-ui-700 hover:bg-ui-100 rounded-lg transition-colors cursor-pointer"
+                            title="Collapse sidebar"
+                        >
+                            <PanelLeftClose className="w-5 h-5" />
+                        </button>
                     </div>
-                    
-                    {socialNav.map((item) => {
-                        const isActive = location.pathname === item.href || location.pathname.startsWith(`${item.href}/`);
-                        return (
-                            <Link
-                                key={item.name}
-                                to={item.href}
-                                className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors ${
-                                    isActive 
-                                        ? 'bg-brand-50 text-brand-600' 
-                                        : 'text-ui-600 hover:bg-ui-50 hover:text-ui-900'
-                                }`}
-                            >
-                                <item.icon className="w-5 h-5" />
-                                {item.name}
-                            </Link>
-                        );
-                    })}
-                </nav>
 
-                {/* Storage/Upgrade Hook */}
-                <div className="p-4 m-4 bg-ui-50 rounded-lg border border-ui-100 shrink-0">
-                    <div className="flex items-center justify-between mb-2">
-                        <span className="text-xs font-medium text-ui-600">Study Goal</span>
-                        <span className="text-xs font-semibold text-brand-600">80%</span>
+                    {/* Navigation */}
+                    <nav className="flex-1 overflow-y-auto py-6 px-4 space-y-1">
+                        <p className="px-3 text-xs font-semibold text-ui-400 uppercase tracking-wider mb-2">Learning Area</p>
+                        
+                        {navigation.map((item) => {
+                            const isActive = location.pathname === item.href;
+                            return (
+                                <Link
+                                    key={item.name}
+                                    to={item.href}
+                                    className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors ${
+                                        isActive 
+                                            ? 'bg-brand-50 text-brand-600' 
+                                            : 'text-ui-600 hover:bg-ui-50 hover:text-ui-900'
+                                    }`}
+                                >
+                                    <item.icon className="w-5 h-5 shrink-0" />
+                                    <span>{item.name}</span>
+                                </Link>
+                            );
+                        })}
+
+                        <div className="pt-6 pb-2">
+                            <p className="px-3 text-xs font-semibold text-ui-400 uppercase tracking-wider mb-2">Social</p>
+                        </div>
+                        
+                        {socialNav.map((item) => {
+                            const isActive = location.pathname === item.href || location.pathname.startsWith(`${item.href}/`);
+                            return (
+                                <Link
+                                    key={item.name}
+                                    to={item.href}
+                                    className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors ${
+                                        isActive 
+                                            ? 'bg-brand-50 text-brand-600' 
+                                            : 'text-ui-600 hover:bg-ui-50 hover:text-ui-900'
+                                    }`}
+                                >
+                                    <item.icon className="w-5 h-5 shrink-0" />
+                                    <span>{item.name}</span>
+                                </Link>
+                            );
+                        })}
+                    </nav>
+
+                    {/* Storage/Upgrade Hook */}
+                    <div className="p-4 m-4 bg-ui-50 rounded-lg border border-ui-100 shrink-0">
+                        <div className="flex items-center justify-between mb-2">
+                            <span className="text-xs font-medium text-ui-600">Study Goal</span>
+                            <span className="text-xs font-semibold text-brand-600">80%</span>
+                        </div>
+                        <div className="w-full bg-ui-200 rounded-full h-1.5 mb-3">
+                            <div className="bg-brand-500 h-1.5 rounded-full" style={{ width: '80%' }}></div>
+                        </div>
+                        <p className="text-xs text-ui-500 mb-3">4 hours learned this week. Keep it up!</p>
                     </div>
-                    <div className="w-full bg-ui-200 rounded-full h-1.5 mb-3">
-                        <div className="bg-brand-500 h-1.5 rounded-full" style={{ width: '80%' }}></div>
-                    </div>
-                    <p className="text-xs text-ui-500 mb-3">4 hours learned this week. Keep it up!</p>
                 </div>
             </aside>
 
@@ -143,9 +170,32 @@ export default function Layout({ children }) {
                 
                 {/* Topbar */}
                 <header className="hidden md:flex h-16 bg-white border-b border-ui-200 items-center justify-between px-8 z-10 sticky top-0 shrink-0">
-                    {/* Search */}
-                    <div className="flex-1 max-w-md">
-                        <div className="relative group">
+                    {/* Left side: Toggle button + optional Logo when collapsed + Search */}
+                    <div className="flex items-center gap-3 flex-1 max-w-lg">
+                        <button
+                            onClick={toggleSidebar}
+                            className={`p-2 rounded-lg transition-colors cursor-pointer shrink-0 ${
+                                isSidebarCollapsed 
+                                    ? 'text-brand-600 bg-brand-50 hover:bg-brand-100' 
+                                    : 'text-ui-500 hover:text-ui-900 hover:bg-ui-100'
+                            }`}
+                            title={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                        >
+                            {isSidebarCollapsed ? <PanelLeftOpen className="w-5 h-5" /> : <PanelLeftClose className="w-5 h-5" />}
+                        </button>
+
+                        {isSidebarCollapsed && (
+                            <Link to="/dashboard" className="flex items-center gap-2 text-brand-500 font-bold text-xl tracking-tight shrink-0 mr-2 transition-all">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-brand-500">
+                                    <rect x="2" y="4" width="20" height="16" rx="4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                    <path d="M10 9L15 12L10 15V9Z" fill="currentColor"/>
+                                </svg>
+                                UKut
+                            </Link>
+                        )}
+
+                        {/* Search */}
+                        <div className="relative group flex-1">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ui-400 group-focus-within:text-brand-500 transition-colors" />
                             <input type="text" placeholder="Search playlists, videos, or concepts..." className="w-full pl-10 pr-4 py-2 bg-ui-50 border border-transparent rounded-lg text-sm focus:bg-white focus:border-brand-300 focus:ring-2 focus:ring-brand-100 outline-none transition-all placeholder:text-ui-400" />
                             <div className="absolute right-3 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-1">
@@ -157,10 +207,10 @@ export default function Layout({ children }) {
 
                     {/* Global Actions */}
                     <div className="flex items-center gap-4 pl-4">
-                        <button className="p-2 text-ui-500 hover:text-ui-900 rounded-full hover:bg-ui-100 transition-colors">
+                        <button className="p-2 text-ui-500 hover:text-ui-900 rounded-full hover:bg-ui-100 transition-colors cursor-pointer">
                             <Sun className="w-5 h-5" />
                         </button>
-                        <button className="p-2 text-ui-500 hover:text-ui-900 rounded-full hover:bg-ui-100 transition-colors relative">
+                        <button className="p-2 text-ui-500 hover:text-ui-900 rounded-full hover:bg-ui-100 transition-colors relative cursor-pointer">
                             <Bell className="w-5 h-5" />
                             <span className="absolute top-1.5 right-2 w-2 h-2 bg-red-500 border-2 border-white rounded-full"></span>
                         </button>
@@ -169,7 +219,7 @@ export default function Layout({ children }) {
                         <div className="relative profile-dropdown-container">
                             <button 
                                 onClick={() => setIsProfileOpen(!isProfileOpen)} 
-                                className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+                                className="flex items-center gap-2 hover:opacity-80 transition-opacity cursor-pointer"
                             >
                                 {profile?.avatar_url ? (
                                     <img src={profile.avatar_url} alt="Avatar" className="w-8 h-8 rounded-full border border-ui-200 object-cover" />
@@ -202,7 +252,7 @@ export default function Layout({ children }) {
                                         </Link>
                                         <button 
                                             onClick={() => { setIsProfileOpen(false); signOut(); }} 
-                                            className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                            className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                                         >
                                             Sign out
                                         </button>

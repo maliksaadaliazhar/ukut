@@ -367,3 +367,203 @@ CREATE POLICY "Users can delete their own activities"
 ON public.activity_feed
 FOR DELETE
 USING (auth.uid() = sender_id);
+
+
+-- 13. Study Groups, Memberships, and Shared Playlists
+-- ==============================================================================
+
+-- Study Groups Table
+CREATE TABLE IF NOT EXISTS public.study_groups (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name TEXT NOT NULL,
+    description TEXT,
+    created_by UUID REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
+    invite_code TEXT UNIQUE DEFAULT substring(md5(random()::text) from 1 for 8) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+-- Study Group Members Table
+CREATE TABLE IF NOT EXISTS public.study_group_members (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    group_id UUID REFERENCES public.study_groups(id) ON DELETE CASCADE NOT NULL,
+    user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
+    role TEXT NOT NULL CHECK (role IN ('admin', 'member')) DEFAULT 'member',
+    joined_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
+    CONSTRAINT study_group_members_unique UNIQUE (group_id, user_id)
+);
+
+-- Study Group Playlists Table (Shared Syllabi in groups)
+CREATE TABLE IF NOT EXISTS public.study_group_playlists (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    group_id UUID REFERENCES public.study_groups(id) ON DELETE CASCADE NOT NULL,
+    playlist_id UUID REFERENCES public.playlists(id) ON DELETE CASCADE NOT NULL,
+    shared_by UUID REFERENCES public.profiles(id) ON DELETE SET NULL NOT NULL,
+    added_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
+    CONSTRAINT study_group_playlists_unique UNIQUE (group_id, playlist_id)
+);
+
+-- Enable RLS
+ALTER TABLE public.study_groups ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.study_group_members ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.study_group_playlists ENABLE ROW LEVEL SECURITY;
+
+-- Study Groups Policies
+CREATE POLICY "study_groups_select" ON public.study_groups 
+FOR SELECT TO authenticated USING (true);
+
+CREATE POLICY "Users can create study groups" ON public.study_groups 
+FOR INSERT WITH CHECK (auth.uid() = created_by);
+
+CREATE POLICY "Group admins can update their group" ON public.study_groups 
+FOR UPDATE USING (
+    auth.uid() = created_by OR
+    EXISTS (
+        SELECT 1 FROM public.study_group_members 
+        WHERE study_group_members.group_id = study_groups.id 
+        AND study_group_members.user_id = auth.uid() 
+        AND study_group_members.role = 'admin'
+    )
+);
+
+CREATE POLICY "Group creators can delete group" ON public.study_groups 
+FOR DELETE USING (auth.uid() = created_by);
+
+-- Study Group Members Policies
+CREATE POLICY "study_group_members_select" ON public.study_group_members 
+FOR SELECT TO authenticated USING (true);
+
+CREATE POLICY "Users can join groups" ON public.study_group_members 
+FOR INSERT WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Members can leave or admins can remove" ON public.study_group_members 
+FOR DELETE USING (
+    auth.uid() = user_id OR
+    EXISTS (
+        SELECT 1 FROM public.study_groups 
+        WHERE study_groups.id = study_group_members.group_id 
+        AND study_groups.created_by = auth.uid()
+    )
+);
+
+-- Study Group Playlists Policies
+CREATE POLICY "study_group_playlists_select" ON public.study_group_playlists 
+FOR SELECT TO authenticated USING (true);
+
+CREATE POLICY "Group members can share playlists" ON public.study_group_playlists 
+FOR INSERT TO authenticated
+WITH CHECK (
+    auth.uid() = shared_by AND
+    EXISTS (
+        SELECT 1 FROM public.study_group_members 
+        WHERE study_group_members.group_id = study_group_playlists.group_id 
+        AND study_group_members.user_id = auth.uid()
+    )
+);
+
+CREATE POLICY "study_group_playlists_delete" ON public.study_group_playlists 
+FOR DELETE TO authenticated
+USING (
+    auth.uid() = shared_by OR
+    EXISTS (
+        SELECT 1 FROM public.study_groups 
+        WHERE study_groups.id = study_group_playlists.group_id 
+        AND study_groups.created_by = auth.uid()
+    )
+);
+
+
+-- Study Group Videos Table (Shared videos in groups)
+CREATE TABLE IF NOT EXISTS public.study_group_videos (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    group_id UUID REFERENCES public.study_groups(id) ON DELETE CASCADE NOT NULL,
+    video_id UUID REFERENCES public.videos(id) ON DELETE CASCADE NOT NULL,
+    shared_by UUID REFERENCES public.profiles(id) ON DELETE SET NULL NOT NULL,
+    added_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
+    CONSTRAINT study_group_videos_unique UNIQUE (group_id, video_id)
+);
+
+ALTER TABLE public.study_group_videos ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "study_group_videos_select" ON public.study_group_videos 
+FOR SELECT TO authenticated USING (true);
+
+CREATE POLICY "Group members can share videos" ON public.study_group_videos 
+FOR INSERT TO authenticated
+WITH CHECK (
+    auth.uid() = shared_by AND
+    EXISTS (
+        SELECT 1 FROM public.study_group_members 
+        WHERE study_group_members.group_id = study_group_videos.group_id 
+        AND study_group_members.user_id = auth.uid()
+    )
+);
+
+CREATE POLICY "study_group_videos_delete" ON public.study_group_videos 
+FOR DELETE TO authenticated
+USING (
+    auth.uid() = shared_by OR
+    EXISTS (
+        SELECT 1 FROM public.study_groups 
+        WHERE study_groups.id = study_group_videos.group_id 
+        AND study_groups.created_by = auth.uid()
+    )
+);
+
+
+-- 14. Chat Messages Table (Direct and Group Text Messages)
+-- ==============================================================================
+CREATE TABLE IF NOT EXISTS public.chat_messages (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    sender_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
+    receiver_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE, -- NULL when sent to a group
+    group_id UUID REFERENCES public.study_groups(id) ON DELETE CASCADE,  -- NULL when sent to a direct friend
+    message TEXT NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
+    CONSTRAINT chat_target_check CHECK (
+        (receiver_id IS NOT NULL AND group_id IS NULL) OR
+        (group_id IS NOT NULL AND receiver_id IS NULL)
+    )
+);
+
+CREATE INDEX IF NOT EXISTS chat_messages_friend_idx 
+ON public.chat_messages (sender_id, receiver_id, created_at);
+
+CREATE INDEX IF NOT EXISTS chat_messages_group_idx 
+ON public.chat_messages (group_id, created_at);
+
+ALTER TABLE public.chat_messages ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "chat_messages_select" 
+ON public.chat_messages FOR SELECT 
+TO authenticated 
+USING (
+    auth.uid() = sender_id OR
+    auth.uid() = receiver_id OR
+    (
+        group_id IS NOT NULL AND
+        EXISTS (
+            SELECT 1 FROM public.study_group_members 
+            WHERE study_group_members.group_id = chat_messages.group_id 
+            AND study_group_members.user_id = auth.uid()
+        )
+    )
+);
+
+CREATE POLICY "chat_messages_insert" 
+ON public.chat_messages FOR INSERT 
+TO authenticated 
+WITH CHECK (
+    auth.uid() = sender_id AND (
+        (receiver_id IS NOT NULL) OR
+        (group_id IS NOT NULL AND EXISTS (
+            SELECT 1 FROM public.study_group_members 
+            WHERE study_group_members.group_id = chat_messages.group_id 
+            AND study_group_members.user_id = auth.uid()
+        ))
+    )
+);
+
+CREATE POLICY "chat_messages_delete" 
+ON public.chat_messages FOR DELETE 
+TO authenticated 
+USING (auth.uid() = sender_id);
