@@ -205,13 +205,11 @@ export default function Dashboard() {
                 });
 
                 const vidsPerDay = days.map(d => recentVids.filter(v => v.updated_at.startsWith(d)).length);
-                const readingsPerDay = days.map(() => 0);
                 
                 setActivityChartData({
                     labels,
                     datasets: [
                         { label: 'Videos', data: vidsPerDay, backgroundColor: 'rgba(249,115,22,0.75)', borderRadius: 6 },
-                        { label: 'Readings', data: readingsPerDay, backgroundColor: 'rgba(249,115,22,0.25)', borderRadius: 6 },
                     ],
                 });
             }
@@ -236,7 +234,7 @@ export default function Dashboard() {
                     const allVids = (matched.playlist.playlist_videos || []).map(pv => pv.video).filter(Boolean);
                     let sumP = 0;
                     allVids.forEach(v => {
-                        if (v.duration_seconds > 0 && v.progress_seconds > 0) sumP += (v.progress_seconds / v.duration_seconds) * 100;
+                        if (v.duration_seconds > 0 && v.progress_seconds > 0) sumP += Math.min((v.progress_seconds / v.duration_seconds) * 100, 100);
                     });
                     const overallProgress = allVids.length > 0 ? sumP / allVids.length : 0;
                     setContinueVideo({

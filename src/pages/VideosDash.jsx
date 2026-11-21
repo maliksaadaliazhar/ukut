@@ -28,6 +28,7 @@ export default function VideosDash() {
     const [searchQuery, setSearchQuery] = useState('');
     const [filterType, setFilterType] = useState('all'); // all, mine, playlists, shared, in-progress
     const [sortBy, setSortBy] = useState('newest');
+    const [viewMode, setViewMode] = useState('grid');
 
     useEffect(() => {
         if (user?.id) fetchVideos();
@@ -218,8 +219,8 @@ export default function VideosDash() {
                             <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                         </div>
                         <div className="flex bg-slate-100 p-1 rounded-lg border border-slate-200">
-                            <button className="p-1.5 bg-white rounded shadow-sm text-slate-900"><LayoutGrid className="w-4 h-4" /></button>
-                            <button className="p-1.5 text-slate-500 hover:text-slate-900 transition-colors"><List className="w-4 h-4" /></button>
+                            <button onClick={() => setViewMode('grid')} className={`p-1.5 rounded transition-colors ${viewMode === 'grid' ? 'bg-white shadow-sm text-slate-900' : 'text-slate-500 hover:text-slate-900'}`}><LayoutGrid className="w-4 h-4" /></button>
+                            <button onClick={() => setViewMode('list')} className={`p-1.5 rounded transition-colors ${viewMode === 'list' ? 'bg-white shadow-sm text-slate-900' : 'text-slate-500 hover:text-slate-900'}`}><List className="w-4 h-4" /></button>
                         </div>
                     </div>
                 </div>
@@ -244,7 +245,7 @@ export default function VideosDash() {
                         </button>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <div className={viewMode === 'grid' ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" : "grid grid-cols-1 gap-3"}>
                         {filteredVideos.map((video) => {
                             const isSelected = selectedItems.has(video.id);
                             const ytId = video.source === 'youtube' ? extractYoutubeId(video.url) : null;
@@ -295,7 +296,14 @@ export default function VideosDash() {
                                         {/* Duration */}
                                         {video.duration_seconds > 0 && (
                                             <div className="absolute bottom-2 right-2 px-2 py-1 bg-black/80 backdrop-blur-sm text-white text-xs font-semibold rounded-md z-10">
-                                                {Math.floor(video.duration_seconds / 60)}:{String(video.duration_seconds % 60).padStart(2, '0')}
+                                                {(() => {
+                                            const h = Math.floor(video.duration_seconds / 3600);
+                                            const m = Math.floor((video.duration_seconds % 3600) / 60);
+                                            const s = video.duration_seconds % 60;
+                                            return h > 0
+                                                ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+                                                : `${m}:${String(s).padStart(2, '0')}`;
+                                        })()}
                                             </div>
                                         )}
                                         

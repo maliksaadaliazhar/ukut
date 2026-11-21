@@ -56,18 +56,21 @@ export default function Player() {
     const [bookmarks, setBookmarks] = useState([]);
     const [newBookmarkLabel, setNewBookmarkLabel] = useState('');
     const [savingNotes, setSavingNotes] = useState(false);
+    const [notesModified, setNotesModified] = useState(false);
     const notesTimeoutRef = useRef(null);
 
     useEffect(() => {
         if (currentVideo) {
             setNotes(currentVideo.notes || '');
             setBookmarks(currentVideo.bookmarks || []);
+            setNotesModified(false);
         }
     }, [currentVideo?.id]);
 
     const handleNotesChange = (e) => {
         const val = e.target.value;
         setNotes(val);
+        setNotesModified(true);
         setSavingNotes(true);
         if (notesTimeoutRef.current) clearTimeout(notesTimeoutRef.current);
         notesTimeoutRef.current = setTimeout(async () => {
@@ -200,7 +203,6 @@ export default function Player() {
                     if (foundIndex !== -1) {
                         targetVideo = mappedVideos[foundIndex];
                         targetIndex = foundIndex;
-                        console.log('[DEBUG] Playlist Progress: Resuming from video:', targetVideo.title);
                     }
                 }
                 setCurrentVideo(targetVideo);
@@ -349,7 +351,6 @@ export default function Player() {
         if (isPlaying && currentVideo) {
             intervalId = setInterval(() => {
                 const currentSeconds = playedSecondsRef.current;
-                console.log('[DEBUG] Playlist 20s interval save trigger');
                 if (currentSeconds > 5) {
                     saveProgress(currentSeconds);
                 }
@@ -363,7 +364,6 @@ export default function Player() {
     useEffect(() => {
         const handleVisibilityChange = () => {
             if (document.hidden) {
-                console.log('[DEBUG] Playlist Tab hidden -> visibilitychange save trigger');
                 const currentSeconds = playedSecondsRef.current;
                 if (currentSeconds > 5) {
                     saveProgress(currentSeconds);
@@ -405,7 +405,6 @@ export default function Player() {
         const player = event.target;
         playerRef.current = player;
         setIsReady(true);
-        console.log('[DEBUG] Playlist Player ready. DB progress was:', currentVideo?.progress_seconds);
         
         if (typeof player.getDuration === 'function') {
             try {
@@ -415,7 +414,6 @@ export default function Player() {
         }
 
         if (currentVideo?.progress_seconds > 0 && !currentVideo?.is_completed) {
-            console.log('[DEBUG] Playlist Seeking to:', currentVideo.progress_seconds);
             player.seekTo(currentVideo.progress_seconds, true);
         }
     };
@@ -428,7 +426,7 @@ export default function Player() {
     const handlePause = () => {
         setIsPlaying(false);
         stopProgressTracking();
-        saveProgress(playedSeconds);
+        saveProgress(playedSecondsRef.current);
     };
 
     useEffect(() => {
@@ -790,13 +788,13 @@ export default function Player() {
                             <div className="flex-1 flex flex-col p-4 bg-white overflow-hidden">
                                 <div className="flex items-center justify-between mb-4">
                                     <h3 className="text-ui-900 font-semibold text-sm">Your Notes</h3>
-                                    {savingNotes ? (
+                                    {notesModified && (savingNotes ? (
                                         <span className="text-xs text-ui-500 flex items-center gap-1">
                                             <Loader2 className="w-3 h-3 animate-spin"/> Saving...
                                         </span>
                                     ) : (
                                         <span className="text-xs text-emerald-600 font-medium">Saved</span>
-                                    )}
+                                    ))}
                                 </div>
                                 <textarea 
                                     value={notes} 

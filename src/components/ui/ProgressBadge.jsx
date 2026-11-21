@@ -15,7 +15,7 @@ export default function ProgressBadge({ progress = 0, progressSeconds = 0, isCom
         return (
             <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-600 text-xs font-semibold ${className}`}>
                 <PlayCircle className="w-3.5 h-3.5" />
-                Watching ({Math.round(progress)}%)
+                Watching ({Math.min(Math.round(progress), 100)}%)
             </div>
         );
     }

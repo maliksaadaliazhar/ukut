@@ -409,11 +409,11 @@ export default function PlaylistView() {
     videoItems.forEach(pv => {
         if (pv.video.is_completed) completedCount++;
         if (pv.video.duration_seconds > 0 && pv.video.progress_seconds > 0) {
-            sumProgress += (pv.video.progress_seconds / pv.video.duration_seconds) * 100;
+            sumProgress += Math.min((pv.video.progress_seconds / pv.video.duration_seconds) * 100, 100);
         }
     });
 
-    const playlistProgress = totalVideos > 0 ? sumProgress / totalVideos : 0;
+    const playlistProgress = totalVideos > 0 ? Math.min(sumProgress / totalVideos, 100) : 0;
     const isPlaylistCompleted = totalVideos > 0 && completedCount === totalVideos;
     const totalItems = playlistItems.length;
 
@@ -432,7 +432,9 @@ export default function PlaylistView() {
     
     const durationHours = Math.floor(totalDurationSec / 3600);
     const durationMins = Math.floor((totalDurationSec % 3600) / 60);
-    const durationStr = `${durationHours}h ${durationMins}m${missingDurationCount > 0 ? '+' : ''}`;
+    const durationStr = (totalDurationSec > 0 || missingDurationCount > 0)
+        ? `${durationHours}h ${durationMins}m${missingDurationCount > 0 ? '+' : ''}`
+        : null;
 
     return (
         <Layout>
@@ -465,9 +467,11 @@ export default function PlaylistView() {
                             </p>
                             
                             <div className="flex items-center gap-4 text-sm font-medium text-ui-500">
-                                <span className="flex items-center gap-1.5" title={missingDurationCount > 0 ? `${missingDurationCount} videos haven't been played yet, so their duration is not included.` : 'Total duration'}>
-                                    <Clock className="w-4 h-4" /> {durationStr} total
-                                </span>
+                                {durationStr && (
+                                    <span className="flex items-center gap-1.5" title={missingDurationCount > 0 ? `${missingDurationCount} videos haven't been played yet, so their duration is not included.` : 'Total duration'}>
+                                        <Clock className="w-4 h-4" /> {durationStr} total
+                                    </span>
+                                )}
                                 <span className="flex items-center gap-1.5"><Layers className="w-4 h-4" /> {totalItems} items</span>
                             </div>
                         </div>
@@ -505,7 +509,7 @@ export default function PlaylistView() {
                             <div className="relative w-12 h-12 flex items-center justify-center shrink-0">
                                 <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
                                     <path className="text-ui-200" strokeWidth="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                                    <path className="text-brand-500" strokeDasharray={`${playlistProgress}, 100`} strokeWidth="3" strokeLinecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <path className="text-brand-500" strokeDasharray={`${Math.min(Math.round(playlistProgress), 100)}, 100`} strokeWidth="3" strokeLinecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                                 </svg>
                                 <span className="absolute text-xs font-bold text-ui-900">{Math.round(playlistProgress)}%</span>
                             </div>

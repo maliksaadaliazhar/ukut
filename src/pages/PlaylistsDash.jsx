@@ -37,6 +37,7 @@ export default function PlaylistsDash() {
     const [selectedItems, setSelectedItems] = useState(new Set());
     const [showBatchDelete, setShowBatchDelete] = useState(false);
     const [showBatchMerge, setShowBatchMerge] = useState(false);
+    const [deleteConfirmId, setDeleteConfirmId] = useState(null);
 
     const [searchQuery, setSearchQuery] = useState('');
     const [sortBy, setSortBy] = useState('recent'); // recent, progress, az
@@ -65,11 +66,11 @@ export default function PlaylistsDash() {
                 videos.forEach(v => {
                     if (v.is_completed) completedCount++;
                     if (v.duration_seconds > 0 && v.progress_seconds > 0) {
-                        sumProgress += (v.progress_seconds / v.duration_seconds) * 100;
+                        sumProgress += Math.min((v.progress_seconds / v.duration_seconds) * 100, 100);
                     }
                 });
 
-                const playlistProgress = videos.length > 0 ? Math.round(sumProgress / videos.length) : 0;
+                const playlistProgress = videos.length > 0 ? Math.min(Math.round(sumProgress / videos.length), 100) : 0;
                 const isPlaylistCompleted = videos.length > 0 && completedCount === videos.length;
 
                 // Assign a deterministic theme style based on ID
@@ -336,13 +337,13 @@ export default function PlaylistsDash() {
                                             
                                             <div className="flex items-center justify-between pt-4 border-t border-ui-100">
                                                 <span className="text-[11px] text-ui-400 font-medium uppercase tracking-wide">
-                                                    Updated {new Date(playlist.created_at).toLocaleDateString()}
+                                                    Updated {new Date(playlist.updated_at || playlist.created_at).toLocaleDateString()}
                                                 </span>
                                                 <div className="flex gap-1 items-center">
                                                     <button onClick={(e) => { e.stopPropagation(); setShareEntity(playlist); }} className="p-1.5 text-ui-400 hover:text-blue-500 hover:bg-blue-50 rounded-md transition-colors" title="Share">
                                                         <Share2 className="w-3.5 h-3.5" />
                                                     </button>
-                                                    <button onClick={(e) => { e.stopPropagation(); performDelete(playlist.id); }} className="p-1.5 text-ui-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors" title="Delete">
+                                                    <button onClick={(e) => { e.stopPropagation(); setDeleteConfirmId(playlist.id); }} className="p-1.5 text-ui-400 hover:text-red-500 hover:bg-red-50 rounded-md transition-colors" title="Delete">
                                                         <Trash2 className="w-3.5 h-3.5" />
                                                     </button>
                                                 </div>
@@ -369,10 +370,11 @@ export default function PlaylistsDash() {
                 />
 
                 <ConfirmModal isOpen={showBatchDelete} onClose={() => setShowBatchDelete(false)} onConfirm={handleBatchDeleteConfirm} title="Delete Selected Playlists" message={`Are you sure you want to delete ${selectedItems.size} playlists? The videos inside them will NOT be deleted.`} confirmText="Delete" isDanger={true} />
+                <ConfirmModal isOpen={!!deleteConfirmId} onClose={() => setDeleteConfirmId(null)} onConfirm={() => { performDelete(deleteConfirmId); setDeleteConfirmId(null); }} title="Delete Playlist" message="Are you sure you want to delete this playlist? The videos inside it will NOT be deleted." confirmText="Delete" isDanger={true} />
                 <CreateBatchPlaylistModal isOpen={showBatchMerge} onClose={() => setShowBatchMerge(false)} onSubmit={handleBatchMergeConfirm} selectedCount={selectedItems.size} isMerge={true} />
                 
                 <AddPlaylistModal isOpen={isAdding} onClose={() => setIsAdding(false)} onAddPlaylist={handleAddPlaylist} />
-                {editEntity && <EditModal isOpen={!!editEntity} onClose={() => setEditEntity(null)} entity={editEntity} type="playlist" onUpdate={(updated) => setPlaylists(playlists.map(p => p.id === updated.id ? { ...p, ...updated } : p))} />}
+                {editEntity && <EditModal isOpen={!!editEntity} onClose={() => setEditEntity(null)} entity={editEntity} type="playlist" onSave={(updated) => setPlaylists(playlists.map(p => p.id === updated.id ? { ...p, ...updated } : p))} />}
                 {shareEntity && <ShareModal isOpen={!!shareEntity} onClose={() => setShareEntity(null)} entity={shareEntity} type="playlist" />}
                 {shareEntities && <ShareModal isOpen={!!shareEntities} onClose={() => setShareEntities(null)} entity={shareEntities} type="playlist" isBatch={true} />}
             </div>
