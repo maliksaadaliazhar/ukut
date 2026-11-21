@@ -371,6 +371,7 @@ export default function PlaylistsDash() {
                 <ConfirmModal isOpen={showBatchDelete} onClose={() => setShowBatchDelete(false)} onConfirm={handleBatchDeleteConfirm} title="Delete Selected Playlists" message={`Are you sure you want to delete ${selectedItems.size} playlists? The videos inside them will NOT be deleted.`} confirmText="Delete" isDanger={true} />
                 <CreateBatchPlaylistModal isOpen={showBatchMerge} onClose={() => setShowBatchMerge(false)} onSubmit={handleBatchMergeConfirm} selectedCount={selectedItems.size} isMerge={true} />
                 
+                <AddPlaylistModal isOpen={isAdding} onClose={() => setIsAdding(false)} onAddPlaylist={handleAddPlaylist} />
                 {editEntity && <EditModal isOpen={!!editEntity} onClose={() => setEditEntity(null)} entity={editEntity} type="playlist" onUpdate={(updated) => setPlaylists(playlists.map(p => p.id === updated.id ? { ...p, ...updated } : p))} />}
                 {shareEntity && <ShareModal isOpen={!!shareEntity} onClose={() => setShareEntity(null)} entity={shareEntity} type="playlist" />}
                 {shareEntities && <ShareModal isOpen={!!shareEntities} onClose={() => setShareEntities(null)} entity={shareEntities} type="playlist" isBatch={true} />}

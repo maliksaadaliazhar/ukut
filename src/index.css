@@ -11,6 +11,108 @@
   }
 }
 
+/* ================= THEME TOKENS =================
+   Channels are "R G B" so Tailwind opacity modifiers work (see tailwind.config.js).
+   Light values = the original palette, so light mode is unchanged.
+   The light block is ALSO applied to intentionally-dark sections (bg-ui-900 hero,
+   batch toolbar, dark playlist headers...) while in dark mode, so their designed
+   white-on-navy look keeps working instead of being inverted. */
+:root,
+.dark :is(.bg-ui-800, .bg-ui-900, .bg-slate-800, .bg-slate-900, .bg-slate-950, .from-slate-800) {
+  --c-surface: 255 255 255;
+
+  --c-ui-50: 248 250 252;   --c-slate-50: 248 250 252;
+  --c-ui-100: 241 245 249;  --c-slate-100: 241 245 249;
+  --c-ui-200: 226 232 240;  --c-slate-200: 226 232 240;
+  --c-ui-300: 203 213 225;  --c-slate-300: 203 213 225;
+  --c-ui-400: 148 163 184;  --c-slate-400: 148 163 184;
+  --c-ui-500: 100 116 139;  --c-slate-500: 100 116 139;
+  --c-ui-600: 71 85 105;    --c-slate-600: 71 85 105;
+  --c-ui-700: 51 65 85;     --c-slate-700: 51 65 85;
+  --c-ui-800: 30 41 59;     --c-slate-800: 30 41 59;
+  --c-ui-900: 15 23 42;     --c-slate-900: 15 23 42;
+  --c-ui-950: 2 6 23;       --c-slate-950: 2 6 23;
+
+  --c-brand-50: 255 247 237;
+  --c-brand-100: 255 237 213;
+  --c-brand-200: 254 215 170;
+  --c-brand-300: 253 186 116;
+
+  --c-red-50: 254 242 242;     --c-red-100: 254 226 226;     --c-red-200: 254 202 202;
+  --c-rose-50: 255 241 242;    --c-rose-100: 255 228 230;    --c-rose-200: 254 205 211;
+  --c-blue-50: 239 246 255;    --c-blue-100: 219 234 254;    --c-blue-200: 191 219 254;
+  --c-green-50: 240 253 244;   --c-green-100: 220 252 231;   --c-green-200: 187 247 208;
+  --c-emerald-50: 236 253 245; --c-emerald-100: 209 250 229; --c-emerald-200: 167 243 208;
+  --c-amber-50: 255 251 235;   --c-amber-100: 254 243 199;   --c-amber-200: 253 230 138;
+}
+
+/* Dark mode: warm-dark surfaces from agent_docs/ui_design_guidelines.md.
+   The neutral scale is inverted (50 = subtle surface, 900 = primary text). */
+.dark {
+  color-scheme: dark;
+
+  --c-surface: 22 24 33;      /* #161821  cards, header, sidebar (bg-white) */
+
+  --c-ui-50: 28 30 42;        --c-slate-50: 28 30 42;     /* #1c1e2a  hover / inset */
+  --c-ui-100: 34 37 51;       --c-slate-100: 34 37 51;
+  --c-ui-200: 44 47 62;       --c-slate-200: 44 47 62;    /* borders */
+  --c-ui-300: 60 64 82;       --c-slate-300: 60 64 82;
+  --c-ui-400: 110 116 136;    --c-slate-400: 110 116 136; /* muted text / icons */
+  --c-ui-500: 143 149 168;    --c-slate-500: 143 149 168;
+  --c-ui-600: 170 175 191;    --c-slate-600: 170 175 191;
+  --c-ui-700: 197 201 212;    --c-slate-700: 197 201 212;
+  --c-ui-800: 222 225 232;    --c-slate-800: 222 225 232;
+  --c-ui-900: 240 240 243;    --c-slate-900: 240 240 243; /* #F0F0F0-ish primary text */
+  --c-ui-950: 250 250 252;    --c-slate-950: 250 250 252;
+
+  /* Accent tints: hue blended over the card surface */
+  --c-brand-50: 49 35 31;
+  --c-brand-100: 63 40 31;
+  --c-brand-200: 86 56 30;
+  --c-brand-300: 147 74 27;
+
+  --c-red-50: 48 29 37;     --c-red-100: 61 32 39;     --c-red-200: 83 36 43;
+  --c-rose-50: 49 29 40;    --c-rose-100: 62 31 44;    --c-rose-200: 84 35 50;
+  --c-blue-50: 26 37 59;    --c-blue-100: 29 43 71;    --c-blue-200: 32 54 93;
+  --c-green-50: 23 45 40;   --c-green-100: 24 55 44;   --c-green-200: 25 72 50;
+  --c-emerald-50: 21 43 45; --c-emerald-100: 21 53 50; --c-emerald-200: 20 69 69;
+  --c-amber-50: 49 40 30;   --c-amber-100: 62 48 29;   --c-amber-200: 84 62 27;
+}
+
+.dark body {
+  background-color: #0c0d10;
+}
+
+/* Modal / drawer backdrops must stay dark (not inverted) */
+.dark .bg-ui-900\/40,
+.dark .bg-slate-900\/40 { background-color: rgb(0 0 0 / 0.6); }
+.dark .bg-slate-900\/50 { background-color: rgb(0 0 0 / 0.65); }
+.dark .bg-slate-900\/30 { background-color: rgb(0 0 0 / 0.45); }
+/* Dark floating menus (e.g. demo player settings) */
+.dark .bg-slate-900\/95 { background-color: rgb(15 23 42 / 0.95); }
+
+/* Faint white glass on images / colored headers stays white */
+.dark .bg-white\/5 { background-color: rgb(255 255 255 / 0.05); }
+.dark .bg-white\/10,
+.dark .hover\:bg-white\/10:hover { background-color: rgb(255 255 255 / 0.1); }
+.dark .bg-white\/20,
+.dark .hover\:bg-white\/20:hover { background-color: rgb(255 255 255 / 0.2); }
+.dark .border-white\/10 { border-color: rgb(255 255 255 / 0.1); }
+.dark .border-white\/20 { border-color: rgb(255 255 255 / 0.2); }
+.dark .border-white\/60 { border-color: rgb(255 255 255 / 0.6); }
+
+/* Dark "neutral" buttons (bg-slate-900 / bg-ui-900) get an outline so they
+   don't disappear on dark cards */
+.dark :is(button, a).bg-slate-900,
+.dark :is(button, a).bg-ui-900 {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+/* Deep text shades that sit on soft tints need to lighten in dark mode */
+.dark .text-amber-800 { color: rgb(253 230 138); }
+.dark .text-amber-900 { color: rgb(254 243 199); }
+.dark .text-blue-700 { color: rgb(147 197 253); }
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
     width: 6px;
@@ -25,12 +127,23 @@
 ::-webkit-scrollbar-thumb:hover {
     background: #94a3b8;
 }
+.dark ::-webkit-scrollbar-thumb {
+    background: #2c2f3e;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+    background: #3c4052;
+}
 
 .bg-grid-pattern {
     background-image: 
         linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
     background-size: 40px 40px;
+}
+.dark .bg-grid-pattern {
+    background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
 }
 
 /* Glass panel */
@@ -39,6 +152,10 @@
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255,255,255,0.55);
+}
+.dark .glass-panel {
+    background: rgba(22,24,33,0.75);
+    border-color: rgba(255,255,255,0.06);
 }
 
 /* Auth / general animations */

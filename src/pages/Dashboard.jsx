@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import Layout from '../components/Layout';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -19,54 +20,70 @@ import { Play, Video, List, Clock, Search, Plus, Check, TrendingUp } from 'lucid
 
 ChartJS.register(BarElement, LineElement, PointElement, CategoryScale, LinearScale, Tooltip, Legend, Filler);
 
-/* ─── Chart helpers (Light Theme) ─── */
-const CHART_COMMON_OPTIONS = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-        legend: { display: false },
-        tooltip: {
-            backgroundColor: '#ffffff',
-            titleColor: '#0f172a',
-            bodyColor: '#475569',
-            borderColor: '#e2e8f0',
-            borderWidth: 1,
-            padding: 10,
-            cornerRadius: 8,
-            boxPadding: 4,
-        },
-    },
-    scales: {
-        x: {
-            grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false },
-            ticks: { color: '#64748b', font: { family: "'Inter', sans-serif", size: 11 } },
-            border: { display: false },
-        },
-        y: {
-            grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false },
-            ticks: { color: '#64748b', font: { family: "'Inter', sans-serif", size: 11 } },
-            border: { display: false },
-        },
-    },
+/* ─── Chart helpers (light + dark) ─── */
+const CHART_PALETTE = {
+    light: { tooltipBg: '#ffffff', title: '#0f172a', body: '#475569', border: '#e2e8f0', grid: 'rgba(0,0,0,0.04)', tick: '#64748b' },
+    dark: { tooltipBg: '#1c1e2a', title: '#F0F0F0', body: '#aaafbf', border: 'rgba(255,255,255,0.08)', grid: 'rgba(255,255,255,0.05)', tick: '#8f95a8' },
 };
 
-const ACTIVITY_CHART_OPTIONS = {
-    ...CHART_COMMON_OPTIONS,
-    plugins: {
-        ...CHART_COMMON_OPTIONS.plugins,
-        legend: {
-            display: true,
-            position: 'top',
-            labels: {
-                color: '#64748b', boxWidth: 10, boxHeight: 10, borderRadius: 3,
-                usePointStyle: false, padding: 14,
-                font: { family: "'Inter', sans-serif", size: 11 },
+const buildChartOptions = (isDark) => {
+    const c = isDark ? CHART_PALETTE.dark : CHART_PALETTE.light;
+    return {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                backgroundColor: c.tooltipBg,
+                titleColor: c.title,
+                bodyColor: c.body,
+                borderColor: c.border,
+                borderWidth: 1,
+                padding: 10,
+                cornerRadius: 8,
+                boxPadding: 4,
             },
         },
-    },
+        scales: {
+            x: {
+                grid: { color: c.grid, drawBorder: false },
+                ticks: { color: c.tick, font: { family: "'Inter', sans-serif", size: 11 } },
+                border: { display: false },
+            },
+            y: {
+                grid: { color: c.grid, drawBorder: false },
+                ticks: { color: c.tick, font: { family: "'Inter', sans-serif", size: 11 } },
+                border: { display: false },
+            },
+        },
+    };
 };
 
+const CHART_OPTIONS = { light: buildChartOptions(false), dark: buildChartOptions(true) };
+
+const buildActivityChartOptions = (isDark) => {
+    const base = CHART_OPTIONS[isDark ? 'dark' : 'light'];
+    return {
+        ...base,
+        plugins: {
+            ...base.plugins,
+            legend: {
+                display: true,
+                position: 'top',
+                labels: {
+                    color: (isDark ? CHART_PALETTE.dark : CHART_PALETTE.light).tick, boxWidth: 10, boxHeight: 10, borderRadius: 3,
+                    usePointStyle: false, padding: 14,
+                    font: { family: "'Inter', sans-serif", size: 11 },
+                },
+            },
+        },
+    };
+};
+
+const ACTIVITY_CHART_OPTIONS = { light: buildActivityChartOptions(false), dark: buildActivityChartOptions(true) };
+
 function TimeSpentChart({ dataDef }) {
+    const { isDark } = useTheme();
     const chartRef = useRef(null);
     const [gradientBg, setGradientBg] = useState(null);
 
@@ -88,7 +105,7 @@ function TimeSpentChart({ dataDef }) {
             backgroundColor: gradientBg || 'rgba(249,115,22,0.1)',
         }))
     };
-    return <Line ref={chartRef} data={data} options={CHART_COMMON_OPTIONS} />;
+    return <Line ref={chartRef} data={data} options={CHART_OPTIONS[isDark ? 'dark' : 'light']} />;
 }
 
 /* ─── Utility ─── */
@@ -117,6 +134,7 @@ function formatProgress(seconds) {
 /* ─── Main Component ─── */
 export default function Dashboard() {
     const { user, profile } = useAuth();
+    const { isDark } = useTheme();
     const navigate = useNavigate();
     const [loading, setLoading] = useState(true);
 
@@ -477,7 +495,7 @@ export default function Dashboard() {
                                 </div>
                                 <div className="h-48">
                                     {activityChartData ? (
-                                        <Bar data={activityChartData} options={ACTIVITY_CHART_OPTIONS} />
+                                        <Bar data={activityChartData} options={ACTIVITY_CHART_OPTIONS[isDark ? 'dark' : 'light']} />
                                     ) : (
                                         <div className="h-full flex items-center justify-center text-ui-400 text-sm">Finish a lesson to see your chart!</div>
                                     )}

@@ -1,5 +1,17 @@
+import defaultColors from 'tailwindcss/colors';
+
+// Theme-aware colors: each shade reads an "R G B" CSS variable defined in
+// src/index.css (:root = light values, .dark = dark values). Opacity modifiers
+// such as bg-ui-900/40 keep working through <alpha-value>.
+const themed = (name, shades) =>
+    Object.fromEntries(shades.map((s) => [s, `rgb(var(--c-${name}-${s}) / <alpha-value>)`]));
+
+const NEUTRAL_SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+const TINT_SHADES = [50, 100, 200];
+
 /** @type {import('tailwindcss').Config} */
 export default {
+    darkMode: 'class',
     content: [
         "./index.html",
         "./src/**/*.{js,ts,jsx,tsx}",
@@ -20,40 +32,29 @@ export default {
                     elevated: '#22253a',
                 },
                 brand: {
-                    50: '#fff7ed',
-                    100: '#ffedd5',
-                    200: '#fed7aa',
-                    300: '#fdba74',
+                    ...themed('brand', [50, 100, 200, 300]),
                     400: '#fb923c',
                     500: '#f97316',
                     600: '#ea580c',
                     700: '#c2410c',
                 },
-                slate: {
-                    50: '#f8fafc',
-                    100: '#f1f5f9',
-                    200: '#e2e8f0',
-                    300: '#cbd5e1',
-                    400: '#94a3b8',
-                    500: '#64748b',
-                    600: '#475569',
-                    700: '#334155',
-                    800: '#1e293b',
-                    900: '#0f172a',
-                    950: '#020617',
-                },
-                ui: {
-                    50: '#f8fafc',
-                    100: '#f1f5f9',
-                    200: '#e2e8f0',
-                    300: '#cbd5e1',
-                    400: '#94a3b8',
-                    500: '#64748b',
-                    600: '#475569',
-                    700: '#334155',
-                    800: '#1e293b',
-                    900: '#0f172a',
-                },
+                slate: themed('slate', NEUTRAL_SHADES),
+                ui: themed('ui', NEUTRAL_SHADES),
+                // Soft status tints (bg-red-50, border-blue-200, ...) adapt to dark mode
+                red: { ...defaultColors.red, ...themed('red', TINT_SHADES) },
+                rose: { ...defaultColors.rose, ...themed('rose', TINT_SHADES) },
+                blue: { ...defaultColors.blue, ...themed('blue', TINT_SHADES) },
+                green: { ...defaultColors.green, ...themed('green', TINT_SHADES) },
+                emerald: { ...defaultColors.emerald, ...themed('emerald', TINT_SHADES) },
+                amber: { ...defaultColors.amber, ...themed('amber', TINT_SHADES) },
+            },
+            // Only the *surface* meaning of "white" flips in dark mode;
+            // text-white / fill-white stay pure white.
+            backgroundColor: {
+                white: 'rgb(var(--c-surface) / <alpha-value>)',
+            },
+            borderColor: {
+                white: 'rgb(var(--c-surface) / <alpha-value>)',
             },
             boxShadow: {
                 'subtle': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',

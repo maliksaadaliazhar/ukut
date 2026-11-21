@@ -1,19 +1,21 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 import {
   ArrowRight, PlayCircle, EyeOff, BarChart, Layers, Users,
   Youtube, GraduationCap, BookOpen, Code, FileText, Clock, Lock, Plus,
   Play, Pause, Settings, Maximize, ChevronDown, Edit3, Folder,
-  Star, Share, ArrowLeft, Twitter, Github, Linkedin
+  Star, Share, ArrowLeft, Twitter, Github, Linkedin, Sun, Moon
 } from 'lucide-react';
 import DemoSection from '../components/DemoSection';
 
 export default function LandingPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
 
   useEffect(() => {
     AOS.init({
@@ -62,6 +64,14 @@ export default function LandingPage() {
           </div>
 
           <div className="flex items-center gap-4">
+            <button
+              onClick={toggleTheme}
+              className="p-2 text-slate-500 hover:text-slate-900 rounded-full hover:bg-slate-100 transition-colors cursor-pointer"
+              title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            </button>
             <button onClick={handleSignIn} className="hidden md:block text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">Sign In</button>
             <button onClick={handleGetStarted} className="bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-5 py-2.5 rounded-full transition-all transform hover:scale-105 hover:shadow-lg shadow-slate-900/20">
               Get Started
@@ -236,18 +246,18 @@ export default function LandingPage() {
             {/* MIT OpenCourseWare Logo exact mimic */}
             <div className="flex items-center gap-2 transform transition-transform hover:scale-105 duration-300">
               <div className="flex items-end gap-0.5 h-6 text-slate-900">
-                <div className="w-[5px] h-full bg-slate-900"></div>
-                <div className="w-[5px] h-[75%] bg-slate-900"></div>
-                <div className="w-[5px] h-full bg-slate-900"></div>
+                <div className="w-[5px] h-full bg-current"></div>
+                <div className="w-[5px] h-[75%] bg-current"></div>
+                <div className="w-[5px] h-full bg-current"></div>
                 <div className="w-1"></div>
                 <div className="flex flex-col justify-between h-full w-[5px]">
                   <div className="w-full h-[5px] bg-red-600"></div>
-                  <div className="w-full h-3/4 bg-slate-900"></div>
+                  <div className="w-full h-3/4 bg-current"></div>
                 </div>
                 <div className="w-1"></div>
                 <div className="flex flex-col h-full gap-0.5">
-                  <div className="w-[18px] h-[5px] bg-slate-900 -mb-0.5"></div>
-                  <div className="w-[5px] h-[80%] mx-auto bg-slate-900"></div>
+                  <div className="w-[18px] h-[5px] bg-current -mb-0.5"></div>
+                  <div className="w-[5px] h-[80%] mx-auto bg-current"></div>
                 </div>
               </div>
               <div className="h-6 flex flex-col justify-end">
@@ -264,7 +274,7 @@ export default function LandingPage() {
             </div>
 
             {/* freeCodeCamp exact mimic */}
-            <div className="flex items-center font-mono font-bold text-xl text-[#0a0a23] transform transition-transform hover:scale-105 duration-300">
+            <div className="flex items-center font-mono font-bold text-xl text-[#0a0a23] dark:text-slate-900 transform transition-transform hover:scale-105 duration-300">
               <span className="text-slate-400 font-light mr-1">(</span>
               <svg viewBox="0 0 24 24" className="w-5 h-5 mx-1" fill="currentColor">
                 <path d="M12.062 0c-1.343.125-2.223.73-3.66 2.015-1.127 1.01-1.047 1.638-1.503 3.033-.497 1.52.28 1.488.083 2.502-.132.684-.666 1.777-1.144 2.12-.393.284-.683.475-1.42.067a9.387 9.387 0 0 0-2.31-1.037c-1.196-.4-1.92.515-2.14 1.455-.384 1.64.062 2.89.5 4.09 1.143 3.125 3.732 5.674 6.942 6.643 3.257.985 6.786.6 9.68-1.084 3.73-2.17 5.92-6.526 5.37-10.777-.306-2.372-1.464-4.52-2.91-6.27-.47-.57-1.405-1.13-1.614-.86-.543.7-.01 2.378-.718 3.18-.55.624-.95 1.053-1.58.625-.567-.384-1.11-1.1-1.11-1.782 0-1.045-.294-2.17.65-3.08-1.077 1.545-2.43 2.105-3.02 3.14-.3.53-.485 1.157-.59 1.77-.14 1.015.01 1.765.23 2.766-.632-.888-.95-2.023-.95-3.11 0-1.832.607-3.69 1.258-5.385l.13-.33z"/>

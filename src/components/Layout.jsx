@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { LayoutDashboard, Library, PlaySquare, Youtube, Users, Search, Bell, Sun, ChevronDown, Menu, X, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
+import { LayoutDashboard, Library, PlaySquare, Youtube, Users, Search, Bell, Sun, Moon, ChevronDown, Menu, X, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 
 export default function Layout({ children }) {
     const { signOut, user, profile } = useAuth();
     const location = useLocation();
+    const { isDark, toggleTheme } = useTheme();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
@@ -53,7 +55,7 @@ export default function Layout({ children }) {
     ];
 
     return (
-        <div className="flex h-screen w-full bg-ui-50 text-ui-900 font-sans antialiased overflow-hidden selection:bg-brand-200 selection:text-brand-900">
+        <div className="flex h-screen w-full bg-ui-50 dark:bg-navy text-ui-900 font-sans antialiased overflow-hidden selection:bg-brand-200 selection:text-brand-900">
             
             {/* Mobile Header (Visible only on md down) */}
             <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-white border-b border-ui-200 z-30 flex items-center justify-between px-4">
@@ -166,7 +168,7 @@ export default function Layout({ children }) {
             </aside>
 
             {/* ================= MAIN CONTENT AREA ================= */}
-            <div className="flex-1 flex flex-col min-w-0 bg-ui-50 relative pt-16 md:pt-0">
+            <div className="flex-1 flex flex-col min-w-0 bg-ui-50 dark:bg-navy relative pt-16 md:pt-0">
                 
                 {/* Topbar */}
                 <header className="hidden md:flex h-16 bg-white border-b border-ui-200 items-center justify-between px-8 z-10 sticky top-0 shrink-0">
@@ -207,8 +209,13 @@ export default function Layout({ children }) {
 
                     {/* Global Actions */}
                     <div className="flex items-center gap-4 pl-4">
-                        <button className="p-2 text-ui-500 hover:text-ui-900 rounded-full hover:bg-ui-100 transition-colors cursor-pointer">
-                            <Sun className="w-5 h-5" />
+                        <button
+                            onClick={toggleTheme}
+                            className="p-2 text-ui-500 hover:text-ui-900 rounded-full hover:bg-ui-100 transition-colors cursor-pointer"
+                            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                        >
+                            {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
                         </button>
                         <button className="p-2 text-ui-500 hover:text-ui-900 rounded-full hover:bg-ui-100 transition-colors relative cursor-pointer">
                             <Bell className="w-5 h-5" />
