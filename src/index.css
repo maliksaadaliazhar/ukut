@@ -217,3 +217,10 @@
   border-radius: 50%;
   background-color: #f97316;
 }
+
+/* Keep wide KaTeX display formulas scrollable inside reading cells */
+.cell-prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}

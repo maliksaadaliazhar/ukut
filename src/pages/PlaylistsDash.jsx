@@ -59,7 +59,7 @@ export default function PlaylistsDash() {
             const processedPlaylists = (playlistsData || []).map((playlist, index) => {
                 const videos = (playlist.playlist_videos || []).map(pv => pv.video).filter(Boolean);
                 const cellCount = playlist.playlist_cells ? playlist.playlist_cells.length : 0;
-                
+
                 let completedCount = 0;
                 let sumProgress = 0;
 
@@ -170,7 +170,7 @@ export default function PlaylistsDash() {
             if (linksError) throw linksError;
 
             const uniqueVideoIds = [...new Set(existingLinks.map(l => l.video_id))];
-            
+
             if (uniqueVideoIds.length > 0) {
                 const linkingToInsert = uniqueVideoIds.map((videoId, index) => ({ playlist_id: newPlaylist.id, video_id: videoId, position: index }));
                 const { error: linkingError } = await supabase.from('playlist_videos').insert(linkingToInsert);
@@ -199,7 +199,7 @@ export default function PlaylistsDash() {
     return (
         <Layout>
             <div className="p-4 sm:p-8 max-w-7xl mx-auto w-full pb-32">
-                
+
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
                     <div>
@@ -219,7 +219,7 @@ export default function PlaylistsDash() {
                         </div>
                         <div className="relative group w-full sm:w-auto hidden sm:block">
                             <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ui-400" />
-                            <select 
+                            <select
                                 value={sortBy}
                                 onChange={(e) => setSortBy(e.target.value)}
                                 className="w-full pl-9 pr-8 py-2 bg-white border border-ui-200 rounded-lg text-sm text-ui-700 outline-none focus:border-brand-300 appearance-none font-medium cursor-pointer hover:bg-ui-50"
@@ -235,7 +235,7 @@ export default function PlaylistsDash() {
                         >
                             {isSelectionMode ? 'Cancel Selection' : 'Select'}
                         </button>
-                        <button 
+                        <button
                             onClick={() => setIsAdding(true)}
                             className="w-full sm:w-auto flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-600 text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors shadow-sm shrink-0"
                         >
@@ -272,7 +272,7 @@ export default function PlaylistsDash() {
                             const ThemeIcon = playlist.theme.icon;
 
                             return (
-                                <div 
+                                <div
                                     key={playlist.id}
                                     onClick={() => isSelectionMode ? toggleItemSelection(playlist.id) : navigate(`/playlist/${playlist.id}`)}
                                     className={`bg-white border ${isSelected ? 'border-brand-500 ring-2 ring-brand-500/20' : 'border-ui-200'} rounded-xl overflow-hidden shadow-sm hover:shadow-md hover:border-ui-300 transition-all cursor-pointer group relative flex flex-col h-full`}
@@ -285,12 +285,12 @@ export default function PlaylistsDash() {
                                             </div>
                                         </div>
                                     )}
-                                    
+
                                     {/* Card Header area (color block) */}
                                     <div className={`h-24 bg-gradient-to-r ${playlist.theme.gradient} relative p-4 flex justify-end`}>
                                         <div className="relative">
-                                            <button 
-                                                className="w-8 h-8 bg-white/10 hover:bg-white/20 backdrop-blur rounded flex items-center justify-center text-white transition-colors peer" 
+                                            <button
+                                                className="w-8 h-8 bg-white/10 hover:bg-white/20 backdrop-blur rounded flex items-center justify-center text-white transition-colors peer"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     // Options menu could be implemented here
@@ -300,7 +300,7 @@ export default function PlaylistsDash() {
                                                 <MoreHorizontal className="w-4 h-4" />
                                             </button>
                                         </div>
-                                        
+
                                         {/* Decorative icon */}
                                         <div className="absolute -bottom-6 left-5 w-12 h-12 bg-white rounded-lg border border-ui-200 flex items-center justify-center shadow-sm">
                                             <ThemeIcon className={`w-6 h-6 ${playlist.theme.iconColor}`} />
@@ -316,11 +316,11 @@ export default function PlaylistsDash() {
                                             <span className="flex items-center gap-1"><Video className="w-3.5 h-3.5" /> {playlist.videoCount} videos</span>
                                             <span className="flex items-center gap-1"><FileText className="w-3.5 h-3.5" /> {playlist.cellCount} readings</span>
                                         </div>
-                                        
+
                                         <p className="text-sm text-ui-600 line-clamp-2 mb-6 flex-1" title={playlist.description || 'No description'}>
                                             {playlist.description || 'No description provided.'}
                                         </p>
-                                        
+
                                         <div className="mt-auto">
                                             <div className="flex items-center justify-between text-xs mb-2">
                                                 <span className="font-medium text-ui-700">Progress</span>
@@ -329,12 +329,12 @@ export default function PlaylistsDash() {
                                                 </span>
                                             </div>
                                             <div className="w-full bg-ui-100 rounded-full h-2 mb-4">
-                                                <div 
-                                                    className={`h-2 rounded-full ${playlist.isPlaylistCompleted ? 'bg-emerald-500' : 'bg-brand-500'}`} 
+                                                <div
+                                                    className={`h-2 rounded-full ${playlist.isPlaylistCompleted ? 'bg-emerald-500' : 'bg-brand-500'}`}
                                                     style={{ width: `${playlist.playlistProgress}%` }}
                                                 ></div>
                                             </div>
-                                            
+
                                             <div className="flex items-center justify-between pt-4 border-t border-ui-100">
                                                 <span className="text-[11px] text-ui-400 font-medium uppercase tracking-wide">
                                                     Updated {new Date(playlist.updated_at || playlist.created_at).toLocaleDateString()}
@@ -361,10 +361,12 @@ export default function PlaylistsDash() {
                     onClear={() => { setIsSelectionMode(false); setSelectedItems(new Set()); }}
                     actions={[
                         { label: 'Merge to New Playlist', icon: GitMerge, show: true, onClick: () => setShowBatchMerge(true) },
-                        { label: 'Share', icon: Share2, show: true, onClick: () => {
-                            const selectedPls = playlists.filter(p => selectedItems.has(p.id));
-                            setShareEntities(selectedPls);
-                        }},
+                        {
+                            label: 'Share', icon: Share2, show: true, onClick: () => {
+                                const selectedPls = playlists.filter(p => selectedItems.has(p.id));
+                                setShareEntities(selectedPls);
+                            }
+                        },
                         { label: 'Delete', icon: Trash2, show: true, variant: 'danger', onClick: () => setShowBatchDelete(true) }
                     ]}
                 />
@@ -372,7 +374,7 @@ export default function PlaylistsDash() {
                 <ConfirmModal isOpen={showBatchDelete} onClose={() => setShowBatchDelete(false)} onConfirm={handleBatchDeleteConfirm} title="Delete Selected Playlists" message={`Are you sure you want to delete ${selectedItems.size} playlists? The videos inside them will NOT be deleted.`} confirmText="Delete" isDanger={true} />
                 <ConfirmModal isOpen={!!deleteConfirmId} onClose={() => setDeleteConfirmId(null)} onConfirm={() => { performDelete(deleteConfirmId); setDeleteConfirmId(null); }} title="Delete Playlist" message="Are you sure you want to delete this playlist? The videos inside it will NOT be deleted." confirmText="Delete" isDanger={true} />
                 <CreateBatchPlaylistModal isOpen={showBatchMerge} onClose={() => setShowBatchMerge(false)} onSubmit={handleBatchMergeConfirm} selectedCount={selectedItems.size} isMerge={true} />
-                
+
                 <AddPlaylistModal isOpen={isAdding} onClose={() => setIsAdding(false)} onAddPlaylist={handleAddPlaylist} />
                 {editEntity && <EditModal isOpen={!!editEntity} onClose={() => setEditEntity(null)} entity={editEntity} type="playlist" onSave={(updated) => setPlaylists(playlists.map(p => p.id === updated.id ? { ...p, ...updated } : p))} />}
                 {shareEntity && <ShareModal isOpen={!!shareEntity} onClose={() => setShareEntity(null)} entity={shareEntity} type="playlist" />}

@@ -187,7 +187,7 @@ export default function Dashboard() {
                 const hoursPerDay = days.map(d =>
                     Number((logs.filter(l => l.session_date === d).reduce((sum, l) => sum + l.seconds_watched, 0) / 3600).toFixed(2))
                 );
-                
+
                 setTimeSpentChartData({
                     labels,
                     datasets: [{
@@ -205,7 +205,7 @@ export default function Dashboard() {
                 });
 
                 const vidsPerDay = days.map(d => recentVids.filter(v => v.updated_at.startsWith(d)).length);
-                
+
                 setActivityChartData({
                     labels,
                     datasets: [
@@ -289,7 +289,7 @@ export default function Dashboard() {
     return (
         <Layout>
             <div className="max-w-6xl mx-auto space-y-8 p-6 md:p-8 pb-12">
-                
+
                 {/* ── TOPBAR ── */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
@@ -316,7 +316,7 @@ export default function Dashboard() {
                         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-brand-500 via-brand-400 to-transparent"></div>
                         <div className="absolute -top-32 -right-32 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"></div>
                         <div className="absolute -bottom-20 left-1/4 w-64 h-64 bg-brand-500/5 rounded-full blur-2xl pointer-events-none"></div>
-                        
+
                         <div className="relative z-10 p-6 sm:p-8 flex flex-col md:flex-row gap-8 items-start md:items-center justify-between">
                             <div className="flex-1">
                                 <div className="flex items-center gap-2 mb-6">
@@ -483,7 +483,7 @@ export default function Dashboard() {
                 {/* ── CHARTS & RIGHT COLUMN ── */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <div className="lg:col-span-2 space-y-6">
-                        
+
                         {/* Charts */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="bg-white border border-ui-200 rounded-xl p-5 shadow-sm">
@@ -499,7 +499,7 @@ export default function Dashboard() {
                                     )}
                                 </div>
                             </div>
-                            
+
                             <div className="bg-white border border-ui-200 rounded-xl p-5 shadow-sm">
                                 <div className="flex items-center justify-between mb-4">
                                     <h3 className="font-bold text-ui-900 text-sm">Time Spent Learning</h3>
@@ -562,7 +562,7 @@ export default function Dashboard() {
                             <div className="flex items-center justify-between mb-6">
                                 <h3 className="font-bold text-ui-900 text-sm">Recent Activity</h3>
                             </div>
-                            
+
                             {continueVideo ? (
                                 <div className="relative pl-5 border-l-2 border-ui-100 space-y-6">
                                     <div className="relative">
@@ -575,7 +575,7 @@ export default function Dashboard() {
                                         </div>
                                     </div>
 
-                                    {[ { time: 'Earlier today', title: 'Activity log coming soon', sub: 'Track your full history' }, { time: 'This week', title: 'Session tracking', sub: 'Per-day breakdown coming soon' } ].map((item, i) => (
+                                    {[{ time: 'Earlier today', title: 'Activity log coming soon', sub: 'Track your full history' }, { time: 'This week', title: 'Session tracking', sub: 'Per-day breakdown coming soon' }].map((item, i) => (
                                         <div key={i} className="relative opacity-50">
                                             <div className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full bg-ui-200 border-2 border-white ring-2 ring-ui-100"></div>
                                             <div className="text-[10px] font-bold text-ui-400 uppercase tracking-wider mb-1">{item.time}</div>

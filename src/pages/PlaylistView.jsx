@@ -95,9 +95,9 @@ export default function PlaylistView() {
                 .from('playlist_cells')
                 .select('*')
                 .eq('playlist_id', id);
-            
+
             if (pcError) throw pcError;
-            
+
             // Filter out any playlist_videos where the linked video was deleted (video is null or undefined)
             const validPvData = (pvData || []).filter(pv => pv.video);
             const combined = [...validPvData, ...(pcData || [])].sort((a, b) => a.position - b.position);
@@ -163,11 +163,11 @@ export default function PlaylistView() {
                 const itemToInsert = data[0];
                 newItems.splice(positionToInsert, 0, itemToInsert);
                 newItems = newItems.map((item, index) => ({ ...item, position: index }));
-                
+
                 // update positions in DB
                 const videoUpdates = newItems.filter(i => !i.type).map(item => ({ id: item.id, playlist_id: id, video_id: item.video.id, position: item.position }));
                 const cellUpdates = newItems.filter(i => i.type).map(item => ({ id: item.id, playlist_id: id, type: item.type, content: item.content, position: item.position }));
-                
+
                 if (videoUpdates.length > 0) await supabase.from('playlist_videos').upsert(videoUpdates);
                 if (cellUpdates.length > 0) await supabase.from('playlist_cells').upsert(cellUpdates);
             } else {
@@ -240,10 +240,10 @@ export default function PlaylistView() {
             if (insertPosition !== null) {
                 newItems.splice(positionToInsert, 0, pvData);
                 newItems = newItems.map((item, index) => ({ ...item, position: index }));
-                
+
                 const videoUpdates = newItems.filter(i => !i.type).map(item => ({ id: item.id, playlist_id: id, video_id: item.video.id, position: item.position }));
                 const cellUpdates = newItems.filter(i => i.type).map(item => ({ id: item.id, playlist_id: id, type: item.type, content: item.content, position: item.position }));
-                
+
                 if (videoUpdates.length > 0) await supabase.from('playlist_videos').upsert(videoUpdates);
                 if (cellUpdates.length > 0) await supabase.from('playlist_cells').upsert(cellUpdates);
             } else {
@@ -290,22 +290,22 @@ export default function PlaylistView() {
         try {
             const newPos = indexToInsertAt;
             const newCellTemp = { type, content: '', position: newPos, playlist_id: id };
-            
+
             const { data: newCell, error } = await supabase.from('playlist_cells').insert([newCellTemp]).select().single();
             if (error) throw error;
-            
+
             const updatedItems = [...playlistItems];
             updatedItems.splice(newPos, 0, newCell);
-            
+
             const newlyIndexed = updatedItems.map((item, idx) => ({ ...item, position: idx }));
             setPlaylistItems(newlyIndexed);
-            
+
             const videoUpdates = newlyIndexed.filter(i => !i.type).map(item => ({ id: item.id, playlist_id: id, video_id: item.video.id, position: item.position }));
             const cellUpdates = newlyIndexed.filter(i => i.type).map(item => ({ id: item.id, playlist_id: id, type: item.type, content: item.content, position: item.position }));
-            
+
             if (videoUpdates.length > 0) await supabase.from('playlist_videos').upsert(videoUpdates);
             if (cellUpdates.length > 0) await supabase.from('playlist_cells').upsert(cellUpdates);
-            
+
             toast.success('Cell added! Click Edit to start typing.');
         } catch (error) {
             console.error('Error adding cell:', error.message);
@@ -420,7 +420,7 @@ export default function PlaylistView() {
     // Convert total duration of videos in playlist to hours/minutes
     let totalDurationSec = 0;
     let missingDurationCount = 0;
-    
+
     videoItems.forEach(pv => {
         const dur = parseInt(pv.video.duration_seconds, 10);
         if (dur > 0) {
@@ -429,7 +429,7 @@ export default function PlaylistView() {
             missingDurationCount++;
         }
     });
-    
+
     const durationHours = Math.floor(totalDurationSec / 3600);
     const durationMins = Math.floor((totalDurationSec % 3600) / 60);
     const durationStr = (totalDurationSec > 0 || missingDurationCount > 0)
@@ -439,7 +439,7 @@ export default function PlaylistView() {
     return (
         <Layout>
             <div className="max-w-5xl mx-auto w-full pb-32">
-                
+
                 {/* Cover/Header Area */}
                 <div className="bg-white border-b border-ui-200 pt-8 px-8 pb-8 shadow-sm rounded-t-2xl">
                     {/* Breadcrumb */}
@@ -465,7 +465,7 @@ export default function PlaylistView() {
                             <p className="text-ui-600 max-w-2xl text-sm leading-relaxed mb-4">
                                 {playlist.description || 'No description provided for this playlist.'}
                             </p>
-                            
+
                             <div className="flex items-center gap-4 text-sm font-medium text-ui-500">
                                 {durationStr && (
                                     <span className="flex items-center gap-1.5" title={missingDurationCount > 0 ? `${missingDurationCount} videos haven't been played yet, so their duration is not included.` : 'Total duration'}>
@@ -477,22 +477,22 @@ export default function PlaylistView() {
                         </div>
 
                         <div className="flex items-center gap-3 shrink-0">
-                            <button 
+                            <button
                                 onClick={handleCopyLink}
-                                className="p-2 border border-ui-200 rounded-lg text-ui-600 hover:bg-ui-50 transition-colors tooltip-trigger" 
+                                className="p-2 border border-ui-200 rounded-lg text-ui-600 hover:bg-ui-50 transition-colors tooltip-trigger"
                                 title="Share"
                             >
                                 <Share2 className="w-5 h-5" />
                             </button>
-                            <button 
+                            <button
                                 onClick={() => setEditEntity(playlist)}
-                                className="p-2 border border-ui-200 rounded-lg text-ui-600 hover:bg-ui-50 transition-colors tooltip-trigger" 
+                                className="p-2 border border-ui-200 rounded-lg text-ui-600 hover:bg-ui-50 transition-colors tooltip-trigger"
                                 title="Edit Settings"
                             >
                                 <Settings className="w-5 h-5" />
                             </button>
                             {videoItems.length > 0 && (
-                                <Link 
+                                <Link
                                     to={`/player/${id}`}
                                     className="flex items-center gap-2 bg-brand-500 hover:bg-brand-600 text-white px-5 py-2.5 rounded-lg font-medium shadow-sm transition-colors"
                                 >
@@ -502,7 +502,7 @@ export default function PlaylistView() {
                             )}
                         </div>
                     </div>
-                    
+
                     {/* Progress Summary */}
                     {totalVideos > 0 && (
                         <div className="mt-8 bg-ui-50 rounded-lg p-4 border border-ui-100 flex items-center gap-4">
@@ -524,7 +524,7 @@ export default function PlaylistView() {
                 {/* Structured Learning Content List */}
                 <div className="p-8 bg-white/50 rounded-b-2xl">
                     <h3 className="text-sm font-bold uppercase tracking-wider text-ui-400 mb-6">Course Content</h3>
-                    
+
                     {playlistItems.length === 0 ? (
                         <div className="border border-dashed border-ui-200 rounded-2xl p-12 flex flex-col items-center justify-center text-center bg-white shadow-sm">
                             <div className="w-16 h-16 bg-ui-50 rounded-full flex items-center justify-center mb-4">
@@ -559,10 +559,10 @@ export default function PlaylistView() {
                             </DndContext>
                         </div>
                     )}
-                    
+
                     {/* Bottom Add Button (Always visible) */}
                     <div className="ml-14 mt-6">
-                        <button 
+                        <button
                             onClick={() => openAddVideoDialog(null)}
                             className="flex items-center gap-2 text-sm font-medium text-ui-500 border border-dashed border-ui-300 w-full py-4 rounded-xl hover:border-brand-400 hover:text-brand-600 hover:bg-brand-50 transition-all justify-center"
                         >
@@ -646,7 +646,7 @@ export default function PlaylistView() {
                 </div>
             )}
 
-            <EditModal 
+            <EditModal
                 isOpen={!!editEntity}
                 onClose={() => setEditEntity(null)}
                 entity={editEntity}

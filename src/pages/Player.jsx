@@ -30,7 +30,7 @@ export default function Player() {
 
     const [editEntity, setEditEntity] = useState(null);
     const [showFullDesc, setShowFullDesc] = useState(false);
-    
+
     // Collapsible Right Sidebar State
     const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(() => {
         try {
@@ -45,7 +45,7 @@ export default function Player() {
             const next = !prev;
             try {
                 localStorage.setItem('ukut_player_sidebar_open', String(next));
-            } catch {}
+            } catch { }
             return next;
         });
     };
@@ -74,14 +74,14 @@ export default function Player() {
         setSavingNotes(true);
         if (notesTimeoutRef.current) clearTimeout(notesTimeoutRef.current);
         notesTimeoutRef.current = setTimeout(async () => {
-            try { 
+            try {
                 await supabase.from('videos').update({ notes: val }).eq('id', currentVideo.id);
-                
+
                 // Update local playlistVideos state
-                setPlaylistVideos(prev => prev.map(pv => 
+                setPlaylistVideos(prev => prev.map(pv =>
                     pv.video.id === currentVideo.id ? { ...pv, video: { ...pv.video, notes: val } } : pv
                 ));
-            } catch(e) {
+            } catch (e) {
                 console.error('Failed to save notes:', e);
             }
             setSavingNotes(false);
@@ -92,16 +92,16 @@ export default function Player() {
         if (!currentVideo) return;
         const time = playedSecondsRef.current;
         const newBookmark = { id: Date.now(), time, label: newBookmarkLabel };
-        const updatedBookmarks = [...bookmarks, newBookmark].sort((a,b) => a.time - b.time);
+        const updatedBookmarks = [...bookmarks, newBookmark].sort((a, b) => a.time - b.time);
         setBookmarks(updatedBookmarks);
         setNewBookmarkLabel('');
-        try { 
-            await supabase.from('videos').update({ bookmarks: updatedBookmarks }).eq('id', currentVideo.id); 
+        try {
+            await supabase.from('videos').update({ bookmarks: updatedBookmarks }).eq('id', currentVideo.id);
             // Update local playlistVideos state
-            setPlaylistVideos(prev => prev.map(pv => 
+            setPlaylistVideos(prev => prev.map(pv =>
                 pv.video.id === currentVideo.id ? { ...pv, video: { ...pv.video, bookmarks: updatedBookmarks } } : pv
             ));
-        } catch(e) {
+        } catch (e) {
             console.error('Failed to add bookmark:', e);
         }
     };
@@ -111,12 +111,12 @@ export default function Player() {
         if (!currentVideo) return;
         const updatedBookmarks = bookmarks.filter(b => b.id !== idToDelete);
         setBookmarks(updatedBookmarks);
-        try { 
-            await supabase.from('videos').update({ bookmarks: updatedBookmarks }).eq('id', currentVideo.id); 
-            setPlaylistVideos(prev => prev.map(pv => 
+        try {
+            await supabase.from('videos').update({ bookmarks: updatedBookmarks }).eq('id', currentVideo.id);
+            setPlaylistVideos(prev => prev.map(pv =>
                 pv.video.id === currentVideo.id ? { ...pv, video: { ...pv.video, bookmarks: updatedBookmarks } } : pv
             ));
-        } catch(err) {
+        } catch (err) {
             console.error('Failed to delete bookmark:', err);
         }
     };
@@ -253,7 +253,7 @@ export default function Player() {
                 playedSecondsRef.current = 0;
                 setCurrentVideo({ ...currentVideo, is_completed: false, progress_seconds: 0 });
                 setVideos(videos.map(v => v.id === currentVideo.id ? { ...v, is_completed: false, progress_seconds: 0 } : v));
-                setPlaylistVideos(prev => prev.map(pv => 
+                setPlaylistVideos(prev => prev.map(pv =>
                     pv.video.id === currentVideo.id ? { ...pv, video: { ...pv.video, is_completed: false, progress_seconds: 0 } } : pv
                 ));
             } catch (err) {
@@ -269,7 +269,7 @@ export default function Player() {
             const prevSeconds = currentVideo.progress_seconds || 0;
             const deltaSeconds = Math.max(0, roundedSeconds - prevSeconds);
 
-            const updates = { 
+            const updates = {
                 progress_seconds: roundedSeconds,
                 last_watched_at: new Date().toISOString()
             };
@@ -285,12 +285,12 @@ export default function Player() {
                 .update(updates)
                 .eq('id', currentVideo.id)
                 .eq('user_id', user.id);
-                
+
             if (isComp !== currentVideo.is_completed || roundedSeconds !== currentVideo.progress_seconds) {
                 const updatedVideo = { ...currentVideo, is_completed: isComp, progress_seconds: roundedSeconds };
                 setCurrentVideo(updatedVideo);
                 setVideos(videos.map(v => v.id === currentVideo.id ? updatedVideo : v));
-                setPlaylistVideos(prev => prev.map(pv => 
+                setPlaylistVideos(prev => prev.map(pv =>
                     pv.video.id === currentVideo.id ? { ...pv, video: updatedVideo } : pv
                 ));
             }
@@ -331,7 +331,7 @@ export default function Player() {
             const updatedVideo = { ...currentVideo, duration_seconds: rounded };
             setCurrentVideo(updatedVideo);
             setVideos(videos.map(v => v.id === currentVideo.id ? updatedVideo : v));
-            setPlaylistVideos(prev => prev.map(pv => 
+            setPlaylistVideos(prev => prev.map(pv =>
                 pv.video.id === currentVideo.id ? { ...pv, video: updatedVideo } : pv
             ));
         }
@@ -378,7 +378,7 @@ export default function Player() {
 
     const startProgressTracking = (player) => {
         if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
-        
+
         progressIntervalRef.current = setInterval(async () => {
             if (player && typeof player.getCurrentTime === 'function') {
                 try {
@@ -405,19 +405,19 @@ export default function Player() {
         const player = event.target;
         playerRef.current = player;
         setIsReady(true);
-        
+
         if (typeof player.getDuration === 'function') {
             try {
                 const duration = await player.getDuration();
                 if (duration > 0) handleDuration(duration);
-            } catch (e) {}
+            } catch (e) { }
         }
 
         if (currentVideo?.progress_seconds > 0 && !currentVideo?.is_completed) {
             player.seekTo(currentVideo.progress_seconds, true);
         }
     };
-    
+
     const handlePlay = (event) => {
         setIsPlaying(true);
         startProgressTracking(event.target);
@@ -505,11 +505,10 @@ export default function Player() {
                         {/* Toggle Right Sidebar Button */}
                         <button
                             onClick={toggleRightSidebar}
-                            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all shadow-sm cursor-pointer shrink-0 ${
-                                isRightSidebarOpen
+                            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all shadow-sm cursor-pointer shrink-0 ${isRightSidebarOpen
                                     ? 'bg-white border-ui-200 text-ui-600 hover:text-ui-900 hover:bg-ui-50'
                                     : 'bg-brand-50 border-brand-200 text-brand-600 hover:bg-brand-100 hover:border-brand-300'
-                            }`}
+                                }`}
                             title={isRightSidebarOpen ? "Collapse Queue & Tools" : "Open Queue, Notes & Bookmarks"}
                         >
                             {isRightSidebarOpen ? (
@@ -609,18 +608,18 @@ export default function Player() {
                                         <span className="text-ui-300">•</span>
                                         <span>Playing from <Link to={`/playlist/${id}`} className="text-brand-600 hover:underline font-medium">{playlist.title}</Link></span>
                                     </div>
-                                    
+
                                     <div className="flex items-center gap-4 flex-wrap mt-2">
-                                        <ProgressBadge 
-                                            progress={currentVideo.duration_seconds > 0 ? (playedSeconds / currentVideo.duration_seconds) * 100 : 0} 
+                                        <ProgressBadge
+                                            progress={currentVideo.duration_seconds > 0 ? (playedSeconds / currentVideo.duration_seconds) * 100 : 0}
                                             progressSeconds={playedSeconds}
-                                            isCompleted={currentVideo.is_completed} 
+                                            isCompleted={currentVideo.is_completed}
                                         />
                                         {currentVideo.duration_seconds > 0 && (
                                             <div className="w-48">
-                                                <ProgressBar 
-                                                    progress={(playedSeconds / currentVideo.duration_seconds) * 100} 
-                                                    variant="detailed" 
+                                                <ProgressBar
+                                                    progress={(playedSeconds / currentVideo.duration_seconds) * 100}
+                                                    variant="detailed"
                                                 />
                                             </div>
                                         )}
@@ -628,33 +627,33 @@ export default function Player() {
                                 </div>
                                 <div className="flex items-center gap-2 shrink-0">
                                     {currentVideo.is_completed && (
-                                        <Button 
-                                            variant="secondary" 
-                                            size="sm" 
-                                            onClick={() => saveProgress(0, { reset: true })} 
+                                        <Button
+                                            variant="secondary"
+                                            size="sm"
+                                            onClick={() => saveProgress(0, { reset: true })}
                                         >
                                             Mark as Incomplete
                                         </Button>
                                     )}
-                                    <Button 
-                                        variant="secondary" 
-                                        size="icon" 
-                                        onClick={() => setEditEntity(currentVideo)} 
-                                        className="shrink-0" 
+                                    <Button
+                                        variant="secondary"
+                                        size="icon"
+                                        onClick={() => setEditEntity(currentVideo)}
+                                        className="shrink-0"
                                         title="Edit Video"
                                     >
                                         <Edit3 className="w-5 h-5 text-ui-600" />
                                     </Button>
                                 </div>
                             </div>
-                            
+
                             {currentVideo.description && (
                                 <div className="mt-6 border-t border-ui-100 pt-4">
                                     <h2 className="text-xs font-bold text-ui-400 uppercase tracking-wider mb-2">About this video</h2>
                                     <p className={`text-ui-600 text-sm whitespace-pre-wrap leading-relaxed ${!showFullDesc ? 'line-clamp-3' : ''}`}>
                                         {currentVideo.description}
                                     </p>
-                                    <button 
+                                    <button
                                         onClick={() => setShowFullDesc(!showFullDesc)}
                                         className="text-brand-600 hover:text-brand-700 text-sm font-semibold mt-2 cursor-pointer transition-colors"
                                     >
@@ -671,29 +670,26 @@ export default function Player() {
                     <div className="w-full lg:w-80 xl:w-96 flex flex-col bg-white border border-ui-200 rounded-2xl overflow-hidden shrink-0 lg:max-h-[calc(100vh-7rem)] shadow-sm sticky top-6 animate-in fade-in duration-200">
                         {/* Tabs Header */}
                         <div className="flex items-center border-b border-ui-200 bg-white shrink-0 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-                            <button 
-                                onClick={() => setActiveSidebarTab('queue')} 
-                                className={`px-3.5 py-3.5 text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors relative cursor-pointer ${
-                                    activeSidebarTab === 'queue' ? 'text-brand-600' : 'text-ui-500 hover:text-ui-900'
-                                }`}
+                            <button
+                                onClick={() => setActiveSidebarTab('queue')}
+                                className={`px-3.5 py-3.5 text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors relative cursor-pointer ${activeSidebarTab === 'queue' ? 'text-brand-600' : 'text-ui-500 hover:text-ui-900'
+                                    }`}
                             >
                                 <ListVideo className="w-4 h-4" /> Queue
                                 {activeSidebarTab === 'queue' && <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand-500 rounded-t-full"></div>}
                             </button>
-                            <button 
-                                onClick={() => setActiveSidebarTab('notes')} 
-                                className={`px-3.5 py-3.5 text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors relative cursor-pointer ${
-                                    activeSidebarTab === 'notes' ? 'text-brand-600' : 'text-ui-500 hover:text-ui-900'
-                                }`}
+                            <button
+                                onClick={() => setActiveSidebarTab('notes')}
+                                className={`px-3.5 py-3.5 text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors relative cursor-pointer ${activeSidebarTab === 'notes' ? 'text-brand-600' : 'text-ui-500 hover:text-ui-900'
+                                    }`}
                             >
                                 <FileText className="w-4 h-4" /> Notes
                                 {activeSidebarTab === 'notes' && <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand-500 rounded-t-full"></div>}
                             </button>
-                            <button 
-                                onClick={() => setActiveSidebarTab('bookmarks')} 
-                                className={`px-3.5 py-3.5 text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors relative cursor-pointer ${
-                                    activeSidebarTab === 'bookmarks' ? 'text-brand-600' : 'text-ui-500 hover:text-ui-900'
-                                }`}
+                            <button
+                                onClick={() => setActiveSidebarTab('bookmarks')}
+                                className={`px-3.5 py-3.5 text-sm font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors relative cursor-pointer ${activeSidebarTab === 'bookmarks' ? 'text-brand-600' : 'text-ui-500 hover:text-ui-900'
+                                    }`}
                             >
                                 <Bookmark className="w-4 h-4" /> Bookmarks
                                 {activeSidebarTab === 'bookmarks' && <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand-500 rounded-t-full"></div>}
@@ -723,7 +719,7 @@ export default function Player() {
                                         <span>{playlist?.user?.username || 'user'}</span>
                                     </p>
                                 </div>
-                                
+
                                 <div className="flex-1 overflow-y-auto p-4 space-y-2">
                                     {playlistVideos.map((pv, index) => {
                                         const video = pv.video;
@@ -733,11 +729,10 @@ export default function Player() {
                                             <button
                                                 key={video.id}
                                                 onClick={() => handleVideoSelect(index)}
-                                                className={`w-full text-left flex gap-3 p-3 rounded-xl transition-all cursor-pointer ${
-                                                    isPlayingNow
+                                                className={`w-full text-left flex gap-3 p-3 rounded-xl transition-all cursor-pointer ${isPlayingNow
                                                         ? 'bg-brand-50 border border-brand-200'
                                                         : 'hover:bg-ui-50 border border-transparent'
-                                                }`}
+                                                    }`}
                                             >
                                                 <div className="w-32 aspect-video bg-ui-100 rounded-lg shrink-0 overflow-hidden relative border border-ui-200">
                                                     {video.source === 'youtube' && extractYoutubeId(video.url) ? (
@@ -751,12 +746,12 @@ export default function Player() {
                                                             <Play className="w-6 h-6 text-ui-400" />
                                                         </div>
                                                     )}
-                                                    
+
                                                     {/* Thumbnail Progress Bar */}
                                                     {video.duration_seconds > 0 && (
-                                                        <ProgressBar 
-                                                            progress={(video.progress_seconds / video.duration_seconds) * 100} 
-                                                            variant="thumbnail" 
+                                                        <ProgressBar
+                                                            progress={(video.progress_seconds / video.duration_seconds) * 100}
+                                                            variant="thumbnail"
                                                         />
                                                     )}
 
@@ -790,15 +785,15 @@ export default function Player() {
                                     <h3 className="text-ui-900 font-semibold text-sm">Your Notes</h3>
                                     {notesModified && (savingNotes ? (
                                         <span className="text-xs text-ui-500 flex items-center gap-1">
-                                            <Loader2 className="w-3 h-3 animate-spin"/> Saving...
+                                            <Loader2 className="w-3 h-3 animate-spin" /> Saving...
                                         </span>
                                     ) : (
                                         <span className="text-xs text-emerald-600 font-medium">Saved</span>
                                     ))}
                                 </div>
-                                <textarea 
-                                    value={notes} 
-                                    onChange={handleNotesChange} 
+                                <textarea
+                                    value={notes}
+                                    onChange={handleNotesChange}
                                     placeholder="Take notes while watching..."
                                     className="flex-1 w-full bg-ui-50 border border-ui-200 rounded-xl p-4 text-ui-900 placeholder:text-ui-400 focus:outline-none focus:border-brand-300 focus:ring-2 focus:ring-brand-100 resize-none text-sm leading-relaxed"
                                 />
@@ -810,10 +805,10 @@ export default function Player() {
                             <div className="flex-1 overflow-y-auto p-4 bg-white">
                                 <h3 className="text-ui-900 font-semibold text-sm mb-4">Bookmarks</h3>
                                 <div className="flex gap-2 mb-6">
-                                    <Input 
-                                        value={newBookmarkLabel} 
-                                        onChange={e => setNewBookmarkLabel(e.target.value)} 
-                                        placeholder="Label (optional)" 
+                                    <Input
+                                        value={newBookmarkLabel}
+                                        onChange={e => setNewBookmarkLabel(e.target.value)}
+                                        placeholder="Label (optional)"
                                         className="flex-1 text-sm"
                                         onKeyDown={e => e.key === 'Enter' && handleAddBookmark()}
                                     />
@@ -821,22 +816,22 @@ export default function Player() {
                                         <Plus className="w-5 h-5 text-ui-600" />
                                     </Button>
                                 </div>
-                                
+
                                 {bookmarks.length === 0 ? (
                                     <p className="text-center text-ui-400 text-sm mt-8">No bookmarks yet. Press + to add one at current timestamp.</p>
                                 ) : (
                                     <div className="space-y-2">
                                         {bookmarks.map(bm => (
-                                            <div 
-                                                key={bm.id} 
+                                            <div
+                                                key={bm.id}
                                                 className="w-full flex items-center p-2 rounded-xl bg-ui-50 hover:bg-ui-100/80 border border-ui-200/60 transition-colors group text-left"
                                             >
-                                                <button 
+                                                <button
                                                     onClick={() => {
-                                                       try {
-                                                           if (currentVideo.source === 'youtube') playerRef.current.seekTo(bm.time, true);
-                                                           else playerRef.current.seekTo(bm.time, 'seconds');
-                                                       } catch(e){}
+                                                        try {
+                                                            if (currentVideo.source === 'youtube') playerRef.current.seekTo(bm.time, true);
+                                                            else playerRef.current.seekTo(bm.time, 'seconds');
+                                                        } catch (e) { }
                                                     }}
                                                     className="flex-1 flex items-center justify-between min-w-0 px-2 cursor-pointer outline-none"
                                                 >
@@ -867,7 +862,7 @@ export default function Player() {
                 )}
             </div>
 
-            <EditModal 
+            <EditModal
                 isOpen={!!editEntity}
                 onClose={() => setEditEntity(null)}
                 entity={editEntity}

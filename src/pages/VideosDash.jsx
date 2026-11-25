@@ -119,12 +119,12 @@ export default function VideosDash() {
 
     const filteredVideos = videos.filter(v => {
         if (searchQuery && !v.title.toLowerCase().includes(searchQuery.toLowerCase())) return false;
-        
+
         if (filterType === 'mine') return !v.is_shared;
         if (filterType === 'playlists') return v.playlist_videos && v.playlist_videos.length > 0;
         if (filterType === 'shared') return v.is_shared;
         if (filterType === 'in-progress') return !v.is_completed && v.progress_seconds > 0;
-        
+
         return true;
     }).sort((a, b) => {
         if (sortBy === 'newest') return new Date(b.created_at) - new Date(a.created_at);
@@ -139,19 +139,19 @@ export default function VideosDash() {
                 {/* Header Row: Search & Actions */}
                 <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
                     <h1 className="font-display text-2xl md:text-3xl font-bold text-slate-900 hidden lg:block">My Library</h1>
-                    
+
                     <div className="flex-1 flex items-center gap-3 w-full md:max-w-2xl lg:ml-8">
                         <div className="relative flex-1 group">
                             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-brand-500 transition-colors" />
-                            <input 
-                                type="text" 
-                                placeholder="Search videos..." 
+                            <input
+                                type="text"
+                                placeholder="Search videos..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 className="w-full pl-11 pr-12 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all shadow-sm text-sm md:text-base"
                             />
                         </div>
-                        <button 
+                        <button
                             onClick={() => setIsAdding(true)}
                             className="hidden md:flex shrink-0 px-5 py-3 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl items-center gap-2 transition-all shadow-sm shadow-brand-500/20 hover:-translate-y-0.5"
                         >
@@ -164,32 +164,32 @@ export default function VideosDash() {
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
                     {/* Filter Chips */}
                     <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar w-full sm:w-auto pb-2 sm:pb-0">
-                        <button 
+                        <button
                             onClick={() => setFilterType('all')}
                             className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors shadow-sm ${filterType === 'all' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300'}`}
                         >
                             All Videos
                         </button>
-                        <button 
+                        <button
                             onClick={() => setFilterType('mine')}
                             className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors ${filterType === 'mine' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300'}`}
                         >
                             My Videos
                         </button>
-                        <button 
+                        <button
                             onClick={() => setFilterType('playlists')}
                             className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5 ${filterType === 'playlists' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300'}`}
                         >
                             <ListVideo className={`w-4 h-4 ${filterType === 'playlists' ? 'text-white' : 'text-slate-400'}`} /> Playlists
                         </button>
-                        <button 
+                        <button
                             onClick={() => setFilterType('shared')}
                             className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5 ${filterType === 'shared' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300'}`}
                         >
                             <Users className={`w-4 h-4 ${filterType === 'shared' ? 'text-white' : 'text-slate-400'}`} /> Shared
                         </button>
                         <div className="w-px h-6 bg-slate-200 mx-1 hidden md:block"></div>
-                        <button 
+                        <button
                             onClick={() => setFilterType('in-progress')}
                             className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors hidden lg:block ${filterType === 'in-progress' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300'}`}
                         >
@@ -199,7 +199,7 @@ export default function VideosDash() {
 
                     {/* Controls */}
                     <div className="flex items-center gap-3 shrink-0 ml-auto sm:ml-0">
-                        <button 
+                        <button
                             onClick={toggleSelectionMode}
                             className={`flex items-center gap-2 px-3 py-2 border rounded-lg text-sm font-medium transition-colors ${isSelectionMode ? 'bg-brand-50 border-brand-200 text-brand-600' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`}
                         >
@@ -207,7 +207,7 @@ export default function VideosDash() {
                         </button>
                         <div className="w-px h-6 bg-slate-200"></div>
                         <div className="relative group">
-                            <select 
+                            <select
                                 value={sortBy}
                                 onChange={(e) => setSortBy(e.target.value)}
                                 className="pl-3 pr-8 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors appearance-none outline-none cursor-pointer"
@@ -252,10 +252,10 @@ export default function VideosDash() {
                             const isCompleted = video.is_completed;
                             const progressPercent = video.duration_seconds ? (video.progress_seconds / video.duration_seconds) * 100 : 0;
                             const hasPlaylist = video.playlist_videos && video.playlist_videos.length > 0;
-                            
+
                             return (
-                                <article 
-                                    key={video.id} 
+                                <article
+                                    key={video.id}
                                     onClick={() => isSelectionMode ? toggleItemSelection(video.id) : navigate(`/video/${video.id}`)}
                                     className={`group bg-white rounded-2xl border ${isSelected ? 'border-brand-500 ring-2 ring-brand-500/20 shadow-md' : 'border-slate-200'} overflow-hidden hover:shadow-xl hover:shadow-slate-200/50 hover:border-brand-200 transition-all duration-300 relative flex flex-col h-full cursor-pointer`}
                                 >
@@ -267,7 +267,7 @@ export default function VideosDash() {
                                             </div>
                                         </div>
                                     )}
-                                    
+
                                     {/* Thumbnail Area */}
                                     <div className="relative aspect-video bg-slate-100 overflow-hidden">
                                         {ytId ? (
@@ -277,7 +277,7 @@ export default function VideosDash() {
                                                 <Play className="w-12 h-12" />
                                             </div>
                                         )}
-                                        
+
                                         {/* Badges */}
                                         <div className="absolute top-3 right-3 flex gap-2 z-10">
                                             {video.is_shared ? (
@@ -292,21 +292,21 @@ export default function VideosDash() {
                                                 <span className="px-2 py-1 bg-black/70 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider rounded border border-white/10">My Video</span>
                                             )}
                                         </div>
-                                        
+
                                         {/* Duration */}
                                         {video.duration_seconds > 0 && (
                                             <div className="absolute bottom-2 right-2 px-2 py-1 bg-black/80 backdrop-blur-sm text-white text-xs font-semibold rounded-md z-10">
                                                 {(() => {
-                                            const h = Math.floor(video.duration_seconds / 3600);
-                                            const m = Math.floor((video.duration_seconds % 3600) / 60);
-                                            const s = video.duration_seconds % 60;
-                                            return h > 0
-                                                ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
-                                                : `${m}:${String(s).padStart(2, '0')}`;
-                                        })()}
+                                                    const h = Math.floor(video.duration_seconds / 3600);
+                                                    const m = Math.floor((video.duration_seconds % 3600) / 60);
+                                                    const s = video.duration_seconds % 60;
+                                                    return h > 0
+                                                        ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+                                                        : `${m}:${String(s).padStart(2, '0')}`;
+                                                })()}
                                             </div>
                                         )}
-                                        
+
                                         {/* Progress Bar */}
                                         {progressPercent > 0 && !isCompleted && (
                                             <div className="absolute bottom-0 left-0 right-0 h-1 bg-slate-800/50 z-10">
@@ -339,7 +339,7 @@ export default function VideosDash() {
                                         <p className="text-sm text-slate-500 line-clamp-1 mb-4" title={video.description || 'No description'}>
                                             {video.description || 'No description provided.'}
                                         </p>
-                                        
+
                                         <div className="mt-auto flex items-center justify-between pt-3 border-t border-slate-100">
                                             <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
                                                 <Clock className="w-3 h-3" /> {new Date(video.created_at).toLocaleDateString()}
@@ -370,10 +370,12 @@ export default function VideosDash() {
                     selectedCount={selectedItems.size}
                     onClear={() => { setIsSelectionMode(false); setSelectedItems(new Set()); }}
                     actions={[
-                        { label: 'Add to Playlist', icon: ListPlus, show: true, onClick: () => {
-                            const selectedVids = videos.filter(v => selectedItems.has(v.id));
-                            setPlaylistAddEntity(selectedVids);
-                        }},
+                        {
+                            label: 'Add to Playlist', icon: ListPlus, show: true, onClick: () => {
+                                const selectedVids = videos.filter(v => selectedItems.has(v.id));
+                                setPlaylistAddEntity(selectedVids);
+                            }
+                        },
                         { label: 'Delete', icon: Trash2, show: true, variant: 'danger', onClick: () => setShowBatchDelete(true) }
                     ]}
                 />

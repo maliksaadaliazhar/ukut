@@ -10,7 +10,7 @@ export default function ProgressBadge({ progress = 0, progressSeconds = 0, isCom
             </div>
         );
     }
-    
+
     if (progressSeconds >= 60 || progress >= 10) {
         return (
             <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-600 text-xs font-semibold ${className}`}>
@@ -19,7 +19,7 @@ export default function ProgressBadge({ progress = 0, progressSeconds = 0, isCom
             </div>
         );
     }
-    
+
     return (
         <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-ui-100 border border-ui-200 text-ui-600 text-xs font-semibold ${className}`}>
             <Circle className="w-3.5 h-3.5" />
