@@ -224,3 +224,12 @@
   overflow-y: hidden;
   padding: 0.25rem 0;
 }
+
+/* Hide scrollbars while keeping horizontal scroll on mobile filter/tab bars */
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}

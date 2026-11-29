@@ -201,47 +201,50 @@ export default function PlaylistsDash() {
             <div className="p-4 sm:p-8 max-w-7xl mx-auto w-full pb-32">
 
                 {/* Header */}
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+                <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6 sm:mb-8">
                     <div>
                         <h1 className="text-2xl font-bold text-ui-900 tracking-tight">Your Playlists</h1>
                         <p className="text-sm text-ui-500 mt-1">Manage and organize your structured learning paths.</p>
                     </div>
-                    <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
-                        <div className="relative w-full sm:w-auto">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full lg:w-auto">
+                        <div className="relative w-full sm:w-48">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ui-400" />
                             <input
                                 type="text"
                                 placeholder="Search..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full sm:w-48 pl-9 pr-4 py-2 bg-white border border-ui-200 rounded-lg text-sm text-ui-700 outline-none focus:border-brand-300 transition-colors"
+                                className="w-full pl-9 pr-4 py-2 bg-white border border-ui-200 rounded-lg text-sm text-ui-700 outline-none focus:border-brand-300 transition-colors"
                             />
                         </div>
-                        <div className="relative group w-full sm:w-auto hidden sm:block">
-                            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ui-400" />
-                            <select
-                                value={sortBy}
-                                onChange={(e) => setSortBy(e.target.value)}
-                                className="w-full pl-9 pr-8 py-2 bg-white border border-ui-200 rounded-lg text-sm text-ui-700 outline-none focus:border-brand-300 appearance-none font-medium cursor-pointer hover:bg-ui-50"
+                        <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+                            <div className="relative group flex-1 sm:flex-initial">
+                                <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ui-400 pointer-events-none" />
+                                <select
+                                    value={sortBy}
+                                    onChange={(e) => setSortBy(e.target.value)}
+                                    className="w-full pl-9 pr-7 py-2 bg-white border border-ui-200 rounded-lg text-sm text-ui-700 outline-none focus:border-brand-300 appearance-none font-medium cursor-pointer hover:bg-ui-50"
+                                >
+                                    <option value="recent">Recent</option>
+                                    <option value="progress">Progress</option>
+                                    <option value="az">A-Z</option>
+                                </select>
+                            </div>
+                            <button
+                                onClick={toggleSelectionMode}
+                                className={`px-3 sm:px-4 py-2 text-sm font-semibold rounded-lg transition-colors border shrink-0 ${isSelectionMode ? 'bg-brand-50 border-brand-200 text-brand-600' : 'bg-white border-ui-200 text-ui-700 hover:bg-ui-50'}`}
                             >
-                                <option value="recent">Sort by: Recent</option>
-                                <option value="progress">Sort by: Progress</option>
-                                <option value="az">Sort by: A-Z</option>
-                            </select>
+                                {isSelectionMode ? 'Cancel' : 'Select'}
+                            </button>
+                            <button
+                                onClick={() => setIsAdding(true)}
+                                className="flex items-center justify-center gap-1.5 sm:gap-2 bg-brand-500 hover:bg-brand-600 text-white px-3.5 sm:px-4 py-2 rounded-lg font-medium text-sm transition-colors shadow-sm shrink-0"
+                            >
+                                <Plus className="w-4 h-4" />
+                                <span className="hidden sm:inline">Create Playlist</span>
+                                <span className="sm:hidden">New</span>
+                            </button>
                         </div>
-                        <button
-                            onClick={toggleSelectionMode}
-                            className={`w-full sm:w-auto px-4 py-2 text-sm font-semibold rounded-lg transition-colors border ${isSelectionMode ? 'bg-brand-50 border-brand-200 text-brand-600' : 'bg-white border-ui-200 text-ui-700 hover:bg-ui-50'}`}
-                        >
-                            {isSelectionMode ? 'Cancel Selection' : 'Select'}
-                        </button>
-                        <button
-                            onClick={() => setIsAdding(true)}
-                            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-600 text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors shadow-sm shrink-0"
-                        >
-                            <Plus className="w-4 h-4" />
-                            Create Playlist
-                        </button>
                     </div>
                 </div>
 

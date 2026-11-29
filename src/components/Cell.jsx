@@ -48,9 +48,9 @@ export default function Cell({ cell, onEdit, onDelete }) {
     const markdownContent = isMarkdown ? normalizeDisplayMathBlocks(cell.content || '') : '';
 
     return (
-        <div className="w-full h-full px-6 py-5 text-ui-600 relative group flex flex-col justify-center">
-            {/* Action Buttons (visible on hover) */}
-            <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity z-10 bg-white/90 backdrop-blur-sm p-1 rounded-lg border border-ui-200 shadow-lg">
+        <div className="w-full h-full px-3 py-3 sm:px-6 sm:py-5 text-ui-600 relative group flex flex-col justify-center">
+            {/* Action Buttons (visible on hover on desktop, always visible on mobile) */}
+            <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex gap-1.5 sm:gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity z-10 bg-white/90 backdrop-blur-sm p-1 rounded-lg border border-ui-200 shadow-lg">
                 <Button
                     variant="ghost"
                     size="icon"

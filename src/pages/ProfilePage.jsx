@@ -100,11 +100,11 @@ export default function ProfilePage() {
 
     return (
         <Layout>
-            <div className="flex-1 w-full max-w-3xl mx-auto px-6 py-12 relative z-10">
+            <div className="flex-1 w-full max-w-3xl mx-auto px-4 py-6 sm:px-6 sm:py-12 relative z-10">
 
-                <div className="mb-8 text-center sm:text-left">
-                    <h1 className="font-display text-3xl md:text-4xl font-bold text-slate-900 mb-2">My Profile</h1>
-                    <p className="text-slate-600">Manage your personal information and identity.</p>
+                <div className="mb-6 sm:mb-8 text-center sm:text-left">
+                    <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 mb-2">My Profile</h1>
+                    <p className="text-slate-600 text-sm sm:text-base">Manage your personal information and identity.</p>
                 </div>
 
                 <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden relative">
@@ -114,7 +114,7 @@ export default function ProfilePage() {
 
                     {!isEditing ? (
                         /* VIEW MODE */
-                        <div className="relative z-10 p-8 flex flex-col animate-in fade-in duration-300">
+                        <div className="relative z-10 p-5 sm:p-8 flex flex-col animate-in fade-in duration-300">
                             <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6 mb-8">
                                 <div className="flex flex-col sm:flex-row items-center sm:items-end gap-6 mt-4 sm:mt-8">
                                     
@@ -165,7 +165,7 @@ export default function ProfilePage() {
                         </div>
                     ) : (
                         /* EDIT MODE */
-                        <div className="relative z-10 p-8 flex flex-col animate-in fade-in duration-300">
+                        <div className="relative z-10 p-5 sm:p-8 flex flex-col animate-in fade-in duration-300">
                             <div className="flex items-center justify-between mb-8 mt-4 sm:mt-8">
                                 <h2 className="font-display text-xl font-bold text-slate-900">Edit Profile</h2>
                             </div>

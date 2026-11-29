@@ -17,17 +17,17 @@ export default function AddCellButton({ onAddCell, onAddVideo, position_index })
     }, []);
 
     return (
-        <div ref={containerRef} className="add-cell-container h-6 relative z-10 flex items-center justify-center -ml-8 my-1">
+        <div ref={containerRef} className="add-cell-container h-6 relative z-10 flex items-center justify-center ml-0 sm:-ml-8 my-1">
             {!isOpen ? (
                 <div 
                     onClick={() => setIsOpen(true)}
                     className="add-cell-zone w-full flex items-center gap-2 cursor-pointer group/btn"
                 >
-                    <div className="flex-1 h-px bg-brand-200 opacity-0 group-hover/btn:opacity-100 transition-opacity"></div>
-                    <button className="flex items-center gap-1 bg-brand-50 border border-brand-200 text-brand-600 px-3 py-1 rounded-full text-xs font-semibold shadow-sm group-hover/btn:bg-brand-500 group-hover/btn:text-white transition-colors opacity-0 group-hover/btn:opacity-100">
+                    <div className="flex-1 h-px bg-brand-200 opacity-40 md:opacity-0 md:group-hover/btn:opacity-100 transition-opacity"></div>
+                    <button className="flex items-center gap-1 bg-brand-50 border border-brand-200 text-brand-600 px-3 py-1 rounded-full text-xs font-semibold shadow-sm group-hover/btn:bg-brand-500 group-hover/btn:text-white transition-colors opacity-80 md:opacity-0 md:group-hover/btn:opacity-100">
                         <Plus className="w-3 h-3" /> Add Cell
                     </button>
-                    <div className="flex-1 h-px bg-brand-200 opacity-0 group-hover/btn:opacity-100 transition-opacity"></div>
+                    <div className="flex-1 h-px bg-brand-200 opacity-40 md:opacity-0 md:group-hover/btn:opacity-100 transition-opacity"></div>
                 </div>
             ) : (
                 <div className="flex items-center gap-2 scale-in-center">

@@ -358,30 +358,30 @@ export default function CellEditor({ cell, onSave, onCancel }) {
     };
 
     return (
-        <div className="w-full flex justify-center items-center h-full p-5 relative group group/editor">
+        <div className="w-full flex justify-center items-center h-full p-2.5 sm:p-5 relative group group/editor">
              {/* Toolbar - always visible in edit mode */}
-             <div className="absolute top-4 right-4 flex gap-2 z-10 bg-white p-1.5 rounded-xl border border-ui-200 shadow-lg">
+             <div className="absolute top-2 right-2 sm:top-4 sm:right-4 flex gap-1.5 sm:gap-2 z-10 bg-white p-1 sm:p-1.5 rounded-xl border border-ui-200 shadow-lg">
                  <Button
                      onClick={(e) => { e.stopPropagation(); onCancel(); }}
                      variant="ghost"
                      size="sm"
                      className="text-ui-500 hover:text-ui-900"
                  >
-                     <X className="w-4 h-4 mr-1.5" /> Cancel
+                     <X className="w-4 h-4 mr-1 sm:mr-1.5" /> Cancel
                  </Button>
                  <Button
                      onClick={(e) => { e.stopPropagation(); onSave({...cell, content}); }}
                      size="sm"
                  >
-                     <Save className="w-4 h-4 mr-1.5" /> Save
+                     <Save className="w-4 h-4 mr-1 sm:mr-1.5" /> Save
                  </Button>
              </div>
              
-            <div className="w-full mt-10">
+            <div className="w-full mt-12 sm:mt-10">
                 {cell.type === 'markdown' && (
-                    <div className="flex items-center justify-between mb-2">
-                        <div className="text-xs font-mono text-brand-500/80 pl-2 border-l-2 border-brand-200 uppercase tracking-widest">
-                            Markdown & KaTeX Supported · Ctrl+S to save
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div className="text-[10px] sm:text-xs font-mono text-brand-500/80 pl-2 border-l-2 border-brand-200 uppercase tracking-wider sm:tracking-widest">
+                            Markdown & KaTeX <span className="hidden sm:inline">Supported · Ctrl+S to save</span>
                         </div>
                         {/* Paste mode indicator — fades in/out */}
                         <div
@@ -405,7 +405,7 @@ export default function CellEditor({ cell, onSave, onCancel }) {
                     onKeyDown={handleKeyDown}
                     onPaste={handlePaste}
                     placeholder={cell.type === 'markdown' ? "Write markdown here... e.g., # Headings, **bold**, or $$ math $$" : "Write text here..."}
-                    className="w-full min-h-[150px] bg-white text-ui-900 border border-ui-200 rounded-xl p-5 focus:outline-none focus:border-brand-300 focus:ring-4 focus:ring-brand-50 transition-all resize-none font-mono text-sm leading-[1.8]"
+                    className="w-full min-h-[150px] bg-white text-ui-900 border border-ui-200 rounded-xl p-3.5 sm:p-5 focus:outline-none focus:border-brand-300 focus:ring-4 focus:ring-brand-50 transition-all resize-none font-mono text-sm leading-[1.8]"
                 />
             </div>
         </div>

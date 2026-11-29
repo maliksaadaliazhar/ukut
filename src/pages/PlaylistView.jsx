@@ -441,7 +441,7 @@ export default function PlaylistView() {
             <div className="max-w-5xl mx-auto w-full pb-32">
 
                 {/* Cover/Header Area */}
-                <div className="bg-white border-b border-ui-200 pt-8 px-8 pb-8 shadow-sm rounded-t-2xl">
+                <div className="bg-white border-b border-ui-200 pt-5 px-4 pb-6 sm:pt-8 sm:px-8 sm:pb-8 shadow-sm rounded-t-2xl">
                     {/* Breadcrumb */}
                     <nav className="flex text-sm text-ui-500 mb-6 font-medium" aria-label="Breadcrumb">
                         <ol className="inline-flex items-center space-x-1 md:space-x-3">
@@ -459,14 +459,14 @@ export default function PlaylistView() {
                         </ol>
                     </nav>
 
-                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-6">
                         <div>
-                            <h1 className="text-3xl font-bold text-ui-900 tracking-tight mb-2">{playlist.title}</h1>
+                            <h1 className="text-2xl sm:text-3xl font-bold text-ui-900 tracking-tight mb-2">{playlist.title}</h1>
                             <p className="text-ui-600 max-w-2xl text-sm leading-relaxed mb-4">
                                 {playlist.description || 'No description provided for this playlist.'}
                             </p>
 
-                            <div className="flex items-center gap-4 text-sm font-medium text-ui-500">
+                            <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-sm font-medium text-ui-500">
                                 {durationStr && (
                                     <span className="flex items-center gap-1.5" title={missingDurationCount > 0 ? `${missingDurationCount} videos haven't been played yet, so their duration is not included.` : 'Total duration'}>
                                         <Clock className="w-4 h-4" /> {durationStr} total
@@ -476,7 +476,7 @@ export default function PlaylistView() {
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-3 shrink-0">
+                        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
                             <button
                                 onClick={handleCopyLink}
                                 className="p-2 border border-ui-200 rounded-lg text-ui-600 hover:bg-ui-50 transition-colors tooltip-trigger"
@@ -522,11 +522,11 @@ export default function PlaylistView() {
                 </div>
 
                 {/* Structured Learning Content List */}
-                <div className="p-8 bg-white/50 rounded-b-2xl">
-                    <h3 className="text-sm font-bold uppercase tracking-wider text-ui-400 mb-6">Course Content</h3>
+                <div className="p-4 sm:p-8 bg-white/50 rounded-b-2xl">
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-ui-400 mb-4 sm:mb-6">Course Content</h3>
 
                     {playlistItems.length === 0 ? (
-                        <div className="border border-dashed border-ui-200 rounded-2xl p-12 flex flex-col items-center justify-center text-center bg-white shadow-sm">
+                        <div className="border border-dashed border-ui-200 rounded-2xl p-8 sm:p-12 flex flex-col items-center justify-center text-center bg-white shadow-sm">
                             <div className="w-16 h-16 bg-ui-50 rounded-full flex items-center justify-center mb-4">
                                 <Video className="w-8 h-8 text-ui-400" />
                             </div>
@@ -536,7 +536,7 @@ export default function PlaylistView() {
                     ) : (
                         <div className="relative">
                             {/* Vertical Connecting Line */}
-                            <div className="absolute left-[38px] top-4 bottom-4 w-px bg-ui-200 z-0"></div>
+                            <div className="absolute left-[26px] sm:left-[38px] top-4 bottom-4 w-px bg-ui-200 z-0"></div>
 
                             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
                                 <SortableContext items={playlistItems.map(i => i.id)} strategy={verticalListSortingStrategy}>
@@ -561,7 +561,7 @@ export default function PlaylistView() {
                     )}
 
                     {/* Bottom Add Button (Always visible) */}
-                    <div className="ml-14 mt-6">
+                    <div className="ml-0 sm:ml-14 mt-6">
                         <button
                             onClick={() => openAddVideoDialog(null)}
                             className="flex items-center gap-2 text-sm font-medium text-ui-500 border border-dashed border-ui-300 w-full py-4 rounded-xl hover:border-brand-400 hover:text-brand-600 hover:bg-brand-50 transition-all justify-center"

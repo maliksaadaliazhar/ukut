@@ -135,12 +135,12 @@ export default function VideosDash() {
 
     return (
         <Layout>
-            <div className="px-4 md:px-8 pb-24 max-w-[1600px] mx-auto relative z-10 pt-8">
+            <div className="px-4 md:px-8 pb-24 max-w-[1600px] mx-auto relative z-10 pt-5 sm:pt-8">
                 {/* Header Row: Search & Actions */}
-                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
+                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-5 sm:mb-6">
                     <h1 className="font-display text-2xl md:text-3xl font-bold text-slate-900 hidden lg:block">My Library</h1>
 
-                    <div className="flex-1 flex items-center gap-3 w-full md:max-w-2xl lg:ml-8">
+                    <div className="flex-1 flex items-center gap-2.5 sm:gap-3 w-full md:max-w-2xl lg:ml-8">
                         <div className="relative flex-1 group">
                             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-brand-500 transition-colors" />
                             <input
@@ -148,57 +148,59 @@ export default function VideosDash() {
                                 placeholder="Search videos..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full pl-11 pr-12 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all shadow-sm text-sm md:text-base"
+                                className="w-full pl-11 pr-4 py-2.5 sm:py-3 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition-all shadow-sm text-sm md:text-base"
                             />
                         </div>
                         <button
                             onClick={() => setIsAdding(true)}
-                            className="hidden md:flex shrink-0 px-5 py-3 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl items-center gap-2 transition-all shadow-sm shadow-brand-500/20 hover:-translate-y-0.5"
+                            className="flex shrink-0 px-3.5 sm:px-5 py-2.5 sm:py-3 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl items-center gap-1.5 sm:gap-2 transition-all shadow-sm shadow-brand-500/20 hover:-translate-y-0.5"
                         >
-                            <Plus className="w-4 h-4" /> Add Video
+                            <Plus className="w-4 h-4" />
+                            <span className="hidden sm:inline">Add Video</span>
+                            <span className="sm:hidden">Add</span>
                         </button>
                     </div>
                 </div>
 
                 {/* Filters & View Controls Row */}
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 mb-6 sm:mb-8">
                     {/* Filter Chips */}
-                    <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar w-full sm:w-auto pb-2 sm:pb-0">
+                    <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar w-full sm:w-auto pb-1 sm:pb-0">
                         <button
                             onClick={() => setFilterType('all')}
-                            className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors shadow-sm ${filterType === 'all' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300'}`}
+                            className={`shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors shadow-sm ${filterType === 'all' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300'}`}
                         >
                             All Videos
                         </button>
                         <button
                             onClick={() => setFilterType('mine')}
-                            className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors ${filterType === 'mine' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300'}`}
+                            className={`shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors ${filterType === 'mine' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300'}`}
                         >
                             My Videos
                         </button>
                         <button
                             onClick={() => setFilterType('playlists')}
-                            className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5 ${filterType === 'playlists' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300'}`}
+                            className={`shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 ${filterType === 'playlists' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300'}`}
                         >
                             <ListVideo className={`w-4 h-4 ${filterType === 'playlists' ? 'text-white' : 'text-slate-400'}`} /> Playlists
                         </button>
                         <button
                             onClick={() => setFilterType('shared')}
-                            className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5 ${filterType === 'shared' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300'}`}
+                            className={`shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 ${filterType === 'shared' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300'}`}
                         >
                             <Users className={`w-4 h-4 ${filterType === 'shared' ? 'text-white' : 'text-slate-400'}`} /> Shared
                         </button>
                         <div className="w-px h-6 bg-slate-200 mx-1 hidden md:block"></div>
                         <button
                             onClick={() => setFilterType('in-progress')}
-                            className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors hidden lg:block ${filterType === 'in-progress' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300'}`}
+                            className={`shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors ${filterType === 'in-progress' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300'}`}
                         >
                             In Progress
                         </button>
                     </div>
 
                     {/* Controls */}
-                    <div className="flex items-center gap-3 shrink-0 ml-auto sm:ml-0">
+                    <div className="flex items-center justify-between sm:justify-end gap-2.5 sm:gap-3 shrink-0 w-full sm:w-auto">
                         <button
                             onClick={toggleSelectionMode}
                             className={`flex items-center gap-2 px-3 py-2 border rounded-lg text-sm font-medium transition-colors ${isSelectionMode ? 'bg-brand-50 border-brand-200 text-brand-600' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`}
@@ -257,7 +259,7 @@ export default function VideosDash() {
                                 <article
                                     key={video.id}
                                     onClick={() => isSelectionMode ? toggleItemSelection(video.id) : navigate(`/video/${video.id}`)}
-                                    className={`group bg-white rounded-2xl border ${isSelected ? 'border-brand-500 ring-2 ring-brand-500/20 shadow-md' : 'border-slate-200'} overflow-hidden hover:shadow-xl hover:shadow-slate-200/50 hover:border-brand-200 transition-all duration-300 relative flex flex-col h-full cursor-pointer`}
+                                    className={`group bg-white rounded-2xl border ${isSelected ? 'border-brand-500 ring-2 ring-brand-500/20 shadow-md' : 'border-slate-200'} overflow-hidden hover:shadow-xl hover:shadow-slate-200/50 hover:border-brand-200 transition-all duration-300 relative flex ${viewMode === 'list' ? 'flex-row items-stretch' : 'flex-col h-full'} cursor-pointer`}
                                 >
                                     {/* Selection Checkbox */}
                                     {(isSelectionMode || isSelected) && (
@@ -269,7 +271,7 @@ export default function VideosDash() {
                                     )}
 
                                     {/* Thumbnail Area */}
-                                    <div className="relative aspect-video bg-slate-100 overflow-hidden">
+                                    <div className={`relative aspect-video bg-slate-100 overflow-hidden shrink-0 ${viewMode === 'list' ? 'w-32 sm:w-48' : 'w-full'}`}>
                                         {ytId ? (
                                             <img src={`https://img.youtube.com/vi/${ytId}/hqdefault.jpg`} alt={video.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" />
                                         ) : (
@@ -346,7 +348,7 @@ export default function VideosDash() {
                                             </div>
                                             {/* Quick Actions */}
                                             {!isSelectionMode && (
-                                                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
                                                     <button onClick={(e) => { e.stopPropagation(); setPlaylistAddEntity([video]); }} className="p-1.5 text-slate-400 hover:text-brand-500 hover:bg-brand-50 rounded-md transition-colors" title="Add to Playlist">
                                                         <ListPlus className="w-4 h-4" />
                                                     </button>

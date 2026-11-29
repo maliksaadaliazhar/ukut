@@ -81,35 +81,35 @@ export default function LandingPage() {
       </nav>
 
       {/* HERO SECTION */}
-      <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden bg-grid-pattern">
-        <div className="max-w-6xl mx-auto px-6 text-center">
+      <section className="relative pt-24 pb-12 sm:pt-32 sm:pb-20 lg:pt-48 lg:pb-32 overflow-hidden bg-grid-pattern">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center">
 
           {/* Badge */}
-          <div data-aos="fade-down" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200 shadow-sm text-sm font-medium text-slate-600 mb-8">
+          <div data-aos="fade-down" className="inline-flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white border border-slate-200 shadow-sm text-xs sm:text-sm font-medium text-slate-600 mb-6 sm:mb-8">
             <span className="flex h-2 w-2 rounded-full bg-brand-500 animate-pulse"></span>
             The Syllabus for YouTube
           </div>
 
           {/* Headlines */}
-          <h1 data-aos="fade-up" data-aos-delay="100" className="relative font-display text-5xl md:text-6xl lg:text-7xl font-extrabold text-slate-900 tracking-tight leading-[1.1] max-w-4xl mx-auto mb-6 z-10">
+          <h1 data-aos="fade-up" data-aos-delay="100" className="relative font-display text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-slate-900 tracking-tight leading-[1.12] sm:leading-[1.1] max-w-4xl mx-auto mb-4 sm:mb-6 z-10">
             Turn scattered videos into <br className="hidden md:block" />
-            <span className="relative inline-block mt-2">
+            <span className="relative inline-block mt-1 sm:mt-2">
               <span className="absolute inset-0 bg-brand-500/25 blur-[60px] rounded-full scale-150 pointer-events-none -z-10"></span>
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-brand-400">structured learning.</span>
             </span>
           </h1>
 
-          <p data-aos="fade-up" data-aos-delay="200" className="text-lg md:text-xl text-slate-600 max-w-2xl mx-auto mb-10 leading-relaxed">
+          <p data-aos="fade-up" data-aos-delay="200" className="text-base sm:text-lg md:text-xl text-slate-600 max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed">
             UKut transforms the world's largest video library into your personal university. Build structured playlists, embed reading materials, and track your progress in one distraction-free space.
           </p>
 
           {/* CTAs */}
-          <div data-aos="fade-up" data-aos-delay="300" className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-20">
-            <button onClick={handleGetStarted} className="w-full sm:w-auto px-8 py-4 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-xl transition-all transform hover:-translate-y-1 flex items-center justify-center gap-2">
+          <div data-aos="fade-up" data-aos-delay="300" className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-12 sm:mb-20">
+            <button onClick={handleGetStarted} className="w-full sm:w-auto px-6 py-3.5 sm:px-8 sm:py-4 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-xl transition-all transform hover:-translate-y-1 flex items-center justify-center gap-2">
               Get Started Free
               <ArrowRight className="w-4 h-4" />
             </button>
-            <a href="#demo" className="w-full sm:w-auto px-8 py-4 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-medium rounded-xl transition-all flex items-center justify-center gap-2 group">
+            <a href="#demo" className="w-full sm:w-auto px-6 py-3.5 sm:px-8 sm:py-4 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-medium rounded-xl transition-all flex items-center justify-center gap-2 group">
               <PlayCircle className="w-5 h-5 text-slate-400 group-hover:text-brand-500 transition-colors" />
               See Demo
             </a>
@@ -130,7 +130,7 @@ export default function LandingPage() {
             </div>
 
             {/* App Layout */}
-            <div className="flex h-[500px] bg-slate-50 rounded-b-xl overflow-hidden text-left relative">
+            <div className="flex h-[340px] sm:h-[500px] bg-slate-50 rounded-b-xl overflow-hidden text-left relative">
               {/* Sidebar */}
               <div className="w-64 border-r border-slate-200 bg-white hidden md:flex flex-col p-5">
                 <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">My Syllabus</div>

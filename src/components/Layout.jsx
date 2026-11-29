@@ -2,13 +2,12 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { LayoutDashboard, Library, PlaySquare, Youtube, Users, Search, Bell, Sun, Moon, ChevronDown, Menu, X, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { LayoutDashboard, Library, Youtube, Users, Search, Bell, Sun, Moon, ChevronDown, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 
 export default function Layout({ children }) {
     const { signOut, user, profile } = useAuth();
     const location = useLocation();
     const { isDark, toggleTheme } = useTheme();
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
     const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
         try {
@@ -27,11 +26,6 @@ export default function Layout({ children }) {
             return next;
         });
     };
-
-    // Close mobile menu on route change
-    useEffect(() => {
-        setIsMobileMenuOpen(false);
-    }, [location.pathname]);
 
     // Close profile dropdown when clicking outside
     useEffect(() => {
@@ -55,7 +49,7 @@ export default function Layout({ children }) {
     ];
 
     return (
-        <div className="flex h-screen w-full bg-ui-50 dark:bg-navy text-ui-900 font-sans antialiased overflow-hidden selection:bg-brand-200 selection:text-brand-900">
+        <div className="flex h-[100dvh] w-full bg-ui-50 dark:bg-navy text-ui-900 font-sans antialiased overflow-hidden selection:bg-brand-200 selection:text-brand-900">
             
             {/* Mobile Header (Visible only on md down) */}
             <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-white border-b border-ui-200 z-30 flex items-center justify-between px-4">
@@ -66,27 +60,65 @@ export default function Layout({ children }) {
                     </svg>
                     UKut
                 </Link>
-                <button
-                    onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                    className="p-2 text-ui-500 hover:text-brand-600 rounded-md transition-colors cursor-pointer"
-                >
-                    {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-                </button>
+                <div className="flex items-center gap-1.5">
+                    <button
+                        onClick={toggleTheme}
+                        className="p-2 text-ui-500 hover:text-ui-900 rounded-full hover:bg-ui-100 transition-colors cursor-pointer"
+                        title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                        aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                    >
+                        {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                    </button>
+
+                    <div className="relative profile-dropdown-container">
+                        <button
+                            onClick={() => setIsProfileOpen(!isProfileOpen)}
+                            className="flex items-center gap-1 p-1 hover:opacity-80 transition-opacity cursor-pointer"
+                            aria-label="Account menu"
+                        >
+                            {profile?.avatar_url ? (
+                                <img src={profile.avatar_url} alt="Avatar" className="w-8 h-8 rounded-full border border-ui-200 object-cover" />
+                            ) : (
+                                <div className="w-8 h-8 rounded-full bg-brand-500 flex items-center justify-center text-xs font-bold text-white border border-ui-200">
+                                    {(profile?.first_name?.charAt(0) || user?.email?.charAt(0) || 'U').toUpperCase()}
+                                </div>
+                            )}
+                        </button>
+
+                        {isProfileOpen && (
+                            <div className="absolute right-0 top-[calc(100%+8px)] w-48 bg-white rounded-xl shadow-card border border-ui-200 transition-all transform origin-top-right z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                                <div className="p-3 border-b border-ui-100 bg-ui-50/50">
+                                    <p className="text-sm font-semibold text-ui-900 truncate">
+                                        {profile?.first_name ? `${profile.first_name} ${profile.last_name || ''}` : user?.email}
+                                    </p>
+                                    <p className="text-xs text-ui-500 truncate">
+                                        {profile?.username ? `@${profile.username}` : 'Free Plan'}
+                                    </p>
+                                </div>
+                                <div className="p-1">
+                                    <Link
+                                        to="/dashboard/profile"
+                                        onClick={() => setIsProfileOpen(false)}
+                                        className="block px-3 py-2 text-sm text-ui-600 hover:text-ui-900 hover:bg-ui-50 rounded-lg transition-colors"
+                                    >
+                                        Your Profile
+                                    </Link>
+                                    <button
+                                        onClick={() => { setIsProfileOpen(false); signOut(); }}
+                                        className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                                    >
+                                        Sign out
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
             </div>
 
-            {/* Backdrop for mobile drawer */}
-            {isMobileMenuOpen && (
-                <div 
-                    className="md:hidden fixed inset-0 bg-ui-900/40 backdrop-blur-sm z-40 transition-opacity"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                />
-            )}
-
-            {/* ================= SIDEBAR ================= */}
+            {/* ================= SIDEBAR (Desktop) ================= */}
             <aside className={`
-                fixed top-0 bottom-0 left-0 bg-white border-r border-ui-200 flex flex-col flex-shrink-0 z-50 transition-all duration-300 ease-in-out
-                ${isMobileMenuOpen ? 'translate-x-0 w-64' : '-translate-x-full w-64'}
-                md:translate-x-0 md:static md:z-20
+                hidden md:flex bg-white border-r border-ui-200 flex-col flex-shrink-0 z-20 transition-all duration-300 ease-in-out
                 ${isSidebarCollapsed ? 'md:w-0 md:border-r-0 md:overflow-hidden' : 'md:w-64'}
             `}>
                 <div className="w-64 h-full flex flex-col">
@@ -270,10 +302,45 @@ export default function Layout({ children }) {
                     </div>
                 </header>
 
-                <main className="flex-1 overflow-y-auto">
+                <main className="flex-1 overflow-y-auto pb-16 md:pb-0">
                     {children}
                 </main>
             </div>
+
+            {/* ================= MOBILE BOTTOM TOOLBAR ================= */}
+            <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-lg border-t border-ui-200 px-2 pb-[env(safe-area-inset-bottom)]">
+                <div className="grid grid-cols-4 h-16 items-center">
+                    {[
+                        { name: 'Home', href: '/dashboard', icon: LayoutDashboard, exact: true },
+                        { name: 'Playlists', href: '/dashboard/playlists', icon: Library, exact: false },
+                        { name: 'Videos', href: '/dashboard/videos', icon: Youtube, exact: false },
+                        { name: 'Friends', href: '/dashboard/friends', icon: Users, exact: false },
+                    ].map((item) => {
+                        const isActive = item.exact
+                            ? location.pathname === item.href
+                            : location.pathname === item.href || location.pathname.startsWith(`${item.href}/`);
+                        const Icon = item.icon;
+                        return (
+                            <Link
+                                key={item.name}
+                                to={item.href}
+                                className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors relative ${
+                                    isActive
+                                        ? 'text-brand-600'
+                                        : 'text-ui-500 hover:text-ui-900'
+                                }`}
+                            >
+                                <div className={`px-3 py-1 rounded-full transition-colors ${isActive ? 'bg-brand-50' : ''}`}>
+                                    <Icon className="w-5 h-5" />
+                                </div>
+                                <span className={`text-[11px] leading-none ${isActive ? 'font-semibold' : 'font-medium'}`}>
+                                    {item.name}
+                                </span>
+                            </Link>
+                        );
+                    })}
+                </div>
+            </nav>
         </div>
     );
 }

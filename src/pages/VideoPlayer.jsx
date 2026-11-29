@@ -392,12 +392,12 @@ export default function VideoPlayer() {
 
     return (
         <Layout>
-            <div className="max-w-7xl mx-auto w-full p-6 md:p-8 flex flex-col lg:flex-row gap-6 relative">
+            <div className="max-w-7xl mx-auto w-full p-3 sm:p-6 md:p-8 flex flex-col lg:flex-row gap-4 sm:gap-6 relative">
                 {/* Main Player Area */}
                 <div className="flex-1 flex flex-col min-w-0">
                     {/* Header: Breadcrumbs + Sidebar Toggle */}
-                    <div className="flex items-center justify-between gap-3 mb-4">
-                        <div className="flex items-center gap-2 text-ui-500 h-6 overflow-hidden whitespace-nowrap text-sm font-medium flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-2 sm:gap-3 mb-3 sm:mb-4">
+                        <div className="flex items-center gap-1.5 sm:gap-2 text-ui-500 h-6 overflow-hidden whitespace-nowrap text-xs sm:text-sm font-medium flex-1 min-w-0">
                             <Link to="/dashboard/videos" className="hover:text-ui-900 transition-colors shrink-0">
                                 Videos
                             </Link>
@@ -482,10 +482,10 @@ export default function VideoPlayer() {
                     </div>
 
                     {/* Video Info Card */}
-                    <div className="bg-white rounded-2xl border border-ui-200 shadow-sm p-6 md:p-8 mt-6">
+                    <div className="bg-white rounded-2xl border border-ui-200 shadow-sm p-4 sm:p-6 md:p-8 mt-4 sm:mt-6">
                         <div className="flex justify-between items-start gap-4 flex-wrap">
                             <div className="flex-1 min-w-0">
-                                <h1 className="text-2xl md:text-3xl font-extrabold text-ui-900 font-display tracking-tight leading-tight mb-2">
+                                <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-ui-900 font-display tracking-tight leading-tight mb-2">
                                     {video.title}
                                 </h1>
                                 <div className="flex items-center gap-3 text-ui-500 text-sm mb-4 flex-wrap">
@@ -503,7 +503,7 @@ export default function VideoPlayer() {
                                         isCompleted={isCompleted} 
                                     />
                                     {durationSeconds > 0 && (
-                                        <div className="w-48">
+                                        <div className="w-full sm:w-48">
                                             <ProgressBar 
                                                 progress={(playedSeconds / durationSeconds) * 100} 
                                                 variant="detailed" 
@@ -553,7 +553,7 @@ export default function VideoPlayer() {
 
                 {/* Sidebar — Tools & Queue (Collapsible) */}
                 {isRightSidebarOpen && (
-                    <div className="w-full lg:w-80 xl:w-96 bg-white border border-ui-200 rounded-2xl flex flex-col lg:max-h-[calc(100vh-7rem)] shrink-0 overflow-hidden shadow-sm sticky top-6 animate-in fade-in duration-200">
+                    <div className="w-full lg:w-80 xl:w-96 bg-white border border-ui-200 rounded-2xl flex flex-col max-h-[70vh] lg:max-h-[calc(100vh-7rem)] shrink-0 overflow-hidden shadow-sm lg:sticky lg:top-6 animate-in fade-in duration-200">
                         {/* Tabs Header */}
                         <div className="flex items-center border-b border-ui-200 bg-white shrink-0 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                             <button 
@@ -733,7 +733,7 @@ export default function VideoPlayer() {
                                                     variant="ghostDanger"
                                                     size="icon"
                                                     onClick={(e) => handleDeleteBookmark(e, bm.id)}
-                                                    className="shrink-0 w-8 h-8 opacity-0 group-hover:opacity-100 transition-opacity ml-1"
+                                                    className="shrink-0 w-8 h-8 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity ml-1"
                                                     title="Delete Bookmark"
                                                 >
                                                     <Minus className="w-4 h-4" />

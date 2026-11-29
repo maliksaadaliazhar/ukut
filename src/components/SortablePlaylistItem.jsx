@@ -50,7 +50,7 @@ export default function SortablePlaylistItem({
         <div
             ref={setNodeRef}
             style={style}
-            className={`list-item-row group flex items-start gap-4 relative mb-2 ${isDragging ? 'shadow-2xl opacity-90 scale-[1.02] z-50' : ''}`}
+            className={`list-item-row group flex items-start gap-2 sm:gap-4 relative mb-2 ${isDragging ? 'shadow-2xl opacity-90 scale-[1.02] z-50' : ''}`}
         >
             {/* Vertical Line Connector (handled by parent mostly, but we can add connecting logic if needed) */}
             
@@ -58,27 +58,27 @@ export default function SortablePlaylistItem({
             <div 
                 {...attributes}
                 {...listeners}
-                className="drag-handle p-2 text-ui-300 hover:text-ui-500 mt-2 cursor-grab touch-none"
+                className="drag-handle p-1 sm:p-2 text-ui-300 hover:text-ui-500 mt-2 cursor-grab touch-none shrink-0"
             >
                 <GripVertical className="w-4 h-4" />
             </div>
             
             {/* Timeline Node */}
             {isCell ? (
-                <div className="w-6 h-6 rounded-full bg-white border-2 border-brand-500 flex items-center justify-center shrink-0 mt-3 shadow-sm z-10">
+                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white border-2 border-brand-500 flex items-center justify-center shrink-0 mt-3 shadow-sm z-10">
                     <div className="w-2 h-2 rounded-full bg-brand-500"></div>
                 </div>
             ) : (
-                <div className={`w-6 h-6 rounded-full border-[3px] flex items-center justify-center shrink-0 mt-3 z-10 shadow-sm ${isCompleted ? 'bg-emerald-500 border-white text-white' : 'bg-white border-ui-300'}`}>
+                <div className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full border-[3px] flex items-center justify-center shrink-0 mt-3 z-10 shadow-sm ${isCompleted ? 'bg-emerald-500 border-white text-white' : 'bg-white border-ui-300'}`}>
                     {isCompleted && <Check className="w-3 h-3" />}
                 </div>
             )}
             
             {/* Content Block */}
             {isCell ? (
-                <div className="flex-1 bg-white border border-ui-200 shadow-sm rounded-xl p-6 relative group/card">
+                <div className="flex-1 min-w-0 bg-white border border-ui-200 shadow-sm rounded-xl p-4 sm:p-6 relative group/card">
                     {/* Edit Actions */}
-                    <div className="absolute top-4 right-4 opacity-0 group-hover/card:opacity-100 transition-opacity flex gap-2">
+                    <div className="absolute top-3 right-3 sm:top-4 sm:right-4 opacity-100 md:opacity-0 md:group-hover/card:opacity-100 transition-opacity flex gap-1 sm:gap-2">
                         {!isEditing && (
                             <button 
                                 onClick={() => setIsEditing(true)}
@@ -116,7 +116,7 @@ export default function SortablePlaylistItem({
                     </div>
                 </div>
             ) : (
-                <div className={`flex-1 bg-white border rounded-xl p-3 flex gap-4 transition-colors shadow-sm cursor-pointer hover:shadow-md group/video ${isCompleted ? 'border-ui-200 opacity-80 hover:opacity-100' : 'border-ui-200 hover:border-ui-300'}`}>
+                <div className={`flex-1 min-w-0 bg-white border rounded-xl p-2.5 sm:p-3 flex gap-2.5 sm:gap-4 transition-colors shadow-sm cursor-pointer hover:shadow-md group/video ${isCompleted ? 'border-ui-200 opacity-80 hover:opacity-100' : 'border-ui-200 hover:border-ui-300'}`}>
                     <Link
                         to={`/player/${playlistId}?v=${item.video.id}`}
                         className="flex-1 flex flex-col sm:flex-row gap-4 items-start sm:items-center min-w-0"
@@ -173,7 +173,7 @@ export default function SortablePlaylistItem({
                     {/* Actions */}
                     <button 
                         onClick={() => handleRemoveItem(item.id, false)}
-                        className="p-2 text-ui-400 hover:text-red-600 hover:bg-red-50 h-fit rounded opacity-0 group-hover/video:opacity-100 transition-all"
+                        className="p-2 text-ui-400 hover:text-red-600 hover:bg-red-50 h-fit rounded opacity-100 md:opacity-0 md:group-hover/video:opacity-100 transition-all shrink-0"
                         title="Remove video"
                     >
                         <Trash2 className="w-4 h-4" />

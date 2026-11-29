@@ -1164,14 +1164,14 @@ CREATE POLICY "Group members can share playlists" ON public.study_group_playlist
 
     return (
         <Layout>
-            <div className="flex-1 relative overflow-hidden bg-slate-50 h-[calc(100vh-64px)] flex flex-col">
+            <div className="flex-1 relative overflow-hidden bg-slate-50 h-[calc(100dvh-128px)] md:h-[calc(100vh-64px)] flex flex-col">
                 
                 {/* Header Sub-Nav */}
-                <div className="bg-white border-b border-ui-200 shrink-0 relative z-20 px-6 h-16 flex items-center justify-between shadow-xs">
-                    <div className="flex bg-ui-100 p-1 rounded-xl shadow-inner border border-ui-200/60 overflow-x-auto max-w-full">
+                <div className="bg-white border-b border-ui-200 shrink-0 relative z-20 px-3 sm:px-6 h-16 flex items-center justify-between shadow-xs">
+                    <div className="flex bg-ui-100 p-1 rounded-xl shadow-inner border border-ui-200/60 overflow-x-auto hide-scrollbar max-w-full">
                         <button 
                             onClick={() => setActiveTab('friends')} 
-                            className={`px-4 sm:px-5 py-1.5 text-sm font-semibold rounded-lg transition-all duration-200 flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+                            className={`px-3 sm:px-5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-200 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer ${
                                 activeTab === 'friends' 
                                     ? 'bg-white text-ui-900 shadow-sm' 
                                     : 'text-ui-600 hover:text-ui-900'
@@ -1181,7 +1181,7 @@ CREATE POLICY "Group members can share playlists" ON public.study_group_playlist
                         </button>
                         <button 
                             onClick={() => setActiveTab('groups')} 
-                            className={`px-4 sm:px-5 py-1.5 text-sm font-semibold rounded-lg transition-all duration-200 flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+                            className={`px-3 sm:px-5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-200 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer ${
                                 activeTab === 'groups' 
                                     ? 'bg-white text-ui-900 shadow-sm' 
                                     : 'text-ui-600 hover:text-ui-900'
@@ -1191,7 +1191,7 @@ CREATE POLICY "Group members can share playlists" ON public.study_group_playlist
                         </button>
                         <button 
                             onClick={() => setActiveTab('find')} 
-                            className={`px-4 sm:px-5 py-1.5 text-sm font-semibold rounded-lg transition-all duration-200 flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+                            className={`px-3 sm:px-5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-200 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer ${
                                 activeTab === 'find' 
                                     ? 'bg-white text-ui-900 shadow-sm' 
                                     : 'text-ui-600 hover:text-ui-900'
@@ -1201,7 +1201,7 @@ CREATE POLICY "Group members can share playlists" ON public.study_group_playlist
                         </button>
                         <button 
                             onClick={() => setActiveTab('requests')} 
-                            className={`px-4 sm:px-5 py-1.5 text-sm font-semibold rounded-lg transition-all duration-200 flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+                            className={`px-3 sm:px-5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-200 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer ${
                                 activeTab === 'requests' 
                                     ? 'bg-white text-ui-900 shadow-sm' 
                                     : 'text-ui-600 hover:text-ui-900'
@@ -1218,7 +1218,7 @@ CREATE POLICY "Group members can share playlists" ON public.study_group_playlist
                     </div>
                 </div>
 
-                <div className="flex-1 flex overflow-hidden w-full relative">
+                <div className="flex-1 min-h-0 flex overflow-hidden w-full relative">
                     
                     {/* ================================================================= */}
                     {/* VIEW: MY FRIENDS */}
@@ -1771,33 +1771,33 @@ CREATE POLICY "Group members can share playlists" ON public.study_group_playlist
                             </aside>
 
                             {/* Right Main Content: Group Details & Workspace */}
-                            <div className={`flex-1 flex flex-col h-full bg-slate-50 relative bg-grid-pattern ${
+                            <div className={`flex-1 min-w-0 min-h-0 overflow-hidden flex flex-col h-full bg-slate-50 relative bg-grid-pattern ${
                                 !selectedGroup ? 'hidden md:flex' : 'flex'
                             }`}>
                                 {selectedGroup ? (
                                     <>
                                         {/* Group Header */}
-                                        <div className="p-5 md:px-8 bg-white/95 backdrop-blur-md border-b border-ui-200 shrink-0 sticky top-0 z-10 shadow-2xs">
-                                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                                                <div className="flex items-start gap-3 min-w-0">
+                                        <div className="p-3 sm:p-5 md:px-8 bg-white/95 backdrop-blur-md border-b border-ui-200 shrink-0 sticky top-0 z-10 shadow-2xs">
+                                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-4">
+                                                <div className="flex items-center sm:items-start gap-2.5 sm:gap-3 min-w-0">
                                                     <button 
                                                         onClick={() => setSelectedGroup(null)}
-                                                        className="md:hidden p-1.5 -ml-2 text-ui-500 hover:text-ui-900 rounded-lg hover:bg-ui-100 transition-colors mt-0.5"
+                                                        className="md:hidden p-1.5 -ml-1 text-ui-500 hover:text-ui-900 rounded-lg hover:bg-ui-100 transition-colors shrink-0"
                                                         title="Back to groups"
                                                     >
                                                         <ArrowLeft className="w-5 h-5" />
                                                     </button>
                                                     
-                                                    <div className="w-12 h-12 rounded-2xl bg-brand-50 border border-brand-200 flex items-center justify-center text-brand-600 shrink-0 shadow-2xs">
+                                                    <div className="hidden sm:flex w-12 h-12 rounded-2xl bg-brand-50 border border-brand-200 items-center justify-center text-brand-600 shrink-0 shadow-2xs">
                                                         <Users className="w-6 h-6" />
                                                     </div>
 
-                                                    <div className="min-w-0">
+                                                    <div className="min-w-0 flex-1">
                                                         <div className="flex items-center gap-2 flex-wrap">
-                                                            <h2 className="font-display text-xl md:text-2xl font-extrabold text-ui-900 truncate">
+                                                            <h2 className="font-display text-lg sm:text-xl md:text-2xl font-extrabold text-ui-900 truncate">
                                                                 {selectedGroup.name}
                                                             </h2>
-                                                            <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                                                            <span className={`text-[10px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-0.5 rounded-full shrink-0 ${
                                                                 isGroupAdmin 
                                                                     ? 'bg-brand-100 text-brand-700 border border-brand-200' 
                                                                     : 'bg-ui-100 text-ui-600'
@@ -1805,23 +1805,23 @@ CREATE POLICY "Group members can share playlists" ON public.study_group_playlist
                                                                 {isGroupAdmin ? 'Admin' : 'Member'}
                                                             </span>
                                                         </div>
-                                                        <p className="text-xs text-ui-500 mt-0.5 line-clamp-1">
+                                                        <p className="text-xs text-ui-500 mt-0.5 line-clamp-1 hidden sm:block">
                                                             {selectedGroup.description || 'Virtual study pod for collaborative learning'}
                                                         </p>
                                                     </div>
                                                 </div>
 
                                                 {/* Header Actions */}
-                                                <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+                                                <div className="flex items-center justify-between sm:justify-start gap-2 sm:gap-2.5 flex-wrap shrink-0">
                                                     {/* Invite Code Capsule */}
-                                                    <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-ui-100/90 hover:bg-ui-100 border border-ui-200 rounded-xl transition-all shadow-2xs">
+                                                    <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 bg-ui-100/90 hover:bg-ui-100 border border-ui-200 rounded-xl transition-all shadow-2xs">
                                                         <Key className="w-3.5 h-3.5 text-ui-400" />
                                                         <span className="text-xs font-mono font-bold text-ui-800 tracking-wider">
                                                             {selectedGroup.invite_code}
                                                         </span>
                                                         <button
                                                             onClick={() => handleCopyInviteCode(selectedGroup.invite_code)}
-                                                            className="p-1 hover:text-brand-600 text-ui-500 rounded transition-colors"
+                                                            className="p-0.5 sm:p-1 hover:text-brand-600 text-ui-500 rounded transition-colors"
                                                             title="Copy invite code"
                                                         >
                                                             <Copy className="w-3.5 h-3.5" />
@@ -1831,7 +1831,7 @@ CREATE POLICY "Group members can share playlists" ON public.study_group_playlist
                                                     {/* Share Video Button */}
                                                     <button
                                                         onClick={() => { setGroupShareModalType('videos'); setShowShareGroupModal(true); }}
-                                                        className="px-3.5 py-2 bg-white border border-ui-200 hover:border-brand-300 hover:bg-brand-50/50 text-ui-700 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer group"
+                                                        className="hidden sm:flex px-3.5 py-2 bg-white border border-ui-200 hover:border-brand-300 hover:bg-brand-50/50 text-ui-700 rounded-xl text-xs font-semibold transition-all items-center gap-1.5 shadow-2xs cursor-pointer group"
                                                     >
                                                         <Video className="w-3.5 h-3.5 text-ui-500 group-hover:text-brand-600 transition-colors" />
                                                         <span>Share Video</span>
@@ -1840,7 +1840,7 @@ CREATE POLICY "Group members can share playlists" ON public.study_group_playlist
                                                     {/* Share Playlist Button */}
                                                     <button
                                                         onClick={() => { setGroupShareModalType('playlists'); setShowShareGroupModal(true); }}
-                                                        className="px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 shadow-xs shadow-brand-500/20 cursor-pointer"
+                                                        className="hidden sm:flex px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold transition-all items-center gap-1.5 shadow-xs shadow-brand-500/20 cursor-pointer"
                                                     >
                                                         <Layers className="w-3.5 h-3.5" />
                                                         <span>Share Playlist</span>
@@ -1895,10 +1895,10 @@ CREATE POLICY "Group members can share playlists" ON public.study_group_playlist
                                             </div>
 
                                             {/* Subtabs: Discussion Chat, Videos, Syllabi & Members */}
-                                            <div className="flex gap-4 mt-5 border-b border-ui-100 -mb-5 overflow-x-auto">
+                                            <div className="flex gap-4 mt-3 sm:mt-5 border-b border-ui-100 -mb-3 sm:-mb-5 overflow-x-auto hide-scrollbar">
                                                 <button
                                                     onClick={() => setSelectedGroupTab('chat')}
-                                                    className={`pb-3 text-xs md:text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+                                                    className={`pb-2.5 sm:pb-3 text-xs md:text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
                                                         selectedGroupTab === 'chat'
                                                             ? 'border-brand-600 text-brand-600'
                                                             : 'border-transparent text-ui-500 hover:text-ui-800'
@@ -1944,7 +1944,7 @@ CREATE POLICY "Group members can share playlists" ON public.study_group_playlist
                                         </div>
 
                                         {/* Group Tab Content */}
-                                        <div className="flex-1 flex flex-col overflow-hidden">
+                                        <div className="flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden">
                                             {isLoadingGroupDetails ? (
                                                 <div className="flex-1 flex flex-col items-center justify-center text-ui-400 gap-2">
                                                     <Loader2 className="w-7 h-7 animate-spin text-brand-500" />
@@ -2106,7 +2106,7 @@ CREATE POLICY "Group members can share playlists" ON public.study_group_playlist
                                                                                     <span>•</span>
                                                                                     <span>{formatTimestamp(item.created_at)}</span>
                                                                                 </div>
-                                                                                <div className="max-w-md bg-brand-600 text-white px-4 py-2.5 rounded-2xl rounded-tr-xs shadow-2xs text-sm leading-relaxed whitespace-pre-wrap break-words">
+                                                                                <div className="max-w-[85%] sm:max-w-md bg-brand-600 text-white px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-2xl rounded-tr-xs shadow-2xs text-sm leading-relaxed whitespace-pre-wrap break-words">
                                                                                     {item.message}
                                                                                 </div>
                                                                             </div>
@@ -2114,11 +2114,11 @@ CREATE POLICY "Group members can share playlists" ON public.study_group_playlist
                                                                     }
 
                                                                     return (
-                                                                        <div key={item.id} className="flex items-start gap-3">
-                                                                            <div className="w-8 h-8 rounded-full overflow-hidden border border-ui-200 shrink-0 mt-0.5">
+                                                                        <div key={item.id} className="flex items-start gap-2.5 sm:gap-3">
+                                                                            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full overflow-hidden border border-ui-200 shrink-0 mt-0.5">
                                                                                 {renderAvatar(item.sender)}
                                                                             </div>
-                                                                            <div className="flex flex-col items-start max-w-md">
+                                                                            <div className="flex flex-col items-start max-w-[85%] sm:max-w-md min-w-0">
                                                                                 <div className="flex items-center gap-2 mb-1 text-[11px] text-ui-400">
                                                                                     <span className="font-bold text-ui-800">
                                                                                         {senderName}
@@ -2168,7 +2168,7 @@ CREATE POLICY "Group members can share playlists" ON public.study_group_playlist
                                                                 placeholder={`Message #${selectedGroup.name}...`}
                                                                 value={groupInputText}
                                                                 onChange={(e) => setGroupInputText(e.target.value)}
-                                                                className="flex-1 px-4 py-2.5 bg-ui-50 border border-ui-200 rounded-xl text-sm text-ui-900 placeholder:text-ui-400 focus:outline-none focus:border-brand-500 focus:bg-white focus:ring-1 focus:ring-brand-500 transition-all shadow-2xs"
+                                                                className="flex-1 min-w-0 px-3 sm:px-4 py-2 sm:py-2.5 bg-ui-50 border border-ui-200 rounded-xl text-sm text-ui-900 placeholder:text-ui-400 focus:outline-none focus:border-brand-500 focus:bg-white focus:ring-1 focus:ring-brand-500 transition-all shadow-2xs"
                                                             />
 
                                                             {/* Send Button */}
